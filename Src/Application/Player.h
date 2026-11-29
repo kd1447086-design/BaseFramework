@@ -107,6 +107,8 @@ public:
 
 	const HitBox& GetAttackHitBox() const;
 
+	//移動範囲制限
+	void SetMoveBounds(float left, float right, float bottom, float top);
 
 protected:
 
@@ -137,6 +139,10 @@ private:
 	// -------------------------
 
 	KdTexture m_texture;
+
+	//スプライト画像の１コマの大きさ
+	int m_spriteWidth = 181;
+	int m_spriteHeight = 300;
 
 	// -------------------------
 	// 座標・サイズ
@@ -221,5 +227,11 @@ private:
 		const std::vector<AnimationEvent>& events);
 
 	void UpdateHitBox();
+
+	//移動範囲
+	float m_moveLeft = -650.0f;
+	float m_moveRight = 850.0f;
+	float m_moveBottom = -50.0f;
+	float m_moveTop = 50.0f;
 
 };

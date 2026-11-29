@@ -4,6 +4,7 @@
 
 #include <stdexcept>
 #include <cmath>
+#include<Windows.h>
 
 // -------------------------
 // 初期化
@@ -102,6 +103,15 @@ Math::Rectangle Player::GetHitBox() const
 		(long)m_hitWidth,
 		(long)m_hitHeight
 	};
+}
+
+//移動範囲制限
+void Player::SetMoveBounds(float left, float right, float bottom, float top)
+{
+	m_moveLeft = left;
+	m_moveRight = right;
+	m_moveBottom = bottom;
+	m_moveTop = top;
 }
 
 // -------------------------
@@ -460,22 +470,30 @@ void Player::UpdateHitBox()
 	const float attackWidth = 40.0f;
 	const float attackHeight = 20.0f;
 
-	float attackX;
+	float attackX = 0.0f;
+	float attackY = 0.0f;
 
-	if (m_FacingRight)
+	switch (m_direction)
 	{
-		attackX = m_pos.x + m_Width / 2.0f;
+	case Player::Direction::Up:
+		attackX = m_pos.x - attackWidth / 2.0f;
+		attackY = m_pos.y + m_Height / 2.0f;
+		break;
+	case Player::Direction::Down:
+		attackX = m_pos.x - attackWidth / 2.0f;
+		attackY = m_pos.y - m_Height / 2.0f - attackHeight;
+		break;
+	case Player::Direction::Left:
+		attackX = m_pos.x - m_Width / 2.0f - attackWidth;
+		attackY = m_pos.y - attackHeight / 2.0f;
+		break;
+	case Player::Direction::Right:
+		attackX = m_pos.y + m_Width / 2.0f;
+		attackY = m_pos.y - attackHeight / 2.0f;
+		break;
+	default:
+		break;
 	}
-	else
-	{
-		attackX = m_pos.x
-			- m_Width / 2.0f
-			- attackWidth;
-	}
-
-	float attackY =
-		m_pos.y - attackHeight / 2.0f;
-
 	m_AttackHitBox.Set(
 		attackX,
 		attackY,
@@ -516,10 +534,10 @@ void Player::UpdateCommon(float deltaTime)
 	}
 
 	// マップ移動範囲制限
-	if (m_pos.x < -650) m_pos.x = -650;
-	if (m_pos.x > 850) m_pos.x = 850;
-	if (m_pos.y < -50) m_pos.y = -50;
-	if (m_pos.y > 50) m_pos.y = 50;
+	if (m_pos.x < m_moveLeft) m_pos.x = m_moveLeft;
+	if (m_pos.x > m_moveRight) m_pos.x = m_moveRight;
+	if (m_pos.y < m_moveBottom) m_pos.y = m_moveBottom;
+	if (m_pos.y > m_moveTop) m_pos.y = m_moveTop;
 
 	// 当たり判定更新
 	UpdateHitBox();
@@ -624,12 +642,42 @@ void Player::Update(float deltaTime)
 
 void Player::Draw(const Math::Vector2& cameraPos)
 {
+	//向きごとの戦闘コマ番号
+	int directionIndex = 0;
+
+	switch (m_direction)
+	{
+	case Player::Direction::Up:
+		directionIndex = 9;
+		break;
+	case Player::Direction::Down:
+		directionIndex = 0;
+		break;
+	case Player::Direction::Left:
+		directionIndex = 3;
+		break;
+	case Player::Direction::Right:
+		directionIndex = 6;
+		break;
+	default:
+		break;
+	}
+	//表示するコマ番号
+	int frameIndex = directionIndex + m_animFrame;
+
+	//切り抜く範囲
+	Math::Rectangle srcRect =
+	{
+		frameIndex * m_spriteWidth,200,m_spriteWidth,m_spriteHeight
+	};
+
 	SHADER.m_spriteShader.DrawTex(
 		&m_texture,
 		(int)(m_pos.x - cameraPos.x),
 		(int)(m_pos.y - cameraPos.y),
 		100,
-		100);
+		100,
+		&srcRect);
 }
 
 // -------------------------

@@ -7,7 +7,7 @@ void Map::Init()
 	//各マップのサイズ設定
 	SetMapSize(0, 18, 12);
 	SetMapSize(1, 30, 20);
-	SetMapSize(2, 50, 35);
+	SetMapSize(2, 30, 12);
 	SetMapSize(3, 30, 20);
 	SetMapSize(4, 30, 20);
 	SetMapSize(5, 30, 20);
@@ -82,6 +82,30 @@ void Map::Init()
 	m_plastic_bottle.Load("texture/１面/空きペットボトル.png");
 	m_empty_can.Load("texture/１面/空き缶.png");
 	m_wooden_crate.Load("texture/１面/箱.png");
+	//工業設備系
+	m_arm.Load("texture/アーム.png");
+	m_gasTank.Load("texture/ガスタンク.png");
+	m_breaker.Load("texture/ブレーカー.png");
+	m_distributionBoard.Load("分電盤.png");
+	m_liquidTank.Load("texture/液体保存タンク.png");
+	
+	m_pipe_1.Load("texture/配管１.png");
+	m_pipe_2.Load("texture/配管２.png");
+	m_pipe_3.Load("texture/配管３.png");
+	m_pipe_4.Load("texture/配管４.png");
+	m_pipe_5.Load("texture/配管５.png");
+	m_pipe_6.Load("texture/配管６.png");
+	m_pipe_7.Load("texture/配管７.png");
+	m_pipe_8.Load("texture/配管８.png");
+
+	m_distributionPanel_1.Load("texture/配電盤１.png");
+	m_distributionPanel_2.Load("texture/配電盤２.png");
+	m_steelFrame.Load("texture/鉄骨.png");
+	m_warningLight.Load("texture/警告灯.png");
+	m_electricLight.Load("texture/電灯.png");
+	m_ventilation.Load("texture/通気口.png");
+	m_outdoorUnit.Load("texture/室外機.png");
+
 	//壁用タイル
 	m_tile_1.Load("texture/１面/タイル１.png");
 	m_tile_2.Load("texture/１面/タイル２.png");
@@ -156,9 +180,17 @@ void Map::Init()
 			m_mapData[1][y][x] = 1;
 		}
 	}
-	for (int y = 0; y < 35; y++)
+	for (int y = 0; y < m_mapData[2].size(); y++)
 	{
-		for (int x = 0; x < 50; x++)
+		for (int x = 0; x < m_mapData[2][y].size(); x++)
+		{
+			m_mapData[2][y][x] = 0;
+		}
+	}
+	//マップ２の床を配置
+	for (int y = 0; y < 12; y++)
+	{
+		for (int x = 0; x < 30; x++)
 		{
 			m_mapData[2][y][x] = 1;
 		}
@@ -223,6 +255,24 @@ void Map::Draw(int mapID, const Math::Vector2& cameraPos)
 
 void Map::DrawRoads(int mapID, const Math::Vector2& cameraPos)
 {
+	//マップID確認
+	if (mapID < 0 || mapID >= 12)return;
+	
+	//マップサイズ取得
+	Math::Vector2 mapSize = GetMapSize(mapID);
+
+	int width = (int)mapSize.x;
+	int height = (int)mapSize.y;
+
+	if (width < 0 || height < -0)return;
+
+	//マップの端を計算
+	int left = -(width * 100) / 2;
+	int right = left + width * 100;
+
+	int top = (height * 100) / 2;
+	int bottom = top - height * 100;
+
 	//壁タイル描画
 	auto DrawTile = [&](KdTexture* tex, int x, int y)
 	{
@@ -246,8 +296,6 @@ void Map::DrawRoads(int mapID, const Math::Vector2& cameraPos)
 		int tileIndex = (x + 650) / 100 % 16;
 		DrawTile(walltiles[tileIndex], x, -150);
 	}
-
-
 }
 
 void Map::DrawFloors(int mapID, const Math::Vector2& cameraPos)
@@ -405,11 +453,16 @@ void Map::DrawFloors(int mapID, const Math::Vector2& cameraPos)
 					tile = damagetiles[(x + y) % 2];
 				}
 			}
+			//マップサイズに合わせた床の描画開始位置
+			int startX = -(int)m_mapData[mapID][y].size() * 50 + 50;
+			int startY = -(int)m_mapData[mapID].size() * 50 + 50;
+
 			//床が配置されてるマスだけ描画
 			if (m_mapData[mapID][y][x] == 1)
 			{
-				DrawFloor(tile, -850 + x * 100, -550 + y * 100);
+				DrawFloor(tile, startX + x * 100, startY + y * 100);
 			}
+
 		}
 	}
 }
@@ -615,6 +668,24 @@ void Map::InitObjects()
 	};
 	m_facilityObjects[2] =
 	{
+		//上側の配管
+		{ &m_pipe_1,Math::Vector2(-1000,450),400,100 },
+		{ &m_pipe_2,Math::Vector2(-600,450),400,100 },
+		{ &m_pipe_3,Math::Vector2(-200,450),400,100 },
+		{ &m_pipe_4,Math::Vector2(200,450),400,100 },
+		{ &m_pipe_5,Math::Vector2(600,450),400,100 },
+		{ &m_pipe_6,Math::Vector2(1000,450),400,100 },
+
+		//壁際に遺された電気設備
+		{ &m_distributionPanel_1,Math::Vector2(-1200,250),200,200 },
+		{ &m_distributionPanel_2,Math::Vector2(-850,200),200,200 },
+		{ &m_distributionBoard,Math::Vector2(900,250),200,200 },
+
+		//中央付近に散らばった設備
+		{ &m_breaker,Math::Vector2(-650,-100),150,200 },
+		{ &m_distributionPanel_1,Math::Vector2(-250,-250),200,200 },
+		{ &m_breaker,Math::Vector2(300,-150),150,200 },
+		{ &m_distributionBoard,Math::Vector2(750,-250),200,200 },
 
 	};
 	m_debrisObjects[2] =

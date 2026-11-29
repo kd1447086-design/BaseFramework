@@ -11,16 +11,30 @@ Enemy::Enemy()
     m_TargetY(0.0f),
     m_HasTarget(false)
 {
+    /*
     SetSize(32.0f, 48.0f);
-
     SetHP(50);
-
     SetMoveSpeed(80.0f);
-
     SetAnimation(1, 1.0f / 60.0f, true);
+    */
 }
 
-void Enemy::SetTarget(float x, float y)
+void Enemy::Init(float x, float y)
+{
+    //プレイヤーの共通機能を初期化
+    Player::Init();
+
+    //敵専用の設定
+    SetPosition(x, y);
+    SetSize(32.0f, 48.0f);
+    SetHP(50);
+    SetMaxHP(50);
+    SetMoveSpeed(80.0f);
+
+    m_HasTarget = false;
+}
+
+void Enemy::SetTarget(float x, float y) 
 {
     if (!std::isfinite(x) ||
         !std::isfinite(y))
@@ -103,6 +117,13 @@ void Enemy::Update(float deltaTime)
                     moveY = dy / distance;
                 }
 
+                //斜め移動の速度補正
+                float length = std::sqrt(moveX * moveX + moveY * moveY);
+                if (length > 0.0f)
+                {
+                    moveX /= length;
+                    moveY /= length;
+                }
                 SetMovement(moveX, moveY);
 
                 SetFacingRight(dx >= 0.0f);

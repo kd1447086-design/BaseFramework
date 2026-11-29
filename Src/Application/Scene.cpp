@@ -7,6 +7,11 @@ void Scene::Draw2D()
 	m_effectmanager.Draw();
 	m_map.Draw(m_currentMapID, m_cameraPos);
 	m_player.Draw(m_cameraPos);
+	if (m_currentMapID == 2)
+	{
+		m_enemy.Draw(m_cameraPos);
+	}
+
 	hpGauge.Draw();
 	mpGauge.Draw();
 }
@@ -15,7 +20,26 @@ void Scene::Update()
 {
 	m_effectmanager.Update();
 	m_map.Update();
+	//マップごとの移動範囲制限
+	if (m_currentMapID == 2)
+	{
+		//マップ２　横３０マス　縦１２マス
+		m_player.SetMoveBounds(-1484.0f, 1484.0f, -576.0f, 576.0f);
+	}
+	else
+	{
+		//それ以外のマップ：今までの移動範囲
+		m_player.SetMoveBounds(-650.0f, 850.0f, -50.0f, 50.0f);
+	}
 	m_player.Update();
+	if (m_currentMapID == 2)
+	{
+		//敵にプレイヤーの現在位置を伝える
+		m_enemy.SetTarget(m_player.GetX(), m_player.GetY());
+		//敵の更新（仮に６０FPS）
+		m_enemy.Update(1.0f / 60.0f);
+	}
+
 	hpGauge.Update();
 	mpGauge.Update();
 
@@ -52,6 +76,7 @@ void Scene::Init()
 	m_effectmanager.Init();
 	m_map.Init();
 	m_player.Init();
+	m_enemy.Init(-300.0f, 0.0f);
 
 	// HPゲージ
 	hpGauge.Init();

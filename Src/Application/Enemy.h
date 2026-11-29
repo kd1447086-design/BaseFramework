@@ -8,7 +8,6 @@ private:
     int m_AttackPower;
 
     float m_SearchRange;
-
     float m_AttackRange;
 
     // ターゲットの座標
@@ -23,6 +22,8 @@ private:
 public:
 
     Enemy();
+
+    void Init(float x, float y);
 
     void Update(float deltaTime);
 

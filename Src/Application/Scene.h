@@ -3,6 +3,7 @@
 #include"map.h"
 #include"Player.h"
 #include"GaugeUI.h"
+#include"Enemy.h"
 
 class Scene
 {
@@ -26,6 +27,7 @@ private:
 
 	//ƒvƒŒƒCƒ„[
 	Player m_player;
+	Enemy m_enemy;
 
 	GaugeUI hpGauge;
 	GaugeUI mpGauge;

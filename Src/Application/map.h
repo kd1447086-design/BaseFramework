@@ -68,6 +68,24 @@ public:
 	//マップサイズ設定
 	void SetMapSize(int mapID, int width, int height);
 
+	//マップサイズ取得
+	Math::Vector2 GetMapSize(int mapID)const
+	{
+		if (mapID < 0 || mapID >= 12)
+		{
+			return Math::Vector2(0, 0);
+		}
+
+		int height = (int)m_mapData[mapID].size();
+
+		int widht = 0;
+		if (height > 0)
+		{
+			widht = (int)m_mapData[mapID][0].size();
+		}
+		return Math::Vector2((float)widht, (float)height);
+	}
+
 private:
 	//===================================================
 	//マップ内の画像　　　　　　ここから
@@ -144,6 +162,30 @@ private:
 	KdTexture m_empty_can;             //空きビン
 	KdTexture m_wooden_crate;          //箱
 
+	//工場設備費
+
+	KdTexture m_arm;                   //アーム
+	KdTexture m_gasTank;               //ガスタンク
+	KdTexture m_breaker;               //ブレーカー
+	KdTexture m_distributionBoard;     //分電盤
+	KdTexture m_liquidTank;              //液体保存タンク
+
+	KdTexture m_pipe_1;                //配管１
+	KdTexture m_pipe_2;                //配管２
+	KdTexture m_pipe_3;                //配管３
+	KdTexture m_pipe_4;                //配管４
+	KdTexture m_pipe_5;                //配管５
+	KdTexture m_pipe_6;                //配管６
+	KdTexture m_pipe_7;                //配管７
+	KdTexture m_pipe_8;                //配管８
+
+	KdTexture m_distributionPanel_1;   //配電盤１
+	KdTexture m_distributionPanel_2;   //配電盤２
+	KdTexture m_steelFrame;            //鉄骨
+	KdTexture m_warningLight;          //警告灯
+	KdTexture m_electricLight;         //電灯
+	KdTexture m_ventilation;           //通気口
+	KdTexture m_outdoorUnit;           //室外機
 	//壁用タイル
 
 	KdTexture m_tile_1;
