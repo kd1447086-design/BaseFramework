@@ -38,6 +38,12 @@ void Scene::Update()
 		m_enemy.SetTarget(m_player.GetX(), m_player.GetY());
 		//敵の更新（仮に６０FPS）
 		m_enemy.Update(1.0f / 60.0f);
+		//敵の移動範囲をマップ２に合わせる
+		m_enemy.SetMoveBounds(-1484.0f, 1484.0f, -576.0f, 576.0f);
+		//敵にプレイヤーの位置情報を伝える
+		m_enemy.SetTarget(m_player.GetX(), m_player.GetY());
+		//敵の更新（仮に６０FPS）
+		m_enemy.Update(1.0f / 60.0f);
 	}
 
 	hpGauge.Update();
