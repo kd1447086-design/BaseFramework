@@ -24,11 +24,17 @@ void Scene::Update()
 {
 	m_effectmanager.Update();
 	m_map.Update();
+	if (m_currentMapID == 0)
+	{
+		//マップ０　横１０マス　縦３マス
+		m_player.SetMoveBounds(-450.0f, 450.0f, -100.0f, 100.0f);
+	}
+
 	//マップごとの移動範囲制限
 	if (m_currentMapID == 2)
 	{
 		//マップ２　横３０マス　縦１２マス
-		m_player.SetMoveBounds(-1484.0f, 1484.0f, -576.0f, 576.0f);
+		m_player.SetMoveBounds(-1450.0f, 1450.0f, -550.0f, 550.0f);
 	}
 	else
 	{

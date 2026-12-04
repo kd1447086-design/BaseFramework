@@ -8,15 +8,17 @@ void Map::Init()
 	SetMapSize(0, 18, 12);
 	SetMapSize(1, 30, 20);
 	SetMapSize(2, 30, 12);
-	SetMapSize(3, 30, 20);
-	SetMapSize(4, 30, 20);
-	SetMapSize(5, 30, 20);
-	SetMapSize(6, 30, 20);
-	SetMapSize(7, 30, 20);
-	SetMapSize(8, 30, 20);
-	SetMapSize(9, 30, 20);
-	SetMapSize(10, 30, 20);
-	SetMapSize(11, 30, 20);
+
+	//マップ３以降テンプレ化
+	SetMapSize(3, MapSizeType::L);
+	SetMapSize(4, MapSizeType::L);
+	SetMapSize(5, MapSizeType::L);
+	SetMapSize(6, MapSizeType::L);
+	SetMapSize(7, MapSizeType::L);
+	SetMapSize(8, MapSizeType::L);
+	SetMapSize(9, MapSizeType::L);
+	SetMapSize(10, MapSizeType::L);
+	SetMapSize(11, MapSizeType::L);
 
 	//１面==========================================================-
 
@@ -284,7 +286,7 @@ void Map::DrawRoads(int mapID, const Math::Vector2& cameraPos)
 		&m_tile_11,&m_tile_12,&m_tile_13,&m_tile_14,&m_tile_15,&m_tile_16
 	};
 	//マップ２の場合
-	if (mapID == 2)
+	if (mapID == 0 || mapID == 2)
 	{
 		//上側の壁
 		for (int x = left; x < right; x += 100)
@@ -1392,4 +1394,55 @@ void Map::SetMapSize(int mapID, int width, int height)
 		m_mapData[mapID][y].resize(width, 0);
 	}
 
+}
+void Map::SetMapSize(int mapID, MapSizeType sizeType)
+{
+	if (mapID < 0 || mapID >= 12)return;
+	{
+		int width = 0;
+		int height = 0;
+
+		switch (sizeType)
+		{
+		case MapSizeType::XXS:
+			width = 5;
+			height = 4;
+			break;
+
+		case MapSizeType::XS:
+			width = 10;
+			height = 6;
+			break;
+
+		case MapSizeType::S:
+			width = 15;
+			height = 10;
+			break;
+
+		case MapSizeType::M:
+			width = 20;
+			height = 15;
+			break;
+
+		case MapSizeType::L:
+			width = 30;
+			height = 20;
+			break;
+
+		case MapSizeType::XL:
+			width = 30;
+			height = 40;
+			break;
+
+		case MapSizeType::XXL:
+			width = 50;
+			height = 50;
+			break;
+
+		default:
+			break;
+		}
+
+		SetMapSize(mapID, width, height);
+	}
 }

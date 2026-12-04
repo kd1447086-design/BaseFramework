@@ -41,6 +41,18 @@ struct MapConnection
 	Math::Vector2 spawnPos;
 };
 
+//マップサイズテンプレート
+enum class MapSizeType
+{
+	XXS,     // 5  4　小さな部屋
+	XS,      //10  6　小部屋
+	S,       //15 10　通常の部屋
+	M,       //20 15　中規模エリア
+	L,       //30 20　広いエリア
+	XL,      //30 40　大型エリア
+	XXL      //50 50　巨大エリア
+};
+
 class Map
 {
 public:
@@ -85,6 +97,9 @@ public:
 		}
 		return Math::Vector2((float)widht, (float)height);
 	}
+
+	//テンプレートによるマップサイズ設定
+	void SetMapSize(int mapID, MapSizeType sizeType);
 
 private:
 	//===================================================
