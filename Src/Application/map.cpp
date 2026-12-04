@@ -283,19 +283,50 @@ void Map::DrawRoads(int mapID, const Math::Vector2& cameraPos)
 		&m_tile_1,&m_tile_2,&m_tile_3,&m_tile_4,&m_tile_5,&m_tile_6,&m_tile_7,&m_tile_8,&m_tile_9,&m_tile_10,
 		&m_tile_11,&m_tile_12,&m_tile_13,&m_tile_14,&m_tile_15,&m_tile_16
 	};
+	//マップ２の場合
+	if (mapID == 2)
+	{
+		//上側の壁
+		for (int x = left; x < right; x += 100)
+		{
+			int tileIndex = ((x - left) / 100) % 16;
+			DrawTile(walltiles[tileIndex], x + 50, top + 50);
+		}
+		//下側の壁
+		for (int x = left; x < right; x += 100)
+		{
+			int tileIndex = ((x - left) / 100) % 16;
+			DrawTile(walltiles[tileIndex], x + 50, bottom - 50);
+		}
+		//左側の壁
+		for (int y = bottom; y < top; y += 100)
+		{
+			int tileIndex = ((y - bottom) / 100) % 16;
+			DrawTile(walltiles[tileIndex], left - 50, y + 50);
+		}
+		//右側の壁
+		for (int y = bottom; y < top; y += 100)
+		{
+			int tileIndex = ((y - bottom) / 100) % 16;
+			DrawTile(walltiles[tileIndex], right + 50, y + 50);
+		}
+	}
+	//その他の場合
+	else
+	{
+		//既存マップの汎用壁
+		for (int x = -650; x <= 850; x += 100)
+		{
+			int tileIndex = (x + 650) / 100 % 16;
+			DrawTile(walltiles[tileIndex], x, 150);
+		}
+		for (int x = -650; x <= 850; x += 100)
+		{
+			int tileIndex = (x + 650) / 100 % 16;
+			DrawTile(walltiles[tileIndex], x, -150);
+		}
+	}
 
-	//上側の壁
-	for (int x = -650; x <= 850; x += 100)
-	{
-		int tileIndex = (x + 650) / 100 % 16;
-		DrawTile(walltiles[tileIndex], x, 150);
-	}
-	//下側の壁
-	for (int x = -650; x <= 850; x += 100)
-	{
-		int tileIndex = (x + 650) / 100 % 16;
-		DrawTile(walltiles[tileIndex], x, -150);
-	}
 }
 
 void Map::DrawFloors(int mapID, const Math::Vector2& cameraPos)
