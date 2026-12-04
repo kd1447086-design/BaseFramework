@@ -9,7 +9,11 @@ void Scene::Draw2D()
 	m_player.Draw(m_cameraPos);
 	if (m_currentMapID == 2)
 	{
-		m_enemy.Draw(m_cameraPos);
+		// ‚·‚×‚Ä‚Ì“G‚ğ•`‰æ
+		for (auto& enemy : m_enemy)
+		{
+			enemy->Draw(m_cameraPos);
+		}
 	}
 
 	hpGauge.Draw();
@@ -32,12 +36,26 @@ void Scene::Update()
 		m_player.SetMoveBounds(-650.0f, 850.0f, -50.0f, 50.0f);
 	}
 	m_player.Update();
+
 	if (m_currentMapID == 2)
 	{
-		//“G‚ÉƒvƒŒƒCƒ„[‚ÌŒ»İˆÊ’u‚ğ“`‚¦‚é
-		m_enemy.SetTarget(m_player.GetX(), m_player.GetY());
-		//“G‚ÌXVi‰¼‚É‚U‚OFPSj
-		m_enemy.Update(1.0f / 60.0f);
+		for (auto& enemy : m_enemy)
+		{
+			enemy->SetTarget(m_player.GetX(), m_player.GetY());
+			enemy->Update(1.0f / 60.0f);
+		}
+	}
+
+	// “GHPƒQ[ƒW‚ÌˆÊ’u‚ğXV
+	if (m_currentMapID == 2)
+	{
+		for (size_t i = 0; i < m_enemy.size(); i++)
+		{
+			float x = m_enemy[i]->GetX();
+			float y = m_enemy[i]->GetY();
+
+			m_enemyGauges[i].SetPosition(x, y + 40.0f);
+		}
 	}
 
 	hpGauge.Update();
@@ -76,7 +94,32 @@ void Scene::Init()
 	m_effectmanager.Init();
 	m_map.Init();
 	m_player.Init();
-	m_enemy.Init(-300.0f, 0.0f);
+
+	// “G‚Ì¶¬
+	m_enemy.clear();
+
+	m_enemy.push_back(std::make_unique<Enemy>());
+	m_enemy.back()->Init(-300.0f, 0.0f);
+
+	m_enemy.push_back(std::make_unique<Enemy>());
+	m_enemy.back()->Init(300.0f, 0.0f);
+
+	// “GHPƒQ[ƒW‚Ì‰Šú‰»
+	m_enemyGauges.clear();
+
+	for (auto& enemy : m_enemy)
+	{
+		GaugeUI gauge;
+
+		gauge.Init();
+		gauge.SetMaxValue(enemy->GetMaxHP());
+		gauge.SetValue(enemy->GetHP());
+		gauge.SetSize(100.0f, 10.0f);
+		gauge.SetColor(Math::Color(1.0f, 0.0f, 0.0f, 1.0f));
+		gauge.SetDamageEffect(true);
+
+		m_enemyGauges.push_back(std::move(gauge));
+	}
 
 	// HPƒQ[ƒW
 	hpGauge.Init();

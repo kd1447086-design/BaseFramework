@@ -1,4 +1,6 @@
 #pragma once
+#include<vector>
+#include<memory>
 #include"effectmanager.h"
 #include"map.h"
 #include"Player.h"
@@ -27,7 +29,11 @@ private:
 
 	//プレイヤー
 	Player m_player;
-	Enemy m_enemy;
+
+	std::vector<std::unique_ptr<Enemy>> m_enemy;
+
+	// 敵HPゲージの管理
+	std::vector<GaugeUI> m_enemyGauges;
 
 	GaugeUI hpGauge;
 	GaugeUI mpGauge;
