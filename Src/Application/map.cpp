@@ -581,6 +581,7 @@ void Map::InitObjects()
 	m_mapObjects[0] =
 	{
 		//‚Ü‚½‚ ‚Æ‚ÅŒˆ‚ß‚é
+		{ &m_trash_bag_1,Math::Vector2(-500,100),100,80 }
 	};
 	m_floorObjects[0] =
 	{
