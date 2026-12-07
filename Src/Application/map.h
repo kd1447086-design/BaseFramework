@@ -41,6 +41,52 @@ struct MapConnection
 	Math::Vector2 spawnPos;
 };
 
+//マップサイズテンプレート
+enum class MapSizeType
+{
+	XXS,     // 5  4　小さな部屋
+	XS,      //10  6　小部屋
+	S,       //15 10　通常の部屋
+	M,       //20 15　中規模エリア
+	L,       //30 20　広いエリア
+	XL,      //30 40　大型エリア
+	XXL      //50 50　巨大エリア
+};
+//マップテンプレートの種類
+enum class MapTemplateType
+{
+	Custom,              //個別設定
+	ResearchFacility,    //研究所
+	Factory,             //工場
+	SmallRoom,           //小部屋
+	LargeRoom,           //大部屋
+};
+//マップの当たり判定
+struct MapCollision
+{
+	Math::Vector2 pos;
+	float width;
+	float height;
+
+	bool isBlocking = true;
+};
+//マップテンプレート
+struct MapTemplate
+{
+	//マップサイズ
+	MapSizeType sizeType = MapSizeType::M;
+	//地面タイルの画像
+	std::vector<KdTexture*>floorTextures;
+	//壁のタイル画像
+	std::vector<KdTexture*>wallTextures;
+	//床を前面に敷くかどうか
+	bool fillFloor = true;
+	//外周に壁を配置するかどうか
+	bool surroundWithWalls = true;
+	//当たり判定
+	std::vector<MapCollision>collisions;
+};
+
 class Map
 {
 public:
@@ -85,6 +131,13 @@ public:
 		}
 		return Math::Vector2((float)widht, (float)height);
 	}
+
+	//テンプレートによるマップサイズ設定
+	void SetMapSize(int mapID, MapSizeType sizeType);
+	//マップテンプレートの設定
+	void SetMapTemplate(int mapID, MapTemplateType templateType);
+	//マップテンプレートの取得
+	const MapTemplate* GetMapTemplate(int mapID)const;
 
 private:
 	//===================================================
@@ -232,6 +285,9 @@ private:
 	//マップデータ
 	std::vector<MapData> m_maps;
 
+	//マップテンプレート管理
+	std::vector<MapTemplate>m_mapTemplates;
+
 	//接続位置に表示させる扉
 	KdTexture m_doorTex;
 
@@ -259,6 +315,8 @@ private:
 
 	//マップ接続情報初期化
 	void InitConnections();
+	//マップテンプレート初期化
+	void InitMapTemplates();
 
 	std::vector<std::vector<MapObject>>m_floorObjects;
 	std::vector<std::vector<MapObject>>m_ceilingObjects;

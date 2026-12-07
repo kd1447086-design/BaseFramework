@@ -8,15 +8,17 @@ void Map::Init()
 	SetMapSize(0, 18, 12);
 	SetMapSize(1, 30, 20);
 	SetMapSize(2, 30, 12);
-	SetMapSize(3, 30, 20);
-	SetMapSize(4, 30, 20);
-	SetMapSize(5, 30, 20);
-	SetMapSize(6, 30, 20);
-	SetMapSize(7, 30, 20);
-	SetMapSize(8, 30, 20);
-	SetMapSize(9, 30, 20);
-	SetMapSize(10, 30, 20);
-	SetMapSize(11, 30, 20);
+
+	//マップ３以降テンプレ化
+	SetMapSize(3, MapSizeType::L);
+	SetMapSize(4, MapSizeType::M);
+	SetMapSize(5, MapSizeType::S);
+	SetMapSize(6, MapSizeType::L);
+	SetMapSize(7, MapSizeType::L);
+	SetMapSize(8, MapSizeType::XS);
+	SetMapSize(9, MapSizeType::L);
+	SetMapSize(10, MapSizeType::M);
+	SetMapSize(11, MapSizeType::XXS);
 
 	//１面==========================================================-
 
@@ -145,6 +147,9 @@ void Map::Init()
 	m_roadTex.Load("texture/ごみの山.png");
 
 	m_doorTex.Load("texture/扉.png");
+
+	//マップテンプレート初期化
+	InitMapTemplates();
 
 	//マップ接続状況
 	InitConnections();
@@ -284,7 +289,7 @@ void Map::DrawRoads(int mapID, const Math::Vector2& cameraPos)
 		&m_tile_11,&m_tile_12,&m_tile_13,&m_tile_14,&m_tile_15,&m_tile_16
 	};
 	//マップ２の場合
-	if (mapID == 2)
+	if (mapID == 0 || mapID == 2)
 	{
 		//上側の壁
 		for (int x = left; x < right; x += 100)
@@ -339,7 +344,45 @@ void Map::DrawFloors(int mapID, const Math::Vector2& cameraPos)
 	{
 		SHADER.m_spriteShader.DrawTex(tex, x - (int)cameraPos.x, y - (int)cameraPos.y, 100, 100);
 	};
+	//テンプレートによる床描画
 
+	//テンプレートが登録されているか確認
+	if (mapID >= 3 && mapID < m_mapTemplates.size())
+	{
+		MapTemplate& mapTemplate = m_mapTemplates[mapID];
+
+		//床を前面に敷く設定の場合
+		if (mapTemplate.fillFloor && !mapTemplate.floorTextures.empty())
+		{
+			//マップサイズ取得
+			int height = (int)m_mapData[mapID].size();
+			int width = 0;
+
+			if (height > 0)
+			{
+				width = (int)m_mapData[mapID][0].size();
+			}
+
+			//床の描画開始位置
+			int startX = -width * 50 + 50;
+			int startY = -height * 50 + 50;
+
+			//床を全面に描画
+			for (int y = 0; y < height; y++)
+			{
+				for (int x = 0; x < width; x++)
+				{
+					//テンプレートの床画像から選択
+					int textureCount = (int)mapTemplate.floorTextures.size();
+					int tileIndex = (x + y * 3) % textureCount;
+					KdTexture* tile = mapTemplate.floorTextures[tileIndex];
+					DrawFloor(tile, startX + x * 100, startY + y * 100);
+				}
+			}
+
+			return;
+		}
+	}
 	//床タイル１６種類
 	KdTexture* floortiles[16] =
 	{
@@ -1393,4 +1436,120 @@ void Map::SetMapSize(int mapID, int width, int height)
 		m_mapData[mapID][y].resize(width, 0);
 	}
 
+}
+void Map::SetMapSize(int mapID, MapSizeType sizeType)
+{
+	if (mapID < 0 || mapID >= 12)return;
+	{
+		int width = 0;
+		int height = 0;
+
+		switch (sizeType)
+		{
+		case MapSizeType::XXS:
+			width = 5;
+			height = 4;
+			break;
+
+		case MapSizeType::XS:
+			width = 10;
+			height = 6;
+			break;
+
+		case MapSizeType::S:
+			width = 15;
+			height = 10;
+			break;
+
+		case MapSizeType::M:
+			width = 20;
+			height = 15;
+			break;
+
+		case MapSizeType::L:
+			width = 30;
+			height = 20;
+			break;
+
+		case MapSizeType::XL:
+			width = 30;
+			height = 40;
+			break;
+
+		case MapSizeType::XXL:
+			width = 50;
+			height = 50;
+			break;
+
+		default:
+			break;
+		}
+
+		SetMapSize(mapID, width, height);
+	}
+}
+//===================================
+//マップテンプレート初期化
+//===================================
+void Map::InitMapTemplates()
+{
+	//全マップの保存領域を確保
+	m_mapTemplates.resize(12);
+
+	//マップ３を工場テンプレートに設定
+	SetMapTemplate(3, MapTemplateType::Factory);
+}
+//================================================
+//マップテンプレート設定
+//================================================
+void Map::SetMapTemplate(int mapID, MapTemplateType templateType)
+{
+	if (mapID < 0 || mapID >= 12)return;
+	//保存領域が無ければ確保
+	if (m_mapTemplates.size() < 12)
+	{
+		m_mapTemplates.resize(12);
+	}
+
+	MapTemplate& data = m_mapTemplates[mapID];
+
+	//初期化
+	data = MapTemplate{};
+	data.fillFloor = false;
+	data.surroundWithWalls = false;
+
+	switch (templateType)
+	{
+	case MapTemplateType::Custom:
+		break;
+	case MapTemplateType::ResearchFacility:
+		break;
+	case MapTemplateType::Factory:
+		break;
+	case MapTemplateType::SmallRoom:
+		break;
+	case MapTemplateType::LargeRoom:
+		//床描画
+		data.floorTextures =
+		{
+			&m_floortile_1, &m_floortile_2, &m_floortile_3, &m_floortile_4,
+			&m_floortile_5, &m_floortile_6, &m_floortile_7, &m_floortile_8,
+			&m_floortile_9, &m_floortile_10, &m_floortile_11, &m_floortile_12,
+			&m_floortile_13, &m_floortile_14, &m_floortile_15, &m_floortile_16
+		};
+		//壁画像
+		data.wallTextures =
+		{
+			&m_tile_1, &m_tile_2, &m_tile_3, &m_tile_4,
+			&m_tile_5, &m_tile_6, &m_tile_7, &m_tile_8,
+			&m_tile_9, &m_tile_10, &m_tile_11, &m_tile_12,
+			&m_tile_13, &m_tile_14, &m_tile_15, &m_tile_16
+		};
+
+		data.fillFloor = true;
+		data.surroundWithWalls = true;
+		break;
+	default:
+		break;
+	}
 }
