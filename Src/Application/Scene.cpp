@@ -1,6 +1,7 @@
 #include "main.h"
 #include "Scene.h"
 #include"GaugeUI.h"
+#include<Windows.h>
 
 void Scene::Draw2D()
 {
@@ -33,17 +34,14 @@ void Scene::Update()
 {
 	m_effectmanager.Update();
 	m_map.Update();
-	//マップごとの移動範囲制限
-	if (m_currentMapID == 2)
-	{
-		//マップ２　横３０マス　縦１２マス
-		m_player.SetMoveBounds(-1484.0f, 1484.0f, -576.0f, 576.0f);
-	}
-	else
-	{
-		//それ以外のマップ：今までの移動範囲
-		m_player.SetMoveBounds(-650.0f, 850.0f, -50.0f, 50.0f);
-	}
+
+	//マップごとの移動範囲を取得
+	float left, right, bottom, top;
+	m_map.GetMoveBounds(m_currentMapID, left, right, bottom, top);
+
+	//プレイヤーに移動範囲を設定
+	m_player.SetMoveBounds(left, right, bottom, top);
+
 	m_player.Update();
 
 	if (m_currentMapID == 2)
@@ -100,12 +98,32 @@ void Scene::Update()
 
 void Scene::Init()
 {
+	OutputDebugStringA("Scene Init Start\n");
+
+	charaTex.Load("player.png");
+	OutputDebugStringA("Player Texture Loaded\n");
+
+	m_effectmanager.Init();
+	OutputDebugStringA("Effect Manager Initialized\n");
+
+	m_map.Init();
+	OutputDebugStringA("Map Initialized\n");
+
+	m_player.Init();
+	OutputDebugStringA("Player Initialized\n");
+
 	// 画像の読み込み処理
 	charaTex.Load("player.png");
 
 	m_effectmanager.Init();
 	m_map.Init();
 	m_player.Init();
+	//初期マップの移動範囲を設定
+	float left, right, bottom, top;
+
+	m_map.GetMoveBounds(m_currentMapID, left, right, bottom, top);
+
+	m_player.SetMoveBounds(left, right, bottom, top);
 
 	// 敵の生成
 	m_enemy.clear();

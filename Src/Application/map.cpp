@@ -24,23 +24,23 @@ void Map::Init()
 
 	//休眠カプセル
 	sleep_pod1.Load("texture/研究所/休眠カプセル１.png");
-	sleep_pod1.Load("texture/研究所/休眠カプセル２.png");
-	sleep_pod1.Load("texture/研究所/休眠カプセル３.png");
-	sleep_pod1.Load("texture/研究所/休眠カプセル４.png");
-	sleep_pod1.Load("texture/研究所/休眠カプセル５.png");
-	sleep_pod1.Load("texture/研究所/休眠カプセル６.png");
-	sleep_pod1.Load("texture/研究所/休眠カプセル７.png");
-	sleep_pod1.Load("texture/研究所/休眠カプセル８.png");
-	sleep_pod1.Load("texture/研究所/休眠カプセル９.png");
-	sleep_pod1.Load("texture/研究所/休眠カプセル１０.png");
-	sleep_pod1.Load("texture/研究所/休眠カプセル１１.png");
-	sleep_pod1.Load("texture/研究所/休眠カプセル１２.png");
-	sleep_pod1.Load("texture/研究所/休眠カプセル１３.png");
-	sleep_pod1.Load("texture/研究所/休眠カプセル１４.png");
-	sleep_pod1.Load("texture/研究所/休眠カプセル１５.png");
-	sleep_pod1.Load("texture/研究所/休眠カプセル１６.png");
-	sleep_pod1.Load("texture/研究所/休眠カプセル１７.png");
-	sleep_pod1.Load("texture/研究所/休眠カプセル１８.png");
+	sleep_pod2.Load("texture/研究所/休眠カプセル２.png");
+	sleep_pod3.Load("texture/研究所/休眠カプセル３.png");
+	sleep_pod4.Load("texture/研究所/休眠カプセル４.png");
+	sleep_pod5.Load("texture/研究所/休眠カプセル５.png");
+	sleep_pod6.Load("texture/研究所/休眠カプセル６.png");
+	sleep_pod7.Load("texture/研究所/休眠カプセル７.png");
+	sleep_pod8.Load("texture/研究所/休眠カプセル８.png");
+	sleep_pod9.Load("texture/研究所/休眠カプセル９.png");
+	sleep_pod10.Load("texture/研究所/休眠カプセル１０.png");
+	sleep_pod11.Load("texture/研究所/休眠カプセル１１.png");
+	sleep_pod12.Load("texture/研究所/休眠カプセル１２.png");
+	sleep_pod13.Load("texture/研究所/休眠カプセル１３.png");
+	sleep_pod14.Load("texture/研究所/休眠カプセル１４.png");
+	sleep_pod15.Load("texture/研究所/休眠カプセル１５.png");
+	sleep_pod16.Load("texture/研究所/休眠カプセル１６.png");
+	sleep_pod17.Load("texture/研究所/休眠カプセル１７.png");
+	sleep_pod18.Load("texture/研究所/休眠カプセル１８.png");
 
 	//ゴミ・廃材系
 	m_trash_bag_1.Load("texture/１面/ゴミ袋１.png");
@@ -88,7 +88,7 @@ void Map::Init()
 	m_arm.Load("texture/アーム.png");
 	m_gasTank.Load("texture/ガスタンク.png");
 	m_breaker.Load("texture/ブレーカー.png");
-	m_distributionBoard.Load("分電盤.png");
+	m_distributionBoard.Load("texture/分電盤.png");
 	m_liquidTank.Load("texture/液体保存タンク.png");
 	
 	m_pipe_1.Load("texture/配管１.png");
@@ -664,6 +664,12 @@ void Map::DrawDecorations(int mapID, const Math::Vector2& cameraPos)
 }
 void Map::GetMoveBounds(int mapID, float& left, float& right, float& bottom, float& top)
 {
+	//関数の初期値
+	left = -650.0f;
+	right = 850.0f;
+	bottom = -50.0f;
+	top = 50.0f;
+
 	//マップIDの確認
 	if (mapID < 0 || mapID >= 12)return;
 	
@@ -676,9 +682,9 @@ void Map::GetMoveBounds(int mapID, float& left, float& right, float& bottom, flo
 	
 	//マップの端の座標を計算
 	left = -width * 50.0f + 50.0f;
-	right = -width * 50.0f - 50.0f;
+	right = width * 50.0f - 50.0f;
 	bottom = -height * 50.0f + 50.0f;
-	top = -height * 50.0f - 50.0f;
+	top = height * 50.0f - 50.0f;
 
 }
 void Map::InitObjects()
