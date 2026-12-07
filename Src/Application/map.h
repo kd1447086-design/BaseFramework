@@ -139,6 +139,9 @@ public:
 	//マップテンプレートの取得
 	const MapTemplate* GetMapTemplate(int mapID)const;
 
+	//プレイヤーの移動範囲を計算
+	void GetMoveBounds(int mapID, float& left, float& right, float& bottom, float& top);
+
 private:
 	//===================================================
 	//マップ内の画像　　　　　　ここから
@@ -308,6 +311,7 @@ private:
 	//道の描画
 	void DrawRoads(int mapID, const Math::Vector2& cameraPos);
 	void DrawFloors(int mapID, const Math::Vector2& cameraPos);
+	void DrawWalls(int mapID, const Math::Vector2& cameraPos);
 	void DrawCeilings(int mapID, const Math::Vector2& cameraPos);
 	void DrawFacilities(int mapID, const Math::Vector2& cameraPos);
 	void DrawDebris(int mapID, const Math::Vector2& cameraPos);
