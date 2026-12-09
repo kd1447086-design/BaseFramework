@@ -168,6 +168,9 @@ private:
 	KdTexture sleep_pod17;
 	KdTexture sleep_pod18;
 
+	//保存カプセル
+
+
 	//ゴミ・廃材系
 
 	KdTexture m_trash_bag_1;           //ゴミ袋１
@@ -279,7 +282,6 @@ private:
 	KdTexture m_floortile_14;
 	KdTexture m_floortile_15;
 	KdTexture m_floortile_16;
-
 	//道用タイル
 	KdTexture m_roadTex;
 

@@ -165,7 +165,7 @@
     <ClInclude Include="Src\Application\HitBox.h">
       <Filter>Src\Application</Filter>
     </ClInclude>
-    <ClInclude Include="gamemenu.h">
+    <ClInclude Include="Src\Application\gamemenu.h">
       <Filter>Src\Application</Filter>
     </ClInclude>
   </ItemGroup>
@@ -257,7 +257,7 @@
     <ClCompile Include="Src\Application\HitBox.cpp">
       <Filter>Src\Application</Filter>
     </ClCompile>
-    <ClCompile Include="gamemenu.cpp">
+    <ClCompile Include="Src\Application\gamemenu.cpp">
       <Filter>Src\Application</Filter>
     </ClCompile>
   </ItemGroup>

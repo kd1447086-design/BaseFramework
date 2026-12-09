@@ -23,24 +23,27 @@ void Map::Init()
 	//１面==========================================================-
 
 	//休眠カプセル
-	sleep_pod1.Load("texture/研究所/休眠カプセル１.png");
-	sleep_pod2.Load("texture/研究所/休眠カプセル２.png");
-	sleep_pod3.Load("texture/研究所/休眠カプセル３.png");
-	sleep_pod4.Load("texture/研究所/休眠カプセル４.png");
-	sleep_pod5.Load("texture/研究所/休眠カプセル５.png");
-	sleep_pod6.Load("texture/研究所/休眠カプセル６.png");
-	sleep_pod7.Load("texture/研究所/休眠カプセル７.png");
-	sleep_pod8.Load("texture/研究所/休眠カプセル８.png");
-	sleep_pod9.Load("texture/研究所/休眠カプセル９.png");
-	sleep_pod10.Load("texture/研究所/休眠カプセル１０.png");
-	sleep_pod11.Load("texture/研究所/休眠カプセル１１.png");
-	sleep_pod12.Load("texture/研究所/休眠カプセル１２.png");
-	sleep_pod13.Load("texture/研究所/休眠カプセル１３.png");
-	sleep_pod14.Load("texture/研究所/休眠カプセル１４.png");
-	sleep_pod15.Load("texture/研究所/休眠カプセル１５.png");
-	sleep_pod16.Load("texture/研究所/休眠カプセル１６.png");
-	sleep_pod17.Load("texture/研究所/休眠カプセル１７.png");
-	sleep_pod18.Load("texture/研究所/休眠カプセル１８.png");
+	sleep_pod1.Load("texture/研究所/保存カプセル１.png");
+	sleep_pod2.Load("texture/研究所/保存カプセル２.png");
+	sleep_pod3.Load("texture/研究所/保存カプセル３.png");
+	sleep_pod4.Load("texture/研究所/保存カプセル４.png");
+	sleep_pod5.Load("texture/研究所/保存カプセル５.png");
+	sleep_pod6.Load("texture/研究所/保存カプセル６.png");
+	sleep_pod7.Load("texture/研究所/保存カプセル７.png");
+	sleep_pod8.Load("texture/研究所/保存カプセル８.png");
+	sleep_pod9.Load("texture/研究所/保存カプセル９.png");
+	sleep_pod10.Load("texture/研究所/保存カプセル１０.png");
+	sleep_pod11.Load("texture/研究所/保存カプセル１１.png");
+	sleep_pod12.Load("texture/研究所/保存カプセル１２.png");
+	sleep_pod13.Load("texture/研究所/保存カプセル１３.png");
+	sleep_pod14.Load("texture/研究所/保存カプセル１４.png");
+	sleep_pod15.Load("texture/研究所/保存カプセル１５.png");
+	sleep_pod16.Load("texture/研究所/保存カプセル１６.png");
+	sleep_pod17.Load("texture/研究所/保存カプセル１７.png");
+	sleep_pod18.Load("texture/研究所/保存カプセル１８.png");
+
+	//延命装置
+
 
 	//ゴミ・廃材系
 	m_trash_bag_1.Load("texture/１面/ゴミ袋１.png");
@@ -719,7 +722,29 @@ void Map::InitObjects()
 	m_mapObjects[0] =
 	{
 		//またあとで決める
-		{ &m_trash_bag_1,Math::Vector2(-500,100),100,80 }
+		{ &m_trash_bag_1,Math::Vector2(-500,100),100,80 },
+
+		//保存カプセル
+		{ &sleep_pod16,Math::Vector2(-950,150),100,200 },
+		{ &sleep_pod12,Math::Vector2(-850,150),100,200 },
+		{ &sleep_pod13,Math::Vector2(-750,150),100,200 },
+		{ &sleep_pod17,Math::Vector2(-600,150),100,200 },
+
+		//延命装置
+
+
+
+		//{ &sleep_pod6,Math::Vector2(-750,150),100,200 },
+
+		/*
+		{ &sleep_pod4,Math::Vector2(-350,0),100,200 },
+		{ &sleep_pod5,Math::Vector2(-250,0),100,200 },
+		{ &sleep_pod6,Math::Vector2(-150,0),100,200 },
+		{ &sleep_pod7,Math::Vector2(-50,0),100,200 },
+		{ &sleep_pod8,Math::Vector2(50,0),100,200 },
+		{ &sleep_pod9,Math::Vector2(150,0),100,200 },
+		*/
+
 	};
 	m_floorObjects[0] =
 	{
