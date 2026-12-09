@@ -165,7 +165,6 @@
     <ClInclude Include="Src\Application\HitBox.h">
       <Filter>Src\Application</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Application\GameMenu.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\Pch.cpp">
@@ -255,7 +254,6 @@
     <ClCompile Include="Src\Application\HitBox.cpp">
       <Filter>Src\Application</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Application\GameMenu.cpp" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="説明.txt" />
