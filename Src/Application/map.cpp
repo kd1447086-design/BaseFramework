@@ -6,7 +6,7 @@ void Map::Init()
 {
 	//各マップのサイズ設定
 	SetMapSize(0, 20, 3);
-	SetMapSize(1, 30, 20);
+	SetMapSize(1, 18, 2);
 	SetMapSize(2, 30, 12);
 
 	//マップ３以降テンプレ化
@@ -178,9 +178,9 @@ void Map::Init()
 	}
 
 	//マップ１の床を配置
-	for (int y = 0; y < 20; y++)
+	for (int y = 0; y < 2; y++)
 	{
-		for (int x = 0; x < 30; x++)
+		for (int x = 0; x < 18; x++)
 		{
 			m_mapData[1][y][x] = 1;
 		}
@@ -200,13 +200,6 @@ void Map::Init()
 			m_mapData[2][y][x] = 1;
 		}
 	}
-
-
-
-
-
-
-
 }
 
 //毎フレーム更新
@@ -214,7 +207,6 @@ void Map::Update()
 {
 
 }
-
 
 //===================================================================
 //マップ描画
@@ -248,7 +240,7 @@ void Map::Draw(int mapID, const Math::Vector2& cameraPos)
 	//接続扉の描画
 	if (mapID == 0)
 	{
-		SHADER.m_spriteShader.DrawTex(&m_doorTex, 350 - (int)cameraPos.x, -500 - (int)cameraPos.y, 100, 100);
+		SHADER.m_spriteShader.DrawTex(&m_doorTex, 450 - (int)cameraPos.x, -50 - (int)cameraPos.y, 100, 100);
 	}
 	if (mapID == 1)
 	{
@@ -295,7 +287,7 @@ void Map::DrawRoads(int mapID, const Math::Vector2& cameraPos)
 		&m_tile_11,&m_tile_12,&m_tile_13,&m_tile_14,&m_tile_15,&m_tile_16
 	};
 	//マップ２の場合
-	if (mapID == 0 || mapID == 2)
+	if (mapID == 0 || mapID == 1 || mapID == 2)
 	{
 		//上側の壁
 		for (int x = left; x < right; x += 100)
@@ -322,22 +314,6 @@ void Map::DrawRoads(int mapID, const Math::Vector2& cameraPos)
 			DrawTile(walltiles[tileIndex], right + 50, y + 50);
 		}
 	}
-	//その他の場合
-	else
-	{
-		//既存マップの汎用壁
-		for (int x = -650; x <= 850; x += 100)
-		{
-			int tileIndex = (x + 650) / 100 % 16;
-			DrawTile(walltiles[tileIndex], x, 150);
-		}
-		for (int x = -650; x <= 850; x += 100)
-		{
-			int tileIndex = (x + 650) / 100 % 16;
-			DrawTile(walltiles[tileIndex], x, -150);
-		}
-	}
-
 }
 
 void Map::DrawFloors(int mapID, const Math::Vector2& cameraPos)
@@ -382,11 +358,11 @@ void Map::DrawFloors(int mapID, const Math::Vector2& cameraPos)
 					int textureCount = (int)mapTemplate.floorTextures.size();
 					int tileIndex = (x + y * 3) % textureCount;
 					KdTexture* tile = mapTemplate.floorTextures[tileIndex];
+
 					DrawFloor(tile, startX + x * 100, startY + y * 100);
 				}
 			}
 
-			return;
 		}
 	}
 	//床タイル１６種類
@@ -1475,7 +1451,7 @@ void Map::InitConnections()
 	m_mapConnections =
 	{
 		//縦移動===========================================
-		{ 0,1,300,400,-550,-450,Math::Vector2(-500,500) },
+		{ 0,1,400,500,-100,-0,Math::Vector2(-500,500) },
 		{ 1,2,850,900,-50,50,Math::Vector2(0,500) },
 		{ 2,1,-900,-850,-50,50,Math::Vector2(500,-450) },
 		{ 2,3,850,900,-50,50,Math::Vector2(0,500) },
@@ -1586,6 +1562,14 @@ void Map::InitMapTemplates()
 
 	//マップ３を工場テンプレートに設定
 	SetMapTemplate(3, MapTemplateType::Factory);
+	SetMapTemplate(4, MapTemplateType::LargeRoom);
+	SetMapTemplate(5, MapTemplateType::SmallRoom);
+	SetMapTemplate(6, MapTemplateType::Factory);
+	SetMapTemplate(7, MapTemplateType::Factory);
+	SetMapTemplate(8, MapTemplateType::SmallRoom);
+	SetMapTemplate(9, MapTemplateType::Factory);
+	SetMapTemplate(10, MapTemplateType::LargeRoom);
+	SetMapTemplate(11, MapTemplateType::SmallRoom);
 }
 //================================================
 //マップテンプレート設定
@@ -1636,6 +1620,27 @@ void Map::SetMapTemplate(int mapID, MapTemplateType templateType)
 
 		break;
 	case MapTemplateType::SmallRoom:
+		//床描画
+		data.floorTextures =
+		{
+			&m_floortile_1, &m_floortile_2, &m_floortile_3, &m_floortile_4,
+			&m_floortile_5, &m_floortile_6, &m_floortile_7, &m_floortile_8,
+			&m_floortile_9, &m_floortile_10, &m_floortile_11, &m_floortile_12,
+			&m_floortile_13, &m_floortile_14, &m_floortile_15, &m_floortile_16
+		};
+		//壁画像
+		data.wallTextures =
+		{
+			&m_tile_1, &m_tile_2, &m_tile_3, &m_tile_4,
+			&m_tile_5, &m_tile_6, &m_tile_7, &m_tile_8,
+			&m_tile_9, &m_tile_10, &m_tile_11, &m_tile_12,
+			&m_tile_13, &m_tile_14, &m_tile_15, &m_tile_16
+		};
+
+		//床・壁の描画を有効化
+		data.fillFloor = true;
+		data.surroundWithWalls = true;
+
 		break;
 	case MapTemplateType::LargeRoom:
 		//床描画
