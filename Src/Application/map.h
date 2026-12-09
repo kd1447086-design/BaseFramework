@@ -280,7 +280,11 @@ private:
 	KdTexture m_floortile_15;
 	KdTexture m_floortile_16;
 
+	//道用タイル
 	KdTexture m_roadTex;
+
+	//追加画像
+
 
 	//テクスチャ管理
 	std::vector<KdTexture> m_textures;
