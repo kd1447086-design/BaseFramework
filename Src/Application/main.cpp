@@ -70,7 +70,11 @@ bool Application::Init(int w, int h)
 	}
 
 	// シェーダー初期化
-	SHADER.Init();
+	if (SHADER.Init() == false)
+	{
+		MessageBoxA(m_window.GetWndHandle(), "シェーダー初期化に失敗しました", "エラー", MB_OK | MB_ICONSTOP);
+		return false;
+	}
 
 	//===================================================================
 	// XAudio2

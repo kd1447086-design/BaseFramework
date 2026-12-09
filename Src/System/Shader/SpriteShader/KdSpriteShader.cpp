@@ -13,6 +13,12 @@ bool KdSpriteShader::Init()
 		// コンパイル済みのシェーダーヘッダーファイルをインクルード
 		#include "KdSpriteShader_VS.inc"
 
+		UINT ShaderSize = sizeof(compiledBuffer);
+
+		char message[128];
+		sprintf(message, "VertexShader Size = %d\n", ShaderSize);
+		OutputDebugStringA(message);
+
 		// 頂点シェーダー作成
 		HRESULT hr = D3D.GetDev()->CreateVertexShader(
 			compiledBuffer,
@@ -23,10 +29,10 @@ bool KdSpriteShader::Init()
 
 		if (FAILED(hr))
 		{
-			// エラーコードを確認する
-			OutputDebugStringA("CreateVertexShader failed\n");
+			char message[256];
+			sprintf(message, "CreateVertexShader failed. HRESULT = 0x%08X\n", (unsigned int)hr);
+			OutputDebugStringA(message);
 
-			assert(0 && "頂点シェーダー作成失敗");
 			Release();
 			return false;
 		}
