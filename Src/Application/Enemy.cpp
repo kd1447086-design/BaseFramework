@@ -34,7 +34,7 @@ void Enemy::Init(float x, float y)
     m_HasTarget = false;
 }
 
-void Enemy::SetTarget(float x, float y) 
+void Enemy::SetTarget(float x, float y)
 {
     if (!std::isfinite(x) ||
         !std::isfinite(y))

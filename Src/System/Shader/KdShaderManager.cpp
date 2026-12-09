@@ -2,7 +2,7 @@
 
 #include "KdShaderManager.h"
 
-void KdShaderManager::Init()
+bool KdShaderManager::Init()
 {
 
 	//============================================
@@ -14,7 +14,11 @@ void KdShaderManager::Init()
 	// エフェクトシェーダ
 	m_effectShader.Init();
 	// 2Dスプライトシェーダ
-	m_spriteShader.Init();
+	if (m_spriteShader.Init() == false)
+	{
+		OutputDebugStringA("SpriteShader Init Failed\n");
+		return false;
+	}
 
 	//============================================
 	// 定数バッファ
@@ -39,6 +43,8 @@ void KdShaderManager::Init()
 	m_cb8_Light.Create();
 	D3D.GetDevContext()->VSSetConstantBuffers( 8,	1, m_cb8_Light.GetAddress());
 	D3D.GetDevContext()->PSSetConstantBuffers( 8,	1, m_cb8_Light.GetAddress());
+
+	return true;
 
 }
 

@@ -14,12 +14,29 @@ bool KdSpriteShader::Init()
 		#include "KdSpriteShader_VS.inc"
 
 		// 頂点シェーダー作成
+		HRESULT hr = D3D.GetDev()->CreateVertexShader(
+			compiledBuffer,
+			sizeof(compiledBuffer),
+			nullptr,
+			&m_VS
+		);
+
+		if (FAILED(hr))
+		{
+			// エラーコードを確認する
+			OutputDebugStringA("CreateVertexShader failed\n");
+
+			assert(0 && "頂点シェーダー作成失敗");
+			Release();
+			return false;
+		}
+		/*
 		if (FAILED(D3D.GetDev()->CreateVertexShader(compiledBuffer, sizeof(compiledBuffer), nullptr, &m_VS))) {
 			assert(0 && "頂点シェーダー作成失敗");
 			Release();
 			return false;
 		}
-
+		*/
 		// １頂点の詳細な情報
 		std::vector<D3D11_INPUT_ELEMENT_DESC> layout = {
 			{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT,		0,  0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
@@ -29,11 +46,11 @@ bool KdSpriteShader::Init()
 		// 頂点インプットレイアウト作成
 		if (FAILED(D3D.GetDev()->CreateInputLayout(
 			&layout[0],
-			layout.size(),
+			(UINT)layout.size(),
 			compiledBuffer,
 			sizeof(compiledBuffer),
-			&m_VLayout))
-		){
+			&m_VLayout)))
+		{
 			assert(0 && "CreateInputLayout失敗");
 			Release();
 			return false;
