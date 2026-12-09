@@ -168,6 +168,10 @@
     <ClInclude Include="GameMenu.h">
       <Filter>Src\Application</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Application\GameMenu.h" />
+    <ClInclude Include="DamageNumber.h">
+      <Filter>Src\Application</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\Pch.cpp">
@@ -260,9 +264,13 @@
     <ClCompile Include="GameMenu.cpp">
       <Filter>Src\Application</Filter>
     </ClCompile>
+    <ClCompile Include="Src\Application\GameMenu.cpp" />
+    <ClCompile Include="DamageNumber.cpp">
+      <Filter>Src\Application</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <Text Include="à–¾.txt" />
+    <Text Include="èª¬æ˜Ž.txt" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Src\System\Shader\EffectShader\inc_KdEffectShader.hlsli">
