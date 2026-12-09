@@ -172,6 +172,9 @@
     <ClInclude Include="DamageNumber.h">
       <Filter>Src\Application</Filter>
     </ClInclude>
+    <ClInclude Include="DamageNumberManager.h">
+      <Filter>Src\Application</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\Pch.cpp">
@@ -266,6 +269,9 @@
     </ClCompile>
     <ClCompile Include="Src\Application\GameMenu.cpp" />
     <ClCompile Include="DamageNumber.cpp">
+      <Filter>Src\Application</Filter>
+    </ClCompile>
+    <ClCompile Include="DamageNumberManager.cpp">
       <Filter>Src\Application</Filter>
     </ClCompile>
   </ItemGroup>
