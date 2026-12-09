@@ -165,7 +165,13 @@
     <ClInclude Include="Src\Application\HitBox.h">
       <Filter>Src\Application</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Application\gamemenu.h">
+    <ClInclude Include="Src\Application\DamageNumber.h">
+      <Filter>Src\Application</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Application\DamageNumberManager.h">
+      <Filter>Src\Application</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Application\GameMenu.h">
       <Filter>Src\Application</Filter>
     </ClInclude>
   </ItemGroup>
@@ -257,7 +263,13 @@
     <ClCompile Include="Src\Application\HitBox.cpp">
       <Filter>Src\Application</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Application\gamemenu.cpp">
+    <ClCompile Include="Src\Application\DamageNumber.cpp">
+      <Filter>Src\Application</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Application\DamageNumberManager.cpp">
+      <Filter>Src\Application</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Application\GameMenu.cpp">
       <Filter>Src\Application</Filter>
     </ClCompile>
   </ItemGroup>

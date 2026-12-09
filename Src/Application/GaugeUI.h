@@ -6,7 +6,6 @@ private:
 
     // ゲージの最大値
     int m_maxValue = 100;
-
     // ゲージの現在値
     int m_currentValue = 100;
 
