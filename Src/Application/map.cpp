@@ -93,7 +93,7 @@ void Map::Init()
 	m_breaker.Load("texture/ブレーカー.png");
 	m_distributionBoard.Load("texture/分電盤.png");
 	m_liquidTank.Load("texture/液体保存タンク.png");
-
+	
 	m_pipe_1.Load("texture/配管１.png");
 	m_pipe_2.Load("texture/配管２.png");
 	m_pipe_3.Load("texture/配管３.png");
@@ -263,7 +263,7 @@ void Map::DrawRoads(int mapID, const Math::Vector2& cameraPos)
 
 	//マップ３以降はテンプレートの壁を使用する
 	if (mapID >= 3)return;
-
+	
 	//マップサイズ取得
 	Math::Vector2 mapSize = GetMapSize(mapID);
 
@@ -281,9 +281,9 @@ void Map::DrawRoads(int mapID, const Math::Vector2& cameraPos)
 
 	//壁タイル描画
 	auto DrawTile = [&](KdTexture* tex, int x, int y)
-		{
-			SHADER.m_spriteShader.DrawTex(tex, x - (int)cameraPos.x, y - (int)cameraPos.y, 100, 100);
-		};
+	{
+		SHADER.m_spriteShader.DrawTex(tex, x - (int)cameraPos.x, y - (int)cameraPos.y, 100, 100);
+	};
 	KdTexture* walltiles[16] =
 	{
 		&m_tile_1,&m_tile_2,&m_tile_3,&m_tile_4,&m_tile_5,&m_tile_6,&m_tile_7,&m_tile_8,&m_tile_9,&m_tile_10,
@@ -323,12 +323,12 @@ void Map::DrawFloors(int mapID, const Math::Vector2& cameraPos)
 {
 	//マップIDの確認
 	if (mapID < 0 || mapID >= 12)return;
-
+	
 	//床タイル描画
 	auto DrawFloor = [&](KdTexture* tex, int x, int y)
-		{
-			SHADER.m_spriteShader.DrawTex(tex, x - (int)cameraPos.x, y - (int)cameraPos.y, 100, 100);
-		};
+	{
+		SHADER.m_spriteShader.DrawTex(tex, x - (int)cameraPos.x, y - (int)cameraPos.y, 100, 100);
+	};
 	//テンプレートによる床描画
 
 	//テンプレートが登録されているか確認
@@ -538,20 +538,20 @@ void Map::DrawWalls(int mapID, const Math::Vector2& cameraPos)
 
 	//壁を配置する設定か確認
 	if (!mapTemplate.surroundWithWalls)return;
-
+	
 	//壁画像が登録されているか確認
 	if (mapTemplate.wallTextures.empty())return;
-
+	
 	//マップデータの存在確認
 	if (mapID < 0 || mapID >= 12)return;
 
 	//マップサイズ取得
 	int height = (int)m_mapData[mapID].size();
 	if (height <= 0)return;
-
+	
 	int width = (int)m_mapData[mapID][0].size();
 	if (width <= 0)return;
-
+	
 	//壁画像の数
 	int textureCount = (int)mapTemplate.wallTextures.size();
 
@@ -561,14 +561,14 @@ void Map::DrawWalls(int mapID, const Math::Vector2& cameraPos)
 
 	//壁の描画
 	auto DrawWall = [&](int x, int y, int tileIndex)
-		{
-			int index = tileIndex % textureCount;
+	{
+		int index = tileIndex % textureCount;
 
-			KdTexture* tex = mapTemplate.wallTextures[index];
-			if (tex == nullptr)return;
+		KdTexture* tex = mapTemplate.wallTextures[index];
+		if (tex == nullptr)return;
 
-			SHADER.m_spriteShader.DrawTex(tex, x - (int)cameraPos.x, y - (int)cameraPos.y, 100, 100);
-		};
+		SHADER.m_spriteShader.DrawTex(tex, x - (int)cameraPos.x, y - (int)cameraPos.y, 100, 100);
+	};
 	//上下の壁
 	for (int x = 0; x < width; x++)
 	{
@@ -651,14 +651,14 @@ void Map::GetMoveBounds(int mapID, float& left, float& right, float& bottom, flo
 
 	//マップIDの確認
 	if (mapID < 0 || mapID >= 12)return;
-
+	
 	//マップデータの確認
 	int height = (int)m_mapData[mapID].size();
 	if (height <= 0)return;
-
+	
 	int width = (int)m_mapData[mapID][0].size();
 	if (width <= 0)return;
-
+	
 	//マップの端の座標を計算
 	left = -width * 50.0f + 50.0f;
 	right = width * 50.0f - 50.0f;
