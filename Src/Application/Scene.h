@@ -6,6 +6,8 @@
 #include"Player.h"
 #include"GaugeUI.h"
 #include"Enemy.h"
+#include"GameMenu.h"
+
 
 class Scene
 {
@@ -59,6 +61,9 @@ public:
 private:
 
 	Scene() {}
+
+	//ƒQ[ƒ€ƒƒjƒ…[
+	GameMenu m_gameMenu;
 
 public:
 	static Scene& GetInstance()
