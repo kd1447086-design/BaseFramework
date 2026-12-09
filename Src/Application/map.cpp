@@ -224,6 +224,9 @@ void Map::Draw(int mapID, const Math::Vector2& cameraPos)
 	//床を描画
 	DrawFloors(mapID, cameraPos);
 
+	//テンプレートの床を描画
+	DrawWalls(mapID, cameraPos);
+
 	//天井を描画
 	DrawCeilings(mapID, cameraPos);
 
@@ -262,6 +265,9 @@ void Map::DrawRoads(int mapID, const Math::Vector2& cameraPos)
 {
 	//マップID確認
 	if (mapID < 0 || mapID >= 12)return;
+
+	//マップ３以降はテンプレートの壁を使用する
+	if (mapID >= 3)return;
 	
 	//マップサイズ取得
 	Math::Vector2 mapSize = GetMapSize(mapID);
@@ -541,6 +547,64 @@ void Map::DrawFloors(int mapID, const Math::Vector2& cameraPos)
 	}
 }
 
+void Map::DrawWalls(int mapID, const Math::Vector2& cameraPos)
+{
+	//マップIDの確認
+	if (mapID < 3 || mapID >= 12)return;
+
+	//テンプレートの確認
+	if (mapID >= m_mapTemplates.size())return;
+
+	MapTemplate& mapTemplate = m_mapTemplates[mapID];
+
+	//壁を配置する設定か確認
+	if (!mapTemplate.surroundWithWalls)return;
+	
+	//壁画像が登録されているか確認
+	if (mapTemplate.wallTextures.empty())return;
+	
+	//マップデータの存在確認
+	if (mapID < 0 || mapID >= 12)return;
+
+	//マップサイズ取得
+	int height = (int)m_mapData[mapID].size();
+	if (height <= 0)return;
+	
+	int width = (int)m_mapData[mapID][0].size();
+	if (width <= 0)return;
+	
+	//壁画像の数
+	int textureCount = (int)mapTemplate.wallTextures.size();
+
+	//マップの描画開始位置
+	int startX = -width * 50 + 50;
+	int startY = -height * 50 + 50;
+
+	//壁の描画
+	auto DrawWall = [&](int x, int y, int tileIndex)
+	{
+		int index = tileIndex % textureCount;
+
+		KdTexture* tex = mapTemplate.wallTextures[index];
+		if (tex == nullptr)return;
+
+		SHADER.m_spriteShader.DrawTex(tex, x - (int)cameraPos.x, y - (int)cameraPos.y, 100, 100);
+	};
+	//上下の壁
+	for (int x = 0; x < width; x++)
+	{
+		DrawWall(startX + x * 100, startY - 100, x);
+		DrawWall(startX + x * 100, startY + height * 100, x);
+	}
+	//左右の壁
+	for (int y = 0; y < height; y++)
+	{
+		DrawWall(startX - 100, startY + y * 100, y);
+		DrawWall(startX + width * 100, startY + y * 100, y);
+	}
+
+}
+
 void Map::DrawCeilings(int mapID, const Math::Vector2& cameraPos)
 {
 	if (mapID < 0 || mapID >= m_ceilingObjects.size())
@@ -598,7 +662,25 @@ void Map::DrawDecorations(int mapID, const Math::Vector2& cameraPos)
 		}
 	}
 }
+void Map::GetMoveBounds(int mapID, float& left, float& right, float& bottom, float& top)
+{
+	//マップIDの確認
+	if (mapID < 0 || mapID >= 12)return;
+	
+	//マップデータの確認
+	int height = (int)m_mapData[mapID].size();
+	if (height <= 0)return;
+	
+	int width = (int)m_mapData[mapID][0].size();
+	if (width <= 0)return;
+	
+	//マップの端の座標を計算
+	left = -width * 50.0f + 50.0f;
+	right = -width * 50.0f - 50.0f;
+	bottom = -height * 50.0f + 50.0f;
+	top = -height * 50.0f - 50.0f;
 
+}
 void Map::InitObjects()
 {
 	m_mapObjects.clear();
@@ -1525,6 +1607,27 @@ void Map::SetMapTemplate(int mapID, MapTemplateType templateType)
 	case MapTemplateType::ResearchFacility:
 		break;
 	case MapTemplateType::Factory:
+		//床描画
+		data.floorTextures =
+		{
+			&m_floortile_1, &m_floortile_2, &m_floortile_3, &m_floortile_4,
+			&m_floortile_5, &m_floortile_6, &m_floortile_7, &m_floortile_8,
+			&m_floortile_9, &m_floortile_10, &m_floortile_11, &m_floortile_12,
+			&m_floortile_13, &m_floortile_14, &m_floortile_15, &m_floortile_16
+		};
+		//壁画像
+		data.wallTextures =
+		{
+			&m_tile_1, &m_tile_2, &m_tile_3, &m_tile_4,
+			&m_tile_5, &m_tile_6, &m_tile_7, &m_tile_8,
+			&m_tile_9, &m_tile_10, &m_tile_11, &m_tile_12,
+			&m_tile_13, &m_tile_14, &m_tile_15, &m_tile_16
+		};
+
+		//床・壁の描画を有効化
+		data.fillFloor = true;
+		data.surroundWithWalls = true;
+
 		break;
 	case MapTemplateType::SmallRoom:
 		break;

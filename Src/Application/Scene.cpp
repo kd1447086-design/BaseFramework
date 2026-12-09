@@ -16,6 +16,15 @@ void Scene::Draw2D()
 		}
 	}
 
+	// 敵HPゲージの描画
+	if (m_currentMapID == 2)
+	{
+		for (auto& gauge : m_enemyGauges)
+		{
+			gauge.Draw();
+		}
+	}
+
 	hpGauge.Draw();
 	mpGauge.Draw();
 }
@@ -24,17 +33,11 @@ void Scene::Update()
 {
 	m_effectmanager.Update();
 	m_map.Update();
-	if (m_currentMapID == 0)
-	{
-		//マップ０　横１０マス　縦３マス
-		m_player.SetMoveBounds(-450.0f, 450.0f, -100.0f, 100.0f);
-	}
-
 	//マップごとの移動範囲制限
 	if (m_currentMapID == 2)
 	{
 		//マップ２　横３０マス　縦１２マス
-		m_player.SetMoveBounds(-1450.0f, 1450.0f, -550.0f, 550.0f);
+		m_player.SetMoveBounds(-1484.0f, 1484.0f, -576.0f, 576.0f);
 	}
 	else
 	{
@@ -57,10 +60,13 @@ void Scene::Update()
 	{
 		for (size_t i = 0; i < m_enemy.size(); i++)
 		{
-			float x = m_enemy[i]->GetX();
-			float y = m_enemy[i]->GetY();
+			float x = m_enemy[i]->GetX() - m_cameraPos.x;
+			float y = m_enemy[i]->GetY() - m_cameraPos.y;
 
+			m_enemyGauges[i].SetValue(m_enemy[i]->GetHP());
 			m_enemyGauges[i].SetPosition(x, y + 40.0f);
+
+			m_enemyGauges[i].Update();
 		}
 	}
 
@@ -151,8 +157,8 @@ void Scene::Release()
 	// 画像の解放処理
 	charaTex.Release();
 
-	 m_effectmanager.Release();
-	 m_map.Release();
+	m_effectmanager.Release();
+	m_map.Release();
 }
 
 void Scene::ImGuiUpdate()
