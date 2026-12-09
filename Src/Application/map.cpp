@@ -5,7 +5,7 @@
 void Map::Init()
 {
 	//各マップのサイズ設定
-	SetMapSize(0, 18, 12);
+	SetMapSize(0, 20, 3);
 	SetMapSize(1, 30, 20);
 	SetMapSize(2, 30, 12);
 
@@ -169,9 +169,9 @@ void Map::Init()
 		}
 	}
 	//部屋の床を配置
-	for (int y = 5; y < 7; y++)
+	for (int y = 0; y < 3; y++)
 	{
-		for (int x = 2; x < 18; x++)
+		for (int x = 0; x < 20; x++)
 		{
 			m_mapData[0][y][x] = 1;
 		}
@@ -1475,7 +1475,7 @@ void Map::InitConnections()
 	m_mapConnections =
 	{
 		//縦移動===========================================
-		{ 0,1,300,400,-50,-40,Math::Vector2(-500,500) },
+		{ 0,1,300,400,-550,-450,Math::Vector2(-500,500) },
 		{ 1,2,850,900,-50,50,Math::Vector2(0,500) },
 		{ 2,1,-900,-850,-50,50,Math::Vector2(500,-450) },
 		{ 2,3,850,900,-50,50,Math::Vector2(0,500) },

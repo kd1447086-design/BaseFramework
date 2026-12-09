@@ -77,6 +77,10 @@ void Scene::Update()
 			//移動先の出現座標へ移動
 			m_player.SetPos(connection.spawnPos);
 
+			//移動先マップの範囲を再設定
+			m_map.GetMoveBounds(m_currentMapID, left, right, bottom, top);
+			m_player.SetMoveBounds(left, right, bottom, top);
+
 			break;
 		}
 	}
