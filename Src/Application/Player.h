@@ -240,4 +240,18 @@ private:
 	float m_moveBottom = -50.0f;
 	float m_moveTop = 50.0f;
 
+	//防御・パリィ判定
+	HitBox m_DefenseHitBox;
+	HitBox m_parryHitBox;
+
+	//防御中か
+	bool m_isParrying = false;
+
+	//パリィ受付中か
+	bool m_isParring = false;
+
+	//パリィ有効時間
+	float m_parryTimer = 0.0f;
+	float m_parryDuration = 0.2f;  //0.2秒(の領域展開)　後で調節可能
+
 };

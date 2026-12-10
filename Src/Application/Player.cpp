@@ -744,7 +744,7 @@ void Player::Draw(const Math::Vector2& cameraPos)
 		break;
 	}
 	
-	SHADER.m_spriteShader.DrawString(600, 300, stateText, Math::Vector4(1, 1, 1, 1));
+	SHADER.m_spriteShader.DrawString(-600, 300, stateText, Math::Vector4(1, 1, 1, 1));
 	
 	//攻撃判定のデバッグ表示
 	if (m_AttackHitBox.IsActive())
