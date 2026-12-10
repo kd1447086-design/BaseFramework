@@ -710,9 +710,10 @@ void Player::Draw(const Math::Vector2& cameraPos)
 		100,
 		&srcRect);
 
+	
 	//プレイヤーの状態判定
 	const char* stateText = "";
-
+	
 	switch (m_State)
 	{
 	case CharacterState::Idle:
@@ -742,7 +743,8 @@ void Player::Draw(const Math::Vector2& cameraPos)
 	default:
 		break;
 	}
-	SHADER.m_spriteShader.DrawString(-600, 300, stateText, Math::Vector4(1, 1, 1, 1));
+	
+	SHADER.m_spriteShader.DrawString(600, 300, stateText, Math::Vector4(1, 1, 1, 1));
 	
 	//攻撃判定のデバッグ表示
 	if (m_AttackHitBox.IsActive())

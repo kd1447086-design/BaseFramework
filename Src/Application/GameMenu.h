@@ -15,6 +15,9 @@ private:
 
     // メニュー項目の選択番号
     int m_selectIndex = 0;
+    // 現在表示している画面番号
+    int m_pageIndex = -1;
+
 
     // メニュー項目の数
 
@@ -33,6 +36,11 @@ public:
     int GetSelectIndex() const
     {
         return m_selectIndex;
+    }
+    // 現在の画面番号を取得
+    int GetPageIndex() const
+    {
+        return m_pageIndex;
     }
 
 };

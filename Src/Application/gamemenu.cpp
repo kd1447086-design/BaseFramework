@@ -11,6 +11,8 @@ void GameMenu::Init()
     m_prevUp = false;
     m_prevDown = false;
     m_selectIndex = 0;
+    m_pageIndex = -1;
+
 }
 
 // 更新
@@ -63,12 +65,20 @@ void GameMenu::Update()
     // Enterキーを押した瞬間だけ反応
     if (m_isOpen && enterNow && !m_prevEnter)
     {
+        // 選択中の項目を画面番号に設定
+        if (m_selectIndex >= 0 && m_selectIndex <= 3)
+        {
+            m_pageIndex = m_selectIndex;
+        }
+
         // 「Back to Game」が選択されていたらメニューを閉じる
-        if (m_selectIndex == 4)
+        else if (m_selectIndex == 4)
         {
             m_isOpen = false;
+            m_pageIndex = -1;
         }
     }
+
 
     // キーの状態を保存
     m_prevEnter = enterNow;
@@ -81,6 +91,36 @@ void GameMenu::Draw()
 {
     // メニューが閉じている場合は描画しない
     if (!m_isOpen) return;
+
+    // 別のページを開いている場合
+    if (m_pageIndex != -1)
+    {
+        Math::Color pageColor(0.05f, 0.05f, 0.08f, 0.95f);
+
+        // ページの背景
+        SHADER.m_spriteShader.DrawBox(
+            0, 0, 400, 300, &pageColor
+        );
+
+        // ページ名
+        const char* pageNames[4] =
+        {
+            "Status",
+            "Item",
+            "Skill",
+            "Quest"
+        };
+
+        SHADER.m_spriteShader.DrawString(
+            -100,
+            200,
+            pageNames[m_pageIndex],
+            Math::Color(1, 1, 1, 1)
+        );
+
+        return;
+    }
+
 
     // メニュー背景の色
     Math::Color bgColor(0.05f, 0.05f, 0.08f, 0.9f);
@@ -136,7 +176,7 @@ void GameMenu::Draw()
 
         SHADER.m_spriteShader.DrawString(
             -60,
-            posY + 20,
+            posY - 40,
             menuNames[i],
             Math::Color(1.0f, 1.0f, 1.0f, 1.0f)
         );
