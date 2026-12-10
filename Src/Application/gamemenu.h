@@ -1,35 +1,47 @@
+
 #pragma once
 
 class GameMenu
 {
 private:
+    // メニューの開閉状態
     bool m_isOpen = false;
-    bool m_prevEsc = false;
+
+    // キー入力の前回状態
+    bool m_prevMenuKey = false;
     bool m_prevEnter = false;
-
-    // メニュー項目の選択番号
-    int m_selectIndex = 0;
-
-    // メニュー項目の数
-    const int m_menuCount = 5;
-
-    // 上下キーの入力状態
     bool m_prevUp = false;
     bool m_prevDown = false;
 
+    // メニュー項目の選択番号
+    int m_selectIndex = 0;
+    // 現在表示している画面番号
+    int m_pageIndex = -1;
+
+
+    // メニュー項目の数
+    static const int m_menuCount = 5;
 
 public:
     void Init();
     void Update();
+    void Draw();
 
+    // メニューが開いているか取得
     bool IsOpen() const
     {
         return m_isOpen;
     }
+
     // 現在選択しているメニュー番号を取得
     int GetSelectIndex() const
     {
         return m_selectIndex;
+    }
+    // 現在の画面番号を取得
+    int GetPageIndex() const
+    {
+        return m_pageIndex;
     }
 
 };
