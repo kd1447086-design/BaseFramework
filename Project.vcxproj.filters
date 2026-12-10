@@ -263,19 +263,18 @@
     <ClCompile Include="Src\Application\HitBox.cpp">
       <Filter>Src\Application</Filter>
     </ClCompile>
-    <ClCompile Include="GameMenu.cpp">
+    <ClCompile Include="Src\Application\DamageNumber.cpp">
       <Filter>Src\Application</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Application\GameMenu.cpp" />
-    <ClCompile Include="DamageNumber.cpp">
+    <ClCompile Include="Src\Application\DamageNumberManager.cpp">
       <Filter>Src\Application</Filter>
     </ClCompile>
-    <ClCompile Include="DamageNumberManager.cpp">
+    <ClCompile Include="Src\Application\GameMenu.cpp">
       <Filter>Src\Application</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <Text Include="à–¾.txt" />
+    <Text Include="èª¬æ˜Ž.txt" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Src\System\Shader\EffectShader\inc_KdEffectShader.hlsli">
