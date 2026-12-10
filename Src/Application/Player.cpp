@@ -57,6 +57,17 @@ void Player::Init()
 	m_AttackHitBox.SetActive(false);
 
 	UpdateHitBox();
+
+	//防御・パリィ初期化
+	m_isDefending = false;
+	m_isParrying = false;
+
+	m_parryTimer = 0.0f;
+	m_parryDuration = 1.0f;
+
+	m_DefenseHitBox.SetActive(false);
+	m_ParryHitBox.SetActive(false);
+
 }
 
 void Player::SetPos(const Math::Vector2& pos)
@@ -218,6 +229,12 @@ void Player::TakeDamage(int damage)
 		m_State == CharacterState::Dead)
 	{
 		return;
+	}
+
+	//防御中ならダメージ軽減
+	if (m_isDefending)
+	{
+		damage = static_cast<int>(damage * m_DefenseDamageRate);
 	}
 
 	m_HP -= damage;
@@ -498,6 +515,46 @@ void Player::UpdateHitBox()
 		attackY,
 		attackWidth,
 		attackHeight);
+
+	const float defenseSize = 80.0f;
+
+	m_DefenseHitBox.Set(m_pos.x - defenseSize / 2.0f, m_pos.y - defenseSize / 2.0f, defenseSize, defenseSize);
+
+	//パリィ判定（プレイヤー前方）
+	const float parryWidth = 60.0f;
+	const float parryHeight = 40.0f;
+
+	float parryX = 0.0f;
+	float parryY = 0.0f;
+
+	switch (m_direction)
+	{
+	case Player::Direction::Up:
+		parryX = m_pos.x - parryWidth / 2.0f;
+		parryY = m_pos.y + m_Height / 2.0f;
+
+		break;
+	case Player::Direction::Down:
+		parryX = m_pos.x - parryWidth / 2.0f;
+		parryY = m_pos.y - m_Height / 2.0f - parryHeight;
+
+		break;
+	case Player::Direction::Left:
+		parryX = m_pos.x - m_Width / 2.0f - parryWidth;
+		parryY = m_pos.y - parryHeight / 2.0f;
+
+		break;
+	case Player::Direction::Right:
+		parryX = m_pos.x + m_Width / 2.0f;
+		parryY = m_pos.y - parryHeight / 2.0f;
+
+		break;
+	default:
+		break;
+	}
+
+	m_ParryHitBox.Set(parryX, parryY, parryWidth, parryHeight);
+
 }
 
 // -------------------------
@@ -540,6 +597,19 @@ void Player::UpdateCommon(float deltaTime)
 
 	// 当たり判定更新
 	UpdateHitBox();
+
+	//パリィ時間の管理
+	if (m_isParrying)
+	{
+		m_parryTimer -= deltaTime;
+
+		if (m_parryTimer <= 0.0f)
+		{
+			m_parryTimer = 0.0f;
+			m_isParrying = false;
+			m_ParryHitBox.SetActive(false);
+		}
+	}
 }
 
 // -------------------------
@@ -569,7 +639,6 @@ void Player::Update(float deltaTime)
 			m_direction = Direction::Up;
 			m_isMoving = true;
 		}
-
 		// 下
 		if (GetAsyncKeyState('S') & 0x8000)
 		{
@@ -577,7 +646,6 @@ void Player::Update(float deltaTime)
 			m_direction = Direction::Down;
 			m_isMoving = true;
 		}
-
 		// 左
 		if (GetAsyncKeyState('A') & 0x8000)
 		{
@@ -586,7 +654,6 @@ void Player::Update(float deltaTime)
 			m_FacingRight = false;
 			m_isMoving = true;
 		}
-
 		// 右
 		if (GetAsyncKeyState('D') & 0x8000)
 		{
@@ -627,7 +694,10 @@ void Player::Update(float deltaTime)
 	{
 		StartDodge();
 	}
-
+	//防御入力（左shiftを押している間だけ有効）
+	m_isDefending = (GetAsyncKeyState(VK_LSHIFT) & 0x8000) != 0;
+	//防御判定の有無
+	m_DefenseHitBox.SetActive(m_isDefending);
 
 	SetMovement(moveX, moveY);
 
@@ -714,36 +784,43 @@ void Player::Draw(const Math::Vector2& cameraPos)
 	//プレイヤーの状態判定
 	const char* stateText = "";
 	
-	switch (m_State)
+	//パリィなら専用表示
+	if (m_isParrying)
 	{
-	case CharacterState::Idle:
-		stateText = "Idle";
-
-		break;
-	case CharacterState::Walk:
-		stateText = "Walk";
-
-		break;
-	case CharacterState::Attack:
-		stateText = "Attack";
-
-		break;
-	case CharacterState::Dodge:
-		stateText = "Dodge";
-
-		break;
-	case CharacterState::Damage:
-		stateText = "Damage";
-
-		break;
-	case CharacterState::Dead:
-		stateText = "Dead";
-
-		break;
-	default:
-		break;
+		stateText = "Parry";
 	}
-	
+	else
+	{
+		switch (m_State)
+		{
+		case CharacterState::Idle:
+			stateText = "Idle";
+
+			break;
+		case CharacterState::Walk:
+			stateText = "Walk";
+
+			break;
+		case CharacterState::Attack:
+			stateText = "Attack";
+
+			break;
+		case CharacterState::Dodge:
+			stateText = "Dodge";
+
+			break;
+		case CharacterState::Damage:
+			stateText = "Damage";
+
+			break;
+		case CharacterState::Dead:
+			stateText = "Dead";
+
+			break;
+		default:
+			break;
+		}
+	}
 	SHADER.m_spriteShader.DrawString(-600, 300, stateText, Math::Vector4(1, 1, 1, 1));
 	
 	//攻撃判定のデバッグ表示
@@ -783,6 +860,17 @@ const HitBox& Player::GetAttackHitBox() const
 {
 	return m_AttackHitBox;
 }
+
+const HitBox& Player::GetDefenseHitBox()const
+{
+	return m_DefenseHitBox;
+}
+
+const HitBox& Player::GetParryHitBox()const
+{
+	return m_ParryHitBox;
+}
+
 // -------------------------
 // スキル・必殺・パリィ
 // -------------------------
@@ -805,5 +893,19 @@ void Player::StartSkill2()
 //パリィ
 void Player::StartParry()
 {
+	//行動不能中は発動不可
+	if (m_State == CharacterState::Dead ||
+		m_State == CharacterState::Damage ||
+		m_State == CharacterState::Dodge ||
+		m_State == CharacterState::Attack)
+	{
+		return;
+	}
 
+	//パリィ受付開始
+	m_isParrying = true;
+	m_parryTimer = m_parryDuration;
+
+	//パリィ判定を有効化
+	m_ParryHitBox.SetActive(true);
 }

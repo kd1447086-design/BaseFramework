@@ -113,6 +113,13 @@ public:
 
 	const HitBox& GetAttackHitBox() const;
 
+	const HitBox& GetDefenseHitBox()const;
+
+	const HitBox& GetParryHitBox()const;
+
+	//防御中に受けるダメージの倍率(0.5 = 50%)
+	float m_DefenseDamageRate = 0.5f;
+
 	//移動範囲制限
 	void SetMoveBounds(float left, float right, float bottom, float top);
 
@@ -182,6 +189,22 @@ private:
 	int m_MaxHP = 100;
 
 	// -------------------------
+	// MP
+	// -------------------------
+
+	void SetMP(int mp);
+	void SetMaxMP(int mp);
+
+	int GetMP()const;
+	int GetMaxMP()const;
+
+	//MP消費　　MPが足りていればtrue　足りていなければfalse
+	bool ConsumeMP(int amount);
+
+	int m_MP = 80;
+	int m_MaxMP = 80;
+
+	// -------------------------
 	// 状態
 	// -------------------------
 
@@ -213,6 +236,20 @@ private:
 
 	HitBox m_AttackHitBox;
 
+	//防御・パリィ
+	HitBox m_DefenseHitBox;
+	HitBox m_ParryHitBox;
+
+	//デフォルトで防御していない
+	bool m_isDefending = false;
+	//デフォルトでパリィしていない
+	bool m_isParrying = false;
+
+	//パリィタイマーを０に
+	float m_parryTimer = 0.0f;
+	//パリィは0.2秒間のみ
+	float m_parryDuration = 1.0f;
+
 	// 攻撃が命中した対象
 	std::unordered_set<int> m_HitTargets;
 
@@ -239,19 +276,5 @@ private:
 	float m_moveRight = 850.0f;
 	float m_moveBottom = -50.0f;
 	float m_moveTop = 50.0f;
-
-	//防御・パリィ判定
-	HitBox m_DefenseHitBox;
-	HitBox m_parryHitBox;
-
-	//防御中か
-	bool m_isParrying = false;
-
-	//パリィ受付中か
-	bool m_isParring = false;
-
-	//パリィ有効時間
-	float m_parryTimer = 0.0f;
-	float m_parryDuration = 0.2f;  //0.2秒(の領域展開)　後で調節可能
 
 };
