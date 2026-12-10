@@ -444,7 +444,8 @@ void KdSpriteShader::DrawBox(int x, int y, int extentX, int extentY, const Math:
 			{ p1, {0,0}}
 		};
 
-		D3D.DrawVertices(D3D_PRIMITIVE_TOPOLOGY_LINESTRIP, 5, vertex, sizeof(Vertex));
+		D3D.DrawVertices(D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP, 4, vertex, sizeof(Vertex));
+		//D3D.DrawVertices(D3D_PRIMITIVE_TOPOLOGY_LINESTRIP, 5, vertex, sizeof(Vertex));
 	}
 
 	// Ç±ÇÃä÷êîÇ≈BeginÇµÇΩèÍçáÇÕÅAEndÇµÇƒÇ®Ç≠

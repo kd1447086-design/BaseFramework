@@ -597,6 +597,38 @@ void Player::Update(float deltaTime)
 		}
 	}
 
+	//必殺技　　　Qキー
+	if (GetAsyncKeyState('Q') & 0x0001)
+	{
+		StartUltimate();
+	}
+	//スキル１　　Eキー
+	if (GetAsyncKeyState('E') & 0x0001)
+	{
+		StartSkill1();
+	}
+	//スキル２　　Rキー
+	if (GetAsyncKeyState('R') & 0x0001)
+	{
+		StartSkill2();
+	}
+	//パリィ　　　Xキー
+	if (GetAsyncKeyState('X') & 0x0001)
+	{
+		StartParry();
+	}
+	//通常攻撃　　左クリック
+	if (GetAsyncKeyState(VK_LBUTTON) & 0x0001)
+	{
+		StartAttack();
+	}
+	//回避　　　　右クリック
+	if (GetAsyncKeyState(VK_RBUTTON) & 0x0001)
+	{
+		StartDodge();
+	}
+
+
 	SetMovement(moveX, moveY);
 
 	// 移動状態
@@ -677,6 +709,65 @@ void Player::Draw(const Math::Vector2& cameraPos)
 		100,
 		100,
 		&srcRect);
+
+	
+	//プレイヤーの状態判定
+	const char* stateText = "";
+	
+	switch (m_State)
+	{
+	case CharacterState::Idle:
+		stateText = "Idle";
+
+		break;
+	case CharacterState::Walk:
+		stateText = "Walk";
+
+		break;
+	case CharacterState::Attack:
+		stateText = "Attack";
+
+		break;
+	case CharacterState::Dodge:
+		stateText = "Dodge";
+
+		break;
+	case CharacterState::Damage:
+		stateText = "Damage";
+
+		break;
+	case CharacterState::Dead:
+		stateText = "Dead";
+
+		break;
+	default:
+		break;
+	}
+	
+	SHADER.m_spriteShader.DrawString(600, 300, stateText, Math::Vector4(1, 1, 1, 1));
+	
+	//攻撃判定のデバッグ表示
+	if (m_AttackHitBox.IsActive())
+	{
+		Math::Color testcolor(1, 0, 0, 1);
+
+		SHADER.m_spriteShader.DrawBox(
+			0, 0, 50, 50,
+			&testcolor,
+			true
+		);
+		/*
+		Math::Color hitBoxColor(1, 0, 0, 1);
+
+		int boxX = (int)(m_AttackHitBox.GetX() + m_AttackHitBox.GetWidth() / 2 - cameraPos.x);
+		int boxY = (int)(m_AttackHitBox.GetY() + m_AttackHitBox.GetHeight() / 2 - cameraPos.y);
+
+		SHADER.m_spriteShader.DrawBox((int)(m_AttackHitBox.GetX() - cameraPos.x), (int)(m_AttackHitBox.GetY() - cameraPos.y), (int)(m_AttackHitBox.GetWidth() / 2), (int)(m_AttackHitBox.GetHeight() / 2), &hitBoxColor, false);
+		*/
+	}
+
+
+
 }
 
 // -------------------------
@@ -691,4 +782,28 @@ const HitBox& Player::GetBodyHitBox() const
 const HitBox& Player::GetAttackHitBox() const
 {
 	return m_AttackHitBox;
+}
+// -------------------------
+// スキル・必殺・パリィ
+// -------------------------
+
+//必殺技
+void Player::StartUltimate()
+{
+
+}
+//スキル１
+void Player::StartSkill1()
+{
+
+}
+//スキル２
+void Player::StartSkill2()
+{
+
+}
+//パリィ
+void Player::StartParry()
+{
+
 }
