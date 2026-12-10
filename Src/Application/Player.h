@@ -91,6 +91,12 @@ public:
 
 	void RegisterHitTarget(int targetID);
 
+	//スキル・必殺・パリィ
+	void StartUltimate();  //必殺技
+	void StartSkill1();    //スキル1
+	void StartSkill2();    //スキル2
+	void StartParry();     //パリィ
+
 	// -------------------------
 	// アニメーション
 	// -------------------------

@@ -1,6 +1,7 @@
 #include "main.h"
 #include "Scene.h"
 #include"GaugeUI.h"
+#include"GameMenu.h"
 #include<Windows.h>
 
 void Scene::Draw2D()
@@ -28,6 +29,8 @@ void Scene::Draw2D()
 
 	hpGauge.Draw();
 	mpGauge.Draw();
+	m_gameMenu.Draw();
+
 }
 
 void Scene::Update()
@@ -70,7 +73,7 @@ void Scene::Update()
 
 	hpGauge.Update();
 	mpGauge.Update();
-
+	m_gameMenu.Update();
 
 	//É}ÉbÉvê⁄ë±îªíË
 	for (const auto& connection : m_map.GetConnections())
@@ -172,6 +175,8 @@ void Scene::Init()
 	mpGauge.SetSize(240.0f, 18.0f);
 	mpGauge.SetColor(Math::Color(0.0f, 0.3f, 1.0f, 1.0f));
 	mpGauge.SetDamageEffect(false);
+
+	m_gameMenu.Init();
 }
 
 void Scene::Release()
