@@ -159,6 +159,9 @@
     <ClInclude Include="..\Library\tinygltf\stb_image.h" />
     <ClInclude Include="..\Library\tinygltf\stb_image_write.h" />
     <ClInclude Include="..\Library\tinygltf\tiny_gltf.h" />
+    <ClInclude Include="DamageNumber.h" />
+    <ClInclude Include="DamageNumberManager.h" />
+    <ClInclude Include="GameMenu.h" />
     <ClInclude Include="Src\Application\Animation.h" />
     <ClInclude Include="Src\Application\CharacterState.h" />
     <ClInclude Include="Src\Application\effect.h" />
@@ -193,6 +196,9 @@
     <ClCompile Include="..\Library\imgui\imgui_impl_dx11.cpp" />
     <ClCompile Include="..\Library\imgui\imgui_impl_win32.cpp" />
     <ClCompile Include="..\Library\imgui\imgui_widgets.cpp" />
+    <ClCompile Include="DamageNumber.cpp" />
+    <ClCompile Include="DamageNumberManager.cpp" />
+    <ClCompile Include="GameMenu.cpp" />
     <ClCompile Include="Src\Application\Animation.cpp" />
     <ClCompile Include="Src\Application\effect.cpp" />
     <ClCompile Include="Src\Application\effectmanager.cpp" />

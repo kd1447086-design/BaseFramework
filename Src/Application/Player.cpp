@@ -1,4 +1,3 @@
-
 #include "main.h"
 #include "Player.h"
 
@@ -488,7 +487,7 @@ void Player::UpdateHitBox()
 		attackY = m_pos.y - attackHeight / 2.0f;
 		break;
 	case Player::Direction::Right:
-		attackX = m_pos.y + m_Width / 2.0f;
+		attackX = m_pos.x + m_Width / 2.0f;
 		attackY = m_pos.y - attackHeight / 2.0f;
 		break;
 	default:
