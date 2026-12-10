@@ -20,6 +20,7 @@ private:
 
 
     // ƒƒjƒ…[€–Ú‚Ì”
+    static const int m_menuCount = 5;
 
 public:
     void Init();
