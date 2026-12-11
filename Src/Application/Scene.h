@@ -7,7 +7,7 @@
 #include"GaugeUI.h"
 #include"Enemy.h"
 #include"GameMenu.h"
-
+#include "Party.h"
 
 
 class Scene
@@ -31,7 +31,10 @@ private:
 	Math::Vector2 m_cameraPos = { 0,0 };
 
 	//プレイヤー
-	Player m_player;
+	Party m_party;
+
+	//現在操作しているキャラクター
+	Player* m_controlledPlayer = nullptr;
 
 	std::vector<std::unique_ptr<Enemy>> m_enemy;
 
@@ -58,6 +61,11 @@ public:
 
 	// GUI処理
 	void ImGuiUpdate();
+
+	Player* GetControlledPlayer()
+	{
+		return m_controlledPlayer;
+	}
 
 private:
 

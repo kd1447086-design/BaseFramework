@@ -1,4 +1,3 @@
-
 #pragma once
 #include "StatusUI.h"
 #include "ItemUI.h"
@@ -36,6 +35,10 @@ public:
     void Init();
     void Update();
     void Draw();
+
+    // リソースの解放
+    void Release();
+
 
     // メニューが開いているか取得
     bool IsOpen() const

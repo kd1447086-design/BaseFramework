@@ -1,4 +1,3 @@
-
 #include "main.h"
 #include "GameMenu.h"
 
@@ -251,7 +250,7 @@ void GameMenu::Draw()
     // •¶Žš‚ð•`‰æ
     for (int i = 0; i < m_menuCount; i++)
     {
-        int posY = 220 - i * 65;
+        int posY = 160 - i * 65;
 
         SHADER.m_spriteShader.DrawString(
             -60,
@@ -260,5 +259,12 @@ void GameMenu::Draw()
             Math::Color(1.0f, 1.0f, 1.0f, 1.0f)
         );
     }
+}
+
+
+// ƒŠƒ\[ƒX‚Ì‰ð•ú
+void GameMenu::Release()
+{
+    m_statusUI.Release();
 }
 
