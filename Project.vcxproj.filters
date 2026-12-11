@@ -43,6 +43,7 @@
     <ClCompile Include="src\System\Window\KdGameWindow.cpp" />
     <ClCompile Include="Src\Application\ItemUI.cpp" />
     <ClCompile Include="Src\Application\StatusUI.cpp" />
+    <ClCompile Include="Src\Application\Party.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Library\imgui\imconfig.h" />
@@ -93,6 +94,7 @@
     <ClInclude Include="Src\Application\StatusUI.h" />
     <ClInclude Include="Src\Application\CharacterData.h" />
     <ClInclude Include="Src\Application\CharacterID.h" />
+    <ClInclude Include="Src\Application\Party.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Src\System\Shader\EffectShader\inc_KdEffectShader.hlsli" />
