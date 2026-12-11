@@ -70,3 +70,20 @@ float HitBox::GetHeight() const
 {
 	return m_Height;
 }
+
+//“G‚ÌUŒ‚”»’è~ƒvƒŒƒCƒ„[‚ÌƒpƒŠƒB”»’è
+//“G‚ÌUŒ‚”»’è~ƒvƒŒƒCƒ„[‚Ì–hŒä”»’è
+//“G‚ÌUŒ‚”»’è~ƒvƒŒƒCƒ„[‚Ì–{‘Ì”»’è
+bool HitBox::Intersects(const HitBox& other)const
+{
+	if (!m_Active || !other.m_Active)
+	{
+		return false;
+	}
+
+	return
+		m_X<other.m_X + other.m_Width &&
+		m_X + m_Width>other.m_X &&
+		m_Y<other.m_Y + other.m_Height &&
+		m_Y + m_Height>other.m_Y;
+}

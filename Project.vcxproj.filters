@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <FxCompile Include="Src\System\Shader\EffectShader\KdEffectShader_PS.hlsl" />
@@ -41,6 +41,8 @@
     <ClCompile Include="Src\System\Shader\SpriteShader\KdSpriteShader.cpp" />
     <ClCompile Include="Src\System\Shader\StandardShader\KdStandardShader.cpp" />
     <ClCompile Include="src\System\Window\KdGameWindow.cpp" />
+    <ClCompile Include="Src\Application\ItemUI.cpp" />
+    <ClCompile Include="Src\Application\StatusUI.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Library\imgui\imconfig.h" />
@@ -86,6 +88,11 @@
     <ClInclude Include="src\System\KdSystem.h" />
     <ClInclude Include="src\System\Utility\KdUtility.h" />
     <ClInclude Include="src\System\Window\KdGameWindow.h" />
+    <ClInclude Include="Skill.h" />
+    <ClInclude Include="ItemUI.h" />
+    <ClInclude Include="Src\Application\StatusUI.h" />
+    <ClInclude Include="Src\Application\CharacterData.h" />
+    <ClInclude Include="Src\Application\CharacterID.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Src\System\Shader\EffectShader\inc_KdEffectShader.hlsli" />
@@ -94,6 +101,6 @@
     <None Include="Src\System\Shader\StandardShader\inc_KdStandardShader.hlsli" />
   </ItemGroup>
   <ItemGroup>
-    <Text Include="���.txt" />
+    <Text Include="???.txt" />
   </ItemGroup>
 </Project>

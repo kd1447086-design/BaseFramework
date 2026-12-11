@@ -1,0 +1,336 @@
+#include "Src/Application/main.h"
+#include "StatusUI.h"
+
+// 初期化
+void StatusUI::Init()
+{
+    m_selectIndex = 0;
+    m_isDetailOpen = false;
+    m_isCloseRequested = false;
+
+    m_prevUp = false;
+    m_prevDown = false;
+    m_prevEnter = false;
+    m_prevBack = false;
+
+}
+
+// 更新
+void StatusUI::Update()
+{
+    // キーの状態を取得
+    bool upNow = (GetAsyncKeyState('W') & 0x8000) != 0;
+    bool downNow = (GetAsyncKeyState('S') & 0x8000) != 0;
+    bool enterNow = (GetAsyncKeyState(VK_RETURN) & 0x8000) != 0;
+    bool backNow = (GetAsyncKeyState(VK_BACK) & 0x8000) != 0;
+
+    // 詳細画面を開いている場合
+    if (m_isDetailOpen)
+    {
+        // Backspaceで一覧に戻る
+        if (backNow && !m_prevBack)
+        {
+            m_isDetailOpen = false;
+        }
+    }
+    else
+    {
+        // Wキーで上のキャラクターを選択
+        if (upNow && !m_prevUp)
+        {
+            m_selectIndex--;
+
+            if (m_selectIndex < 0)
+            {
+                m_selectIndex = m_memberCount - 1;
+            }
+        }
+
+        // Sキーで下のキャラクターを選択
+        if (downNow && !m_prevDown)
+        {
+            m_selectIndex++;
+
+            if (m_selectIndex >= m_memberCount)
+            {
+                m_selectIndex = 0;
+            }
+        }
+
+        // Enterで詳細画面を開く
+        if (enterNow && !m_prevEnter)
+        {
+            m_isDetailOpen = true;
+        }
+
+        // BackspaceでStatus画面を閉じる要求
+        if (backNow && !m_prevBack)
+        {
+            m_isCloseRequested = true;
+        }
+    }
+
+    // キーの状態を保存
+    m_prevUp = upNow;
+    m_prevDown = downNow;
+    m_prevEnter = enterNow;
+    m_prevBack = backNow;
+}
+
+
+
+
+
+// 描画
+void StatusUI::Draw()
+{
+    // 詳細画面の場合
+    if (m_isDetailOpen)
+    {
+        // 選択中のキャラクター番号
+        int index = m_selectIndex;
+
+        // キャラクター名
+        SHADER.m_spriteShader.DrawString(
+            -100, 220,
+            m_memberNames[index],
+            Math::Color(1, 1, 1, 1)
+        );
+
+        // レベル表示
+        char levelText[64];
+        sprintf_s(
+            levelText,
+            "LEVEL : %d",
+            m_level[index]
+        );
+
+        SHADER.m_spriteShader.DrawString(
+            -100, 170,
+            levelText,
+            Math::Color(1, 1, 0, 1)
+        );
+
+        // 経験値表示
+        char expText[64];
+        sprintf_s(
+            expText,
+            "EXP : %d / %d",
+            m_exp[index],
+            m_nextExp[index]
+        );
+
+        SHADER.m_spriteShader.DrawString(
+            -100, 130,
+            expText,
+            Math::Color(1, 1, 1, 1)
+        );
+
+        // 攻撃力の表示
+        char attackText[64];
+        sprintf_s(attackText, "ATK : %d", m_attack[index]);
+        SHADER.m_spriteShader.DrawString(
+            -100, 90, attackText, Math::Color(1, 1, 1, 1));
+
+        // 防御力の表示
+        char defenseText[64];
+        sprintf_s(defenseText, "DEF : %d", m_defense[index]);
+        SHADER.m_spriteShader.DrawString(
+            -100, 50, defenseText, Math::Color(1, 1, 1, 1));
+
+
+        // HP・MPの見出し
+        SHADER.m_spriteShader.DrawString(
+            100, 150,
+            "HP",
+            Math::Color(0, 1, 0, 1)
+        );
+
+        SHADER.m_spriteShader.DrawString(
+            300, 150,
+            "MP",
+            Math::Color(0, 0.5f, 1, 1)
+        );
+
+
+        // HP表示
+        char hpText[64];
+        sprintf_s(
+            hpText,
+            "HP : %d / %d",
+            m_currentHP[index],
+            m_maxHP[index]
+
+        );
+
+        SHADER.m_spriteShader.DrawString(
+            100, 100,
+            hpText,
+            Math::Color(0, 1, 0, 1)
+        );
+
+        // MP表示
+        char mpText[64];
+        sprintf_s(
+            mpText,
+            "MP : %d / %d",
+            m_currentMP[index],
+            m_maxMP[index]
+
+        );
+
+        SHADER.m_spriteShader.DrawString(
+            300, 100,
+            mpText,
+            Math::Color(0, 0.5f, 1, 1)
+        );
+
+        // 操作説明
+        SHADER.m_spriteShader.DrawString(
+            -180, -250,
+            "Backspace : Return",
+            Math::Color(1, 1, 1, 1)
+        );
+
+        return;
+    }
+
+    // 画面タイトル
+    SHADER.m_spriteShader.DrawString(
+        -100, 250,
+        "PARTY STATUS",
+        Math::Color(1, 1, 1, 1)
+    );
+
+    // 操作説明
+    SHADER.m_spriteShader.DrawString(
+        -180, -250,
+        "W / S : Select",
+        Math::Color(1, 1, 1, 1)
+    );
+
+    SHADER.m_spriteShader.DrawString(
+        100, -250,
+        "Enter : Detail",
+        Math::Color(1, 1, 1, 1)
+    );
+
+    SHADER.m_spriteShader.DrawString(
+        -180, -290,
+        "Backspace : Return",
+        Math::Color(1, 1, 1, 1)
+    );
+
+    // HP・MPの見出し
+    SHADER.m_spriteShader.DrawString(
+        100, 200,
+        "HP",
+        Math::Color(0, 1, 0, 1)
+    );
+
+    SHADER.m_spriteShader.DrawString(
+        300, 200,
+        "MP",
+        Math::Color(0, 0.5f, 1, 1)
+    );
+
+
+    // キャラクター一覧
+    for (int i = 0; i < m_memberCount; i++)
+    {
+        int posY = 150 - i * 100;
+
+        // 選択中のキャラクターに印を付ける
+        if (m_selectIndex == i)
+        {
+            SHADER.m_spriteShader.DrawString(
+                -180, posY,
+                ">",
+                Math::Color(1, 1, 0, 1)
+            );
+        }
+
+        // キャラクター名
+        SHADER.m_spriteShader.DrawString(
+            -130, posY,
+            m_memberNames[i],
+            Math::Color(1, 1, 1, 1)
+        );
+
+        // レベル表示
+        char levelText[64];
+        sprintf_s(
+            levelText,
+            "Lv : %d",
+            m_level[i]
+        );
+
+        SHADER.m_spriteShader.DrawString(
+            -130, posY - 30,
+            levelText,
+            Math::Color(1, 1, 0, 1)
+        );
+
+        // 経験値表示
+        char expText[64];
+        sprintf_s(
+            expText,
+            "EXP : %d / %d",
+            m_exp[i],
+            m_nextExp[i]
+        );
+
+        SHADER.m_spriteShader.DrawString(
+            -130, posY - 55,
+            expText,
+            Math::Color(1, 1, 1, 1)
+        );
+
+
+        // HP表示
+        char hpText[64];
+        sprintf_s(
+            hpText,
+            "HP : %d / %d",
+            m_currentHP[i],
+            m_maxHP[i]
+        );
+
+        SHADER.m_spriteShader.DrawString(
+            100, posY,
+            hpText,
+            Math::Color(0, 1, 0, 1)
+        );
+
+        // MP表示
+        char mpText[64];
+        sprintf_s(
+            mpText,
+            "MP : %d / %d",
+            m_currentMP[i],
+            m_maxMP[i]
+        );
+
+        SHADER.m_spriteShader.DrawString(
+            300, posY,
+            mpText,
+            Math::Color(0, 0.5f, 1, 1)
+        );
+
+    }
+}
+
+// Status画面の状態をリセット
+void StatusUI::Reset()
+{
+    m_selectIndex = 0;
+    m_isDetailOpen = false;
+    m_isCloseRequested = false;
+
+    m_prevUp = false;
+    m_prevDown = false;
+    m_prevEnter = false;
+    m_prevBack = false;
+}
+
+

@@ -13,6 +13,11 @@ void GameMenu::Init()
     m_selectIndex = 0;
     m_pageIndex = -1;
 
+    m_statusUI.Init();
+    m_itemUI.Init();
+
+
+
 }
 
 // 更新
@@ -25,13 +30,61 @@ void GameMenu::Update()
     if (menuKeyNow && !m_prevMenuKey)
     {
         m_isOpen = !m_isOpen;
+
+        // メニューを閉じたらメインメニューに戻す
+        if (!m_isOpen)
+        {
+            m_pageIndex = -1;
+        }
     }
+
 
     m_prevMenuKey = menuKeyNow;
 
     // 上下キーの状態を取得
     bool upNow = (GetAsyncKeyState('W') & 0x8000) != 0;
     bool downNow = (GetAsyncKeyState('S') & 0x8000) != 0;
+
+    // Status画面を開いている場合
+    if (m_isOpen && m_pageIndex == 0)
+    {
+        m_statusUI.Update();
+
+        // Status画面から戻る要求があった場合
+        if (m_statusUI.IsCloseRequested())
+        {
+            m_pageIndex = -1;
+            m_statusUI.ResetCloseRequest();
+            m_prevEnter = false;
+
+        }
+
+        m_prevUp = upNow;
+        m_prevDown = downNow;
+        m_prevEnter = (GetAsyncKeyState(VK_RETURN) & 0x8000) != 0;
+
+        return;
+    }
+
+    // アイテム画面の更新
+    if (m_isOpen && m_pageIndex == 1)
+    {
+        m_itemUI.Update();
+
+        if (m_itemUI.IsCloseRequested())
+        {
+            m_pageIndex = -1;
+            m_itemUI.ResetCloseRequest();
+            m_prevEnter = false;
+        }
+
+        m_prevUp = (GetAsyncKeyState('W') & 0x8000) != 0;
+        m_prevDown = (GetAsyncKeyState('S') & 0x8000) != 0;
+
+        return;
+    }
+
+
 
     // メニューが開いているときだけ選択を変更
     if (m_isOpen)
@@ -69,6 +122,18 @@ void GameMenu::Update()
         if (m_selectIndex >= 0 && m_selectIndex <= 3)
         {
             m_pageIndex = m_selectIndex;
+
+            if (m_pageIndex == 0)
+            {
+                m_statusUI.Reset();
+            }
+
+            if (m_pageIndex == 1)
+            {
+                m_itemUI.Reset();
+            }
+
+
         }
 
         // 「Back to Game」が選択されていたらメニューを閉じる
@@ -95,6 +160,20 @@ void GameMenu::Draw()
     // 別のページを開いている場合
     if (m_pageIndex != -1)
     {
+
+        if (m_pageIndex == 0)
+        {
+            m_statusUI.Draw();
+            return;
+        }
+
+        if (m_pageIndex == 1)
+        {
+            m_itemUI.Draw();
+            return;
+        }
+
+
         Math::Color pageColor(0.05f, 0.05f, 0.08f, 0.95f);
 
         // ページの背景
@@ -172,7 +251,7 @@ void GameMenu::Draw()
     // 文字を描画
     for (int i = 0; i < m_menuCount; i++)
     {
-        int posY = 160 - i * 65;
+        int posY = 220 - i * 65;
 
         SHADER.m_spriteShader.DrawString(
             -60,

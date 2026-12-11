@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include <unordered_set>
@@ -7,13 +6,15 @@
 #include "CharacterState.h"
 #include "Animation.h"
 #include "HitBox.h"
+#include "CharacterID.h"
+#include "CharacterData.h"
 
 class Player
 {
 public:
 
 	// 初期化
-	void Init();
+	void Init(CharacterID id = CharacterID::Player);
 
 	// 更新
 	void Update();
@@ -51,6 +52,11 @@ public:
 	float GetWidth() const;
 	float GetHeight() const;
 	float GetMoveSpeed() const;
+
+	CharacterID GetCharacterID() const;
+
+	int GetAttack() const;
+	int GetDefense() const;
 
 	// -------------------------
 	// HP管理
@@ -112,6 +118,13 @@ public:
 	const HitBox& GetBodyHitBox() const;
 
 	const HitBox& GetAttackHitBox() const;
+
+	const HitBox& GetDefenseHitBox()const;
+
+	const HitBox& GetParryHitBox()const;
+
+	//防御中に受けるダメージの倍率(0.5 = 50%)
+	float m_DefenseDamageRate = 0.5f;
 
 	//移動範囲制限
 	void SetMoveBounds(float left, float right, float bottom, float top);
@@ -182,6 +195,22 @@ private:
 	int m_MaxHP = 100;
 
 	// -------------------------
+	// MP
+	// -------------------------
+
+	void SetMP(int mp);
+	void SetMaxMP(int mp);
+
+	int GetMP()const;
+	int GetMaxMP()const;
+
+	//MP消費　　MPが足りていればtrue　足りていなければfalse
+	bool ConsumeMP(int amount);
+
+	int m_MP = 80;
+	int m_MaxMP = 80;
+
+	// -------------------------
 	// 状態
 	// -------------------------
 
@@ -213,6 +242,20 @@ private:
 
 	HitBox m_AttackHitBox;
 
+	//防御・パリィ
+	HitBox m_DefenseHitBox;
+	HitBox m_ParryHitBox;
+
+	//デフォルトで防御していない
+	bool m_isDefending = false;
+	//デフォルトでパリィしていない
+	bool m_isParrying = false;
+
+	//パリィタイマーを０に
+	float m_parryTimer = 0.0f;
+	//パリィは0.2秒間のみ
+	float m_parryDuration = 1.0f;
+
 	// 攻撃が命中した対象
 	std::unordered_set<int> m_HitTargets;
 
@@ -239,5 +282,12 @@ private:
 	float m_moveRight = 850.0f;
 	float m_moveBottom = -50.0f;
 	float m_moveTop = 50.0f;
+
+	//プレイヤーID
+	CharacterID m_characterID = CharacterID::Player;
+
+	//攻撃力・防御力
+	int m_Attack = 10;
+	int m_Defense = 5;
 
 };
