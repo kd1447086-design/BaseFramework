@@ -1,0 +1,106 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <FxCompile Include="Src\System\Shader\EffectShader\KdEffectShader_PS.hlsl" />
+    <FxCompile Include="Src\System\Shader\EffectShader\KdEffectShader_VS.hlsl" />
+    <FxCompile Include="Src\System\Shader\SpriteShader\KdSpriteShader_PS.hlsl" />
+    <FxCompile Include="Src\System\Shader\SpriteShader\KdSpriteShader_VS.hlsl" />
+    <FxCompile Include="Src\System\Shader\StandardShader\KdStandardShader_PS.hlsl" />
+    <FxCompile Include="Src\System\Shader\StandardShader\KdStandardShader_VS.hlsl" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\Library\imgui\imgui.cpp" />
+    <ClCompile Include="..\Library\imgui\imgui_demo.cpp" />
+    <ClCompile Include="..\Library\imgui\imgui_draw.cpp" />
+    <ClCompile Include="..\Library\imgui\imgui_impl_dx11.cpp" />
+    <ClCompile Include="..\Library\imgui\imgui_impl_win32.cpp" />
+    <ClCompile Include="..\Library\imgui\imgui_widgets.cpp" />
+    <ClCompile Include="Src\Application\Animation.cpp" />
+    <ClCompile Include="Src\Application\DamageNumber.cpp" />
+    <ClCompile Include="Src\Application\DamageNumberManager.cpp" />
+    <ClCompile Include="Src\Application\effect.cpp" />
+    <ClCompile Include="Src\Application\effectmanager.cpp" />
+    <ClCompile Include="Src\Application\Enemy.cpp" />
+    <ClCompile Include="Src\Application\GameMenu.cpp" />
+    <ClCompile Include="Src\Application\GaugeUI.cpp" />
+    <ClCompile Include="Src\Application\HitBox.cpp" />
+    <ClCompile Include="Src\Application\map.cpp" />
+    <ClCompile Include="Src\Application\Player.cpp" />
+    <ClCompile Include="Src\Application\Scene.cpp" />
+    <ClCompile Include="Src\Application\main.cpp" />
+    <ClCompile Include="Src\System\Audio\KdAudio.cpp" />
+    <ClCompile Include="src\System\Direct3D\KdDirect3D.cpp" />
+    <ClCompile Include="Src\System\Direct3D\KdDirect3DHelper.cpp" />
+    <ClCompile Include="Src\System\Direct3D\KdGLTFLoader.cpp" />
+    <ClCompile Include="src\System\Direct3D\KdBuffer.cpp" />
+    <ClCompile Include="src\System\Direct3D\KdModel.cpp" />
+    <ClCompile Include="src\System\Direct3D\KdTexture.cpp" />
+    <ClCompile Include="src\Pch.cpp" />
+    <ClCompile Include="Src\System\Shader\EffectShader\KdEffectShader.cpp" />
+    <ClCompile Include="Src\System\Shader\KdShaderManager.cpp" />
+    <ClCompile Include="Src\System\Shader\SpriteShader\KdSpriteShader.cpp" />
+    <ClCompile Include="Src\System\Shader\StandardShader\KdStandardShader.cpp" />
+    <ClCompile Include="src\System\Window\KdGameWindow.cpp" />
+    <ClCompile Include="Src\Application\ItemUI.cpp" />
+    <ClCompile Include="Src\Application\StatusUI.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\Library\imgui\imconfig.h" />
+    <ClInclude Include="..\Library\imgui\imgui.h" />
+    <ClInclude Include="..\Library\imgui\imgui_impl_dx11.h" />
+    <ClInclude Include="..\Library\imgui\imgui_impl_win32.h" />
+    <ClInclude Include="..\Library\imgui\imgui_internal.h" />
+    <ClInclude Include="..\Library\imgui\imstb_rectpack.h" />
+    <ClInclude Include="..\Library\imgui\imstb_textedit.h" />
+    <ClInclude Include="..\Library\imgui\imstb_truetype.h" />
+    <ClInclude Include="..\Library\imgui\ja_glyph_ranges.h" />
+    <ClInclude Include="..\Library\strconv.h" />
+    <ClInclude Include="..\Library\tinygltf\json.hpp" />
+    <ClInclude Include="..\Library\tinygltf\stb_image.h" />
+    <ClInclude Include="..\Library\tinygltf\stb_image_write.h" />
+    <ClInclude Include="..\Library\tinygltf\tiny_gltf.h" />
+    <ClInclude Include="Src\Application\Animation.h" />
+    <ClInclude Include="Src\Application\CharacterState.h" />
+    <ClInclude Include="Src\Application\DamageNumber.h" />
+    <ClInclude Include="Src\Application\DamageNumberManager.h" />
+    <ClInclude Include="Src\Application\effect.h" />
+    <ClInclude Include="Src\Application\effectmanager.h" />
+    <ClInclude Include="Src\Application\Enemy.h" />
+    <ClInclude Include="Src\Application\GameMenu.h" />
+    <ClInclude Include="Src\Application\GaugeUI.h" />
+    <ClInclude Include="Src\Application\HitBox.h" />
+    <ClInclude Include="Src\Application\map.h" />
+    <ClInclude Include="Src\Application\Player.h" />
+    <ClInclude Include="Src\Application\Scene.h" />
+    <ClInclude Include="Src\Application\main.h" />
+    <ClInclude Include="Src\System\Audio\KdAudio.h" />
+    <ClInclude Include="src\System\Direct3D\KdDirect3D.h" />
+    <ClInclude Include="Src\System\Direct3D\KdDirect3DHelper.h" />
+    <ClInclude Include="Src\System\Direct3D\KdGLTFLoader.h" />
+    <ClInclude Include="src\System\Direct3D\KdBuffer.h" />
+    <ClInclude Include="src\System\Direct3D\KdModel.h" />
+    <ClInclude Include="src\System\Direct3D\KdTexture.h" />
+    <ClInclude Include="src\Pch.h" />
+    <ClInclude Include="Src\System\Shader\EffectShader\KdEffectShader.h" />
+    <ClInclude Include="Src\System\Shader\KdShaderManager.h" />
+    <ClInclude Include="Src\System\Shader\SpriteShader\KdSpriteShader.h" />
+    <ClInclude Include="Src\System\Shader\StandardShader\KdStandardShader.h" />
+    <ClInclude Include="src\System\KdSystem.h" />
+    <ClInclude Include="src\System\Utility\KdUtility.h" />
+    <ClInclude Include="src\System\Window\KdGameWindow.h" />
+    <ClInclude Include="Skill.h" />
+    <ClInclude Include="ItemUI.h" />
+    <ClInclude Include="Src\Application\StatusUI.h" />
+    <ClInclude Include="CharacterID.h" />
+    <ClInclude Include="CharacterData.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Src\System\Shader\EffectShader\inc_KdEffectShader.hlsli" />
+    <None Include="Src\System\Shader\inc_KdCommon.hlsli" />
+    <None Include="Src\System\Shader\SpriteShader\inc_KdSpriteShader.hlsli" />
+    <None Include="Src\System\Shader\StandardShader\inc_KdStandardShader.hlsli" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="���.txt" />
+  </ItemGroup>
+</Project>
