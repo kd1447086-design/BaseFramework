@@ -75,8 +75,13 @@ void Player::Init(CharacterID id)
 	m_isDefending = false;
 	m_isParrying = false;
 
+	m_DefenseDamageRate = 0.5f;
+
 	m_parryTimer = 0.0f;
 	m_parryDuration = 1.0f;
+
+	m_parryCooldown = 2.0f;
+	m_parryCooldownTimer = 0.0f;
 
 	m_DefenseHitBox.SetActive(false);
 	m_ParryHitBox.SetActive(false);
@@ -225,6 +230,55 @@ int Player::GetMaxHP() const
 {
 	return m_MaxHP;
 }
+
+// --------------------
+// MP管理
+// --------------------
+void Player::SetMP(int mp)
+{
+	if (mp<0 || mp>m_MaxMP)
+	{
+		throw std::invalid_argument("Player: MP is out of range");
+	}
+	m_MP = mp;
+}
+void Player::SetMaxMP(int mp)
+{
+	if (mp <= 0)
+	{
+		throw std::invalid_argument("Player: Invalid MaxMP");
+	}
+	m_MaxMP = mp;
+
+	if (m_MP > m_MaxMP)
+	{
+		m_MP = m_MaxMP;
+	}
+}
+
+int Player::GetMP() const
+{
+	return m_MP;
+}
+int Player::GetMaxMP() const
+{
+	return m_MaxMP;
+}
+bool Player::ConsumeMP(int amount)
+{
+	if (amount < 0)
+	{
+		throw std::invalid_argument("Player: Invalid MP cost");
+	}
+	if (m_MP -= amount)
+	{
+		return false;
+	}
+	m_MP -= amount;
+
+	return true;
+}
+
 int Player::GetAttack() const
 {
 	return m_Attack;
@@ -336,7 +390,18 @@ void Player::StartAttack()
 		return;
 	}
 
+	//ダッシュを解除
+	if (m_isDashing)
+	{
+		m_isDashing = false;
+		m_MoveSpeed = 300.0f;
+		m_DashLocked = true;
+	}
+
 	m_State = CharacterState::Attack;
+
+	//移動硬直開始
+	m_MoveLockTimer = m_AttackMoveLockDuraction;
 
 	m_AttackHitBox.SetActive(false);
 
@@ -631,6 +696,16 @@ void Player::UpdateCommon(float deltaTime)
 			m_ParryHitBox.SetActive(false);
 		}
 	}
+	//パリィのクールタイム管理
+	if (m_parryCooldownTimer > 0.0f)
+	{
+		m_parryCooldownTimer -= deltaTime;
+
+		if (m_parryCooldownTimer < 0.0f)
+		{
+			m_parryCooldownTimer = 0.0f;
+		}
+	}
 }
 
 // -------------------------
@@ -644,6 +719,17 @@ void Player::Update()
 
 void Player::Update(float deltaTime)
 {
+	//移動硬直タイマー
+	if (m_MoveLockTimer > 0.0f)
+	{
+		m_MoveLockTimer -= deltaTime;
+
+		if (m_MoveLockTimer < 0.0f)
+		{
+			m_MoveLockTimer = 0.0f;
+		}
+	}
+
 	m_isMoving = false;
 
 	float moveX = 0.0f;
@@ -685,6 +771,19 @@ void Player::Update(float deltaTime)
 		}
 	}
 
+	//ダッシュ入力
+	bool shiftHeld = (GetAsyncKeyState(VK_LSHIFT) & 0x8000) != 0;
+
+	//SHIFTを離したらロック解除
+	if (!shiftHeld)
+	{
+		m_DashLocked = false;
+	}
+	//ダッシュ状態を更新
+	m_isDashing = shiftHeld && !m_DashLocked;
+	//移動速度を設定
+	m_MoveSpeed = m_isDashing ? m_DashSpeed : 300.0f;
+
 	//必殺技　　　Qキー
 	if (GetAsyncKeyState('Q') & 0x0001)
 	{
@@ -700,8 +799,8 @@ void Player::Update(float deltaTime)
 	{
 		StartSkill2();
 	}
-	//パリィ　　　Xキー
-	if (GetAsyncKeyState('X') & 0x0001)
+	//パリィ　　　右クリック
+	if (GetAsyncKeyState(VK_RBUTTON) & 0x0001)
 	{
 		StartParry();
 	}
@@ -711,14 +810,17 @@ void Player::Update(float deltaTime)
 		StartAttack();
 	}
 	//回避　　　　右クリック
-	if (GetAsyncKeyState(VK_RBUTTON) & 0x0001)
+	//if (GetAsyncKeyState(VK_RBUTTON) & 0x0001)
+	//{
+	//	StartDodge();
+	//}
+
+	//硬直中は移動を停止
+	if (m_MoveLockTimer > 0.0f)
 	{
-		StartDodge();
+		moveX = 0.0f;
+		moveY = 0.0f;
 	}
-	//防御入力（左shiftを押している間だけ有効）
-	m_isDefending = (GetAsyncKeyState(VK_LSHIFT) & 0x8000) != 0;
-	//防御判定の有無
-	m_DefenseHitBox.SetActive(m_isDefending);
 
 	SetMovement(moveX, moveY);
 
@@ -923,9 +1025,29 @@ void Player::StartParry()
 		return;
 	}
 
+	//パリィ中・クールタイム中は発動不可
+	if (m_isParrying || m_parryCooldownTimer > 0.0f)
+	{
+		return;
+	}
+
+	//ダッシュを解除
+	if (m_isDashing)
+	{
+		m_isDashing = false;
+		m_MoveSpeed = 300.0f;
+		m_DashLocked = true;
+	}
+
 	//パリィ受付開始
 	m_isParrying = true;
 	m_parryTimer = m_parryDuration;
+
+	//移動硬直開始
+	m_MoveLockTimer = m_ParryMoveLockDuraction;
+
+	//クールタイム開始
+	m_parryCooldownTimer = m_parryCooldown;
 
 	//パリィ判定を有効化
 	m_ParryHitBox.SetActive(true);

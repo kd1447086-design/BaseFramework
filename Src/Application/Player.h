@@ -86,7 +86,7 @@ public:
 	CharacterState GetState() const;
 
 	// -------------------------
-	// 攻撃・回避
+	// 攻撃・ダッシュ・パリィ
 	// -------------------------
 
 	void StartAttack();
@@ -102,6 +102,18 @@ public:
 	void StartSkill1();    //スキル1
 	void StartSkill2();    //スキル2
 	void StartParry();     //パリィ
+
+	//ダッシュ
+	float m_DashSpeed = 600.0f;
+	bool m_isDashing = false;
+	bool m_DashLocked = false;
+
+	//移動硬直
+	float m_MoveLockTimer = 0.0f;
+
+	//硬直時間（秒）
+	float m_AttackMoveLockDuraction = 0.15f;
+	float m_ParryMoveLockDuraction = 0.20f;
 
 	// -------------------------
 	// アニメーション
@@ -256,6 +268,10 @@ private:
 	//パリィは0.2秒間のみ
 	float m_parryDuration = 1.0f;
 
+	//パリィのクールタイム
+	float m_parryCooldown = 2.0f;
+	float m_parryCooldownTimer = 0.0f;
+	
 	// 攻撃が命中した対象
 	std::unordered_set<int> m_HitTargets;
 
