@@ -251,7 +251,7 @@ void GameMenu::Draw()
     // •¶Žš‚ð•`‰æ
     for (int i = 0; i < m_menuCount; i++)
     {
-        int posY = 160 - i * 65;
+        int posY = 220 - i * 65;
 
         SHADER.m_spriteShader.DrawString(
             -60,

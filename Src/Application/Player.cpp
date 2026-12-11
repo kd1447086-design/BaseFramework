@@ -1,16 +1,21 @@
 #include "main.h"
 #include "Player.h"
+#include "CharacterData.h"
 
 #include <stdexcept>
 #include <cmath>
-#include<Windows.h>
+#include <Windows.h>
 
 // -------------------------
 // 初期化
 // -------------------------
 
-void Player::Init()
+void Player::Init(CharacterID id)
 {
+	m_characterID = id;
+
+	CharacterData data = GetCharacterData(id);
+
 	// プレイヤー画像
 	m_texture.Load("texture/プレイヤー画像.png");
 
@@ -25,8 +30,16 @@ void Player::Init()
 	m_MoveSpeed = 300.0f;
 
 	// HP
-	m_HP = 100;
-	m_MaxHP = 100;
+	m_MaxHP = data.maxHP;
+	m_HP = m_MaxHP;
+
+	//MP
+	m_MaxMP = data.maxMP;
+	m_MP = m_MaxMP;
+
+	//攻撃力・防御力
+	m_Attack = data.attack;
+	m_Defense = data.defense;
 
 	// 向き
 	m_direction = Direction::Down;
@@ -211,6 +224,14 @@ int Player::GetHP() const
 int Player::GetMaxHP() const
 {
 	return m_MaxHP;
+}
+int Player::GetAttack() const
+{
+	return m_Attack;
+}
+int Player::GetDefense() const
+{
+	return m_Defense;
 }
 
 // -------------------------
@@ -908,4 +929,9 @@ void Player::StartParry()
 
 	//パリィ判定を有効化
 	m_ParryHitBox.SetActive(true);
+}
+
+CharacterID Player::GetCharacterID()const
+{
+	return m_characterID;
 }

@@ -91,8 +91,8 @@
     <ClInclude Include="Skill.h" />
     <ClInclude Include="ItemUI.h" />
     <ClInclude Include="Src\Application\StatusUI.h" />
-    <ClInclude Include="CharacterID.h" />
-    <ClInclude Include="CharacterData.h" />
+    <ClInclude Include="Src\Application\CharacterData.h" />
+    <ClInclude Include="Src\Application\CharacterID.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Src\System\Shader\EffectShader\inc_KdEffectShader.hlsli" />

@@ -159,11 +159,11 @@
     <ClInclude Include="..\Library\tinygltf\stb_image.h" />
     <ClInclude Include="..\Library\tinygltf\stb_image_write.h" />
     <ClInclude Include="..\Library\tinygltf\tiny_gltf.h" />
-    <ClInclude Include="CharacterData.h" />
-    <ClInclude Include="CharacterID.h" />
     <ClInclude Include="ItemUI.h" />
     <ClInclude Include="Skill.h" />
     <ClInclude Include="Src\Application\Animation.h" />
+    <ClInclude Include="Src\Application\CharacterData.h" />
+    <ClInclude Include="Src\Application\CharacterID.h" />
     <ClInclude Include="Src\Application\CharacterState.h" />
     <ClInclude Include="Src\Application\DamageNumber.h" />
     <ClInclude Include="Src\Application\DamageNumberManager.h" />

@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include <unordered_set>
@@ -7,13 +6,15 @@
 #include "CharacterState.h"
 #include "Animation.h"
 #include "HitBox.h"
+#include "CharacterID.h"
+#include "CharacterData.h"
 
 class Player
 {
 public:
 
 	// 初期化
-	void Init();
+	void Init(CharacterID id = CharacterID::Player);
 
 	// 更新
 	void Update();
@@ -51,6 +52,11 @@ public:
 	float GetWidth() const;
 	float GetHeight() const;
 	float GetMoveSpeed() const;
+
+	CharacterID GetCharacterID() const;
+
+	int GetAttack() const;
+	int GetDefense() const;
 
 	// -------------------------
 	// HP管理
@@ -276,5 +282,12 @@ private:
 	float m_moveRight = 850.0f;
 	float m_moveBottom = -50.0f;
 	float m_moveTop = 50.0f;
+
+	//プレイヤーID
+	CharacterID m_characterID = CharacterID::Player;
+
+	//攻撃力・防御力
+	int m_Attack = 10;
+	int m_Defense = 5;
 
 };
