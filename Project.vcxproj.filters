@@ -25,7 +25,6 @@
     <ClCompile Include="Src\Application\GaugeUI.cpp" />
     <ClCompile Include="Src\Application\HitBox.cpp" />
     <ClCompile Include="Src\Application\map.cpp" />
-    <ClCompile Include="Src\Application\Player.cpp" />
     <ClCompile Include="Src\Application\Scene.cpp" />
     <ClCompile Include="Src\Application\main.cpp" />
     <ClCompile Include="Src\System\Audio\KdAudio.cpp" />
@@ -44,6 +43,7 @@
     <ClCompile Include="Src\Application\ItemUI.cpp" />
     <ClCompile Include="Src\Application\StatusUI.cpp" />
     <ClCompile Include="Src\Application\Party.cpp" />
+    <ClCompile Include="Src\Application\Player.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Library\imgui\imconfig.h" />
@@ -89,12 +89,14 @@
     <ClInclude Include="src\System\KdSystem.h" />
     <ClInclude Include="src\System\Utility\KdUtility.h" />
     <ClInclude Include="src\System\Window\KdGameWindow.h" />
-    <ClInclude Include="Skill.h" />
     <ClInclude Include="ItemUI.h" />
     <ClInclude Include="Src\Application\StatusUI.h" />
     <ClInclude Include="Src\Application\CharacterData.h" />
     <ClInclude Include="Src\Application\CharacterID.h" />
     <ClInclude Include="Src\Application\Party.h" />
+    <ClInclude Include="Src\Application\Skill.h" />
+    <ClInclude Include="Src\Application\SkillData.h" />
+    <ClInclude Include="Src\Application\SkillID.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Src\System\Shader\EffectShader\inc_KdEffectShader.hlsli" />
