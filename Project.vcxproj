@@ -197,7 +197,10 @@
     <ClCompile Include="..\Library\imgui\imgui_impl_win32.cpp" />
     <ClCompile Include="..\Library\imgui\imgui_widgets.cpp" />
     <ClCompile Include="Src\Application\Animation.cpp" />
-    <ClCompile Include="Src\Application\DamageNumber.cpp" />
+    <ClCompile Include="Src\Application\DamageNumber.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="Src\Application\DamageNumberManager.cpp" />
     <ClCompile Include="Src\Application\effect.cpp" />
     <ClCompile Include="Src\Application\effectmanager.cpp" />
@@ -227,7 +230,7 @@
     <ClCompile Include="src\System\Window\KdGameWindow.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <Text Include="à–¾.txt" />
+    <Text Include="ï¿½ï¿½ï¿½.txt" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Src\System\Shader\EffectShader\inc_KdEffectShader.hlsli" />
