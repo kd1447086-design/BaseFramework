@@ -8,6 +8,8 @@
 #include "HitBox.h"
 #include "CharacterID.h"
 #include "CharacterData.h"
+#include "SkillID.h"
+#include "SkillData.h"
 
 class Player
 {
@@ -67,6 +69,9 @@ public:
 
 	int GetHP() const;
 	int GetMaxHP() const;
+
+	int GetMP()const { return m_MP; }
+	int GetMaxMP()const { return m_MaxMP; }
 
 	// ダメージ処理
 	void TakeDamage(int damage);
@@ -141,12 +146,47 @@ public:
 	//移動範囲制限
 	void SetMoveBounds(float left, float right, float bottom, float top);
 
+	// ---------------
+	// スキル管理
+	// ---------------
+
+	//スキル習得
+	void LearnSkill(SkillID skill);
+
+	//スキル装備
+	bool EquipSkill(int slot, SkillID skill);
+
+	//装備スキル取得
+	SkillID GetEquippedSkill(int slot)const;
+
+	//取得済みか確認
+	bool HasSkill(SkillID skill)const;
+
+	//スキル発動
+	bool UseSkill(int slot);
+		//UesSkill(1)　→　１枠目のスキル
+		//UesSkill(2)　→　２枠目のスキル
+
+	//スキル関連　--------------------------------------------
+	
+	//ヒール
+	void Heal(int amount);
+
+	//防御力ダウン要求の取得
+	bool ConsumeDefenseDownRequest(float& duration);
+
+	//飛び道具生成要求の取得
+	bool ConsumeProjectileRequest(Math::Vector2& direction, int& damage, SkillElement& element);
+
+
+	//↑　public
 protected:
 
 	void SetMovement(float x, float y);
 
 	void UpdateCommon(float deltaTime);
 
+	//↑　protected
 private:
 
 	// -------------------------
@@ -213,9 +253,6 @@ private:
 	void SetMP(int mp);
 	void SetMaxMP(int mp);
 
-	int GetMP()const;
-	int GetMaxMP()const;
-
 	//MP消費　　MPが足りていればtrue　足りていなければfalse
 	bool ConsumeMP(int amount);
 
@@ -276,6 +313,17 @@ private:
 	std::unordered_set<int> m_HitTargets;
 
 	// -------------------------
+	// スキル管理
+	// -------------------------
+
+	//習得済みスキル
+	std::vector<SkillID> m_LearnedSkill;
+
+	//装備中スキル
+	SkillID m_EquippedSkill1 = SkillID::None;
+	SkillID m_EquippedSkill2 = SkillID::None;
+
+	// -------------------------
 	// 内部処理
 	// -------------------------
 
@@ -306,4 +354,18 @@ private:
 	int m_Attack = 10;
 	int m_Defense = 5;
 
+	//防御力ダウン要求
+	bool m_DefenseDownRequested = false;
+	float m_DefenseDownDuration = 0.0f;
+
+	//飛び道具生成要求
+	bool m_projectileRequested = false;
+	
+	Math::Vector2 m_ProjectileDirection = { 0.0f,0.0f };
+
+	int m_ProjectileDamage = 0;
+
+	SkillElement m_ProjectileElement = SkillElement::None;
+
+	//↑　private
 };

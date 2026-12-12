@@ -44,6 +44,8 @@
     <ClCompile Include="Src\Application\StatusUI.cpp" />
     <ClCompile Include="Src\Application\Party.cpp" />
     <ClCompile Include="Src\Application\Player.cpp" />
+    <ClCompile Include="Src\Application\DefenseField.cpp" />
+    <ClCompile Include="Src\Application\Projectile.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Library\imgui\imconfig.h" />
@@ -97,6 +99,8 @@
     <ClInclude Include="Src\Application\Skill.h" />
     <ClInclude Include="Src\Application\SkillData.h" />
     <ClInclude Include="Src\Application\SkillID.h" />
+    <ClInclude Include="Src\Application\DefenseField.h" />
+    <ClInclude Include="Src\Application\Projectile.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Src\System\Shader\EffectShader\inc_KdEffectShader.hlsli" />

@@ -1,6 +1,7 @@
 #include "main.h"
 #include "Player.h"
 #include "CharacterData.h"
+#include "SkillData.h"
 
 #include <stdexcept>
 #include <cmath>
@@ -85,6 +86,30 @@ void Player::Init(CharacterID id)
 
 	m_DefenseHitBox.SetActive(false);
 	m_ParryHitBox.SetActive(false);
+
+	//スキル初期化
+	m_LearnedSkill.clear();
+
+	m_EquippedSkill1 = SkillID::None;
+	m_EquippedSkill2 = SkillID::None;
+
+	std::vector<SkillID>initialSkills = GetInitialSkills(id);
+
+	for (int i = 0; i < initialSkills.size(); i++)
+	{
+		LearnSkill(initialSkills[i]);
+
+		//最初の2種類のスキルをを自動装備
+		if (i == 0)
+		{
+			EquipSkill(1, initialSkills[i]);
+		}
+		else if (i == 1)
+		{
+			EquipSkill(2, initialSkills[i]);
+		}
+
+	}
 
 }
 
@@ -256,24 +281,20 @@ void Player::SetMaxMP(int mp)
 	}
 }
 
-int Player::GetMP() const
-{
-	return m_MP;
-}
-int Player::GetMaxMP() const
-{
-	return m_MaxMP;
-}
 bool Player::ConsumeMP(int amount)
 {
 	if (amount < 0)
 	{
 		throw std::invalid_argument("Player: Invalid MP cost");
 	}
-	if (m_MP -= amount)
+
+	//MPが足りなければ失敗
+	if (m_MP < amount)
 	{
 		return false;
 	}
+
+	//MP消費
 	m_MP -= amount;
 
 	return true;
@@ -286,6 +307,210 @@ int Player::GetAttack() const
 int Player::GetDefense() const
 {
 	return m_Defense;
+}
+
+// -------------------------
+// スキル習得
+// -------------------------
+
+void Player::LearnSkill(SkillID skill)
+{
+	if (skill == SkillID::None)
+	{
+		return;
+	}
+	//既に習得済みなら追加しない
+	if (HasSkill(skill))
+	{
+		return;
+	}
+
+	m_LearnedSkill.push_back(skill);
+
+}
+
+//スキルを習得済みか確認
+bool Player::HasSkill(SkillID skill)const
+{
+	for (const auto& learnedSkill : m_LearnedSkill)
+	{
+		if (learnedSkill == skill)
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
+//スキル装備
+bool Player::EquipSkill(int slot, SkillID skill)
+{
+	if (slot != 1 && slot != 2)
+	{
+		return false;
+	}
+	//未収得スキルは装備できない
+	if (skill != SkillID::None && !HasSkill(skill))
+	{
+		return false;
+	}
+
+	//同じスキルを2枠に装備させない
+	if (skill != SkillID::None && GetEquippedSkill(slot == 1 ? 2 : 1) == skill)
+	{
+		return false;
+	}
+
+	if (slot == 1)
+	{
+		m_EquippedSkill1 = skill;
+	}
+	else
+	{
+		m_EquippedSkill2 = skill;
+	}
+
+	return true;
+}
+
+//装備スキル取得
+SkillID Player::GetEquippedSkill(int slot)const
+{
+	switch (slot)
+	{
+	case 1:
+		return m_EquippedSkill1;
+
+	case 2:
+		return m_EquippedSkill2;
+		
+	default:
+		return SkillID::None;
+	}
+}
+
+// -------------------------
+// スキル発動
+// -------------------------
+
+bool Player::UseSkill(int slot)
+{
+	//戦闘不能なら使用できない
+	if (m_State == CharacterState::Dead)
+	{
+		return false;
+	}
+	//装備スキルを取得
+	SkillID skill = GetEquippedSkill(slot);
+
+	if (skill == SkillID::None)
+	{
+		return false;
+	}
+
+	//スキル情報を取得
+	SkillData data = GetSkillData(skill);
+
+	//MPが足りなければ使用できない
+	if (m_MP < data.mpCost)
+	{
+		return false;
+	}
+
+	//MP消費
+	if (!ConsumeMP(data.mpCost))
+	{
+		return false;
+	}
+
+	//スキル処理を追加する場所 ----------------------------------------
+	switch (skill)
+	{
+	case SkillID::None:
+	{
+		break;
+	}
+	case SkillID::Heal:
+	{
+		int healAmount = static_cast<int>(m_MaxHP * 0.3f);
+		Heal(healAmount);
+
+		break;
+	}
+	case SkillID::AreaHeal:
+	{
+		break;
+	}
+	case SkillID::Fire:
+	{
+		break;
+	}
+	case SkillID::FireBlast:
+	{
+		break;
+	}
+	case SkillID::Ice:
+	{
+		break;
+	}
+	case SkillID::IceBlast:
+	{
+		break;
+	}
+	case SkillID::AttackUp:
+	{
+		break;
+	}
+	case SkillID::DefenseDown:
+	{
+		m_DefenseDownRequested = true;
+		m_DefenseDownDuration = data.duration;
+
+		break;
+	}
+	default:
+		break;
+	
+	}
+
+
+
+	return true;
+
+}
+
+//スキル関連 ----------------------------------------------------------
+void Player::Heal(int amount)
+{
+	if (amount <= 0)return;
+	
+	if (m_State == CharacterState::Dead)return;
+	
+	m_HP += amount;
+
+	//MaxHPをオーバーしないように
+	if (m_HP > m_MaxHP)
+	{
+		m_HP = m_MaxHP;
+	}
+
+}
+
+//防御力ダウン要求の取得
+bool Player::ConsumeDefenseDownRequest(float& duration)
+{
+	if (!m_DefenseDownRequested)
+	{
+		return false;
+	}
+
+	m_DefenseDownRequested = false;
+
+	//持続時間をSceneに渡す
+	duration = m_DefenseDownDuration;
+
+	return true;
 }
 
 // -------------------------
@@ -1006,12 +1231,12 @@ void Player::StartUltimate()
 //スキル１
 void Player::StartSkill1()
 {
-
+	UseSkill(1);
 }
 //スキル２
 void Player::StartSkill2()
 {
-
+	UseSkill(2);
 }
 //パリィ
 void Player::StartParry()
@@ -1056,4 +1281,20 @@ void Player::StartParry()
 CharacterID Player::GetCharacterID()const
 {
 	return m_characterID;
+}
+
+bool Player::ConsumeProjectileRequest(Math::Vector2& direction, int& damage, SkillElement& element)
+{
+	if (!m_projectileRequested)
+	{
+		return false;
+	}
+
+	m_projectileRequested = false;
+
+	direction = m_ProjectileDirection;
+	damage = m_ProjectileDamage;
+	element = m_ProjectileElement;
+
+	return true;
 }

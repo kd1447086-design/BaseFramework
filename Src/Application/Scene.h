@@ -1,13 +1,15 @@
 #pragma once
 #include<vector>
 #include<memory>
-#include"effectmanager.h"
-#include"map.h"
-#include"Player.h"
-#include"GaugeUI.h"
-#include"Enemy.h"
-#include"GameMenu.h"
+
+#include "effectmanager.h"
+#include "map.h"
+#include "Player.h"
+#include "GaugeUI.h"
+#include "Enemy.h"
+#include "GameMenu.h"
 #include "Party.h"
+#include "DefenseField.h"
 
 
 class Scene
@@ -44,6 +46,8 @@ private:
 	GaugeUI hpGauge;
 	GaugeUI mpGauge;
 
+	//防御力ダウンフィールド
+	DefenseField m_defenseField;
 
 public:
 

@@ -166,6 +166,7 @@
     <ClInclude Include="Src\Application\CharacterState.h" />
     <ClInclude Include="Src\Application\DamageNumber.h" />
     <ClInclude Include="Src\Application\DamageNumberManager.h" />
+    <ClInclude Include="Src\Application\DefenseField.h" />
     <ClInclude Include="Src\Application\effect.h" />
     <ClInclude Include="Src\Application\effectmanager.h" />
     <ClInclude Include="Src\Application\Enemy.h" />
@@ -175,6 +176,7 @@
     <ClInclude Include="Src\Application\map.h" />
     <ClInclude Include="Src\Application\Party.h" />
     <ClInclude Include="Src\Application\Player.h" />
+    <ClInclude Include="Src\Application\Projectile.h" />
     <ClInclude Include="Src\Application\Scene.h" />
     <ClInclude Include="Src\Application\main.h" />
     <ClInclude Include="Src\Application\Skill.h" />
@@ -210,6 +212,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="Src\Application\DamageNumberManager.cpp" />
+    <ClCompile Include="Src\Application\DefenseField.cpp" />
     <ClCompile Include="Src\Application\effect.cpp" />
     <ClCompile Include="Src\Application\effectmanager.cpp" />
     <ClCompile Include="Src\Application\Enemy.cpp" />
@@ -222,6 +225,7 @@
     <ClCompile Include="Src\Application\Player.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="Src\Application\Projectile.cpp" />
     <ClCompile Include="Src\Application\Scene.cpp" />
     <ClCompile Include="Src\Application\main.cpp" />
     <ClCompile Include="Src\Application\StatusUI.cpp" />

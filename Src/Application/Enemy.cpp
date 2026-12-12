@@ -175,3 +175,40 @@ void Enemy::SetHasDamagedPlayer(bool damaged)
 {
     m_hasDamagePlayer = damaged;
 }
+
+//–hŒä—Íƒ_ƒEƒ“
+void Enemy::ApplyDefenseDown(float rate)
+{
+    if (!std::isfinite(rate) || rate < 0.0f || rate>1.0f)
+    {
+        throw std::invalid_argument("Enemy: Invalid Defense down rate");
+    }
+
+    //‰‚ß‚Ä–hŒä—Íƒ_ƒEƒ“‚µ‚½‚¾‚¯Œ³‚Ì–hŒä—Í‚ğ•Û‘¶
+    if (!m_isDefenseDown)
+    {
+        m_OriginalDefense = m_DefensePower;
+        m_isDefenseDown = true;
+    }
+
+    //Œ³‚Ì–hŒä—Í‚ğŠî€‚ÉŒvZ
+    m_DefensePower = static_cast<int>(m_OriginalDefense * rate);
+}
+
+//–hŒä—Í‚ğŒ³‚É–ß‚·
+void Enemy::ResetDefense()
+{
+    if (!m_isDefenseDown)
+    {
+        return;
+    }
+
+    m_DefensePower = m_OriginalDefense;
+    m_isDefenseDown = false;
+}
+
+//Œ»İ‚Ì–hŒä—Í‚ğæ“¾
+int Enemy::GetDefensePower()const
+{
+    return m_DefensePower;
+}
