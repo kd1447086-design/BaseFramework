@@ -2,12 +2,19 @@
 #include "Scene.h"
 #include"GaugeUI.h"
 #include"GameMenu.h"
+#include"Player.h"
+
 #include<Windows.h>
 
 void Scene::Draw2D()
 {
 	m_effectmanager.Draw();
 	m_map.Draw(m_currentMapID, m_cameraPos);
+	//防御力ダウンフィールドの描画
+	if (m_defenseField.IsActive() && m_defenseField.GetMapID() == m_currentMapID)
+	{
+		m_defenseField.Draw(m_cameraPos);
+	}
 	m_controlledPlayer->Draw(m_cameraPos);
 	if (m_currentMapID == 2)
 	{
@@ -47,6 +54,17 @@ void Scene::Update()
 
 	m_controlledPlayer->Update();
 
+	//防御力ダウンフィールドの設置要求
+	float fieldDuration = 0.0f;
+
+	if (m_controlledPlayer->ConsumeDefenseDownRequest(fieldDuration))
+	{
+		m_defenseField.Init(m_controlledPlayer->GetPos(), 300.0f, fieldDuration, 0.5f, m_currentMapID);
+	}
+
+	//フィールドの時間更新
+	m_defenseField.Update(1.0f / 60.0f);
+
 	if (m_currentMapID == 2)
 	{
 		for (auto& enemy : m_enemy)
@@ -55,6 +73,31 @@ void Scene::Update()
 
 			enemy->Update(1.0f / 60.0f);
 		}
+
+		//防御力ダウンフィールドの更新
+		m_defenseField.Update(1.0f / 60.0f);
+
+		//フィールド内にいる敵の防御力を下げる
+		for (auto& enemy : m_enemy)
+		{
+			if (enemy->GetHP() <= 0)
+			{
+				enemy->ResetDefense();
+				continue;
+			}
+
+			Math::Vector2 enemyPos = enemy->GetPos();
+
+			if (m_defenseField.IsActive()&&m_defenseField.Contains(enemyPos))
+			{
+				enemy->ApplyDefenseDown(m_defenseField.GetDefenseRate());
+			}
+			else
+			{
+				enemy->ResetDefense();
+			}
+		}
+
 		//プレイヤーの攻撃と敵の当たり判定
 		m_controlledPlayer->GetAttackHitBox();
 
@@ -77,8 +120,15 @@ void Scene::Update()
 				//敵の本体と攻撃判定が重なっているか確認
 				if (playerAttack.Intersects(m_enemy[i]->GetBodyHitBox()))
 				{
-					//敵に１０ダメージ
-					m_enemy[i]->TakeDamage(10);
+					//敵の防御力を考慮したダメージ計算
+					int damage = 10 - m_enemy[i]->GetDefensePower();
+
+					if (damage < 1)
+					{
+						damage = 1;
+					}
+
+					m_enemy[i]->TakeDamage(damage);
 
 					//今回の攻撃で「当たった敵として登録
 					m_controlledPlayer->RegisterHitTarget(targetID);
@@ -158,7 +208,10 @@ void Scene::Update()
 	hpGauge.SetValue(m_controlledPlayer->GetHP());
 	hpGauge.Update();
 	//MPゲージ
+	mpGauge.SetValue(m_controlledPlayer->GetMP());
 	mpGauge.Update();
+
+	//ゲームメニュー
 	m_gameMenu.Update();
 
 	//マップ接続判定
@@ -172,6 +225,9 @@ void Scene::Update()
 		//接続範囲に入ったか確認
 		if (playerPos.x >= connection.minX && playerPos.x <= connection.maxX && playerPos.y >= connection.minY && playerPos.y <= connection.maxY)
 		{
+			//マップが変わるとフィールド削除
+			m_defenseField.Clear();
+
 			//マップ切り替え
 			m_currentMapID = connection.toMapID;
 
@@ -258,8 +314,8 @@ void Scene::Init()
 
 	// MPゲージ
 	mpGauge.Init();
-	mpGauge.SetMaxValue(80);
-	mpGauge.SetValue(80);
+	mpGauge.SetMaxValue(m_controlledPlayer->GetMaxMP());
+	mpGauge.SetValue(m_controlledPlayer->GetMP());
 	mpGauge.SetPosition(-490.0f, 282.0f);
 	mpGauge.SetSize(240.0f, 18.0f);
 	mpGauge.SetColor(Math::Color(0.0f, 0.3f, 1.0f, 1.0f));
