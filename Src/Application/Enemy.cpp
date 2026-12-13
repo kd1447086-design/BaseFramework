@@ -212,3 +212,48 @@ int Enemy::GetDefensePower()const
 {
     return m_DefensePower;
 }
+
+//属性を付与
+void Enemy::ApplyElement(SkillElement element)
+{
+    m_AppliedElement = element;
+}
+
+//現在の属性を取得
+SkillElement Enemy::GetAppliedElement()const
+{
+    return m_AppliedElement;
+}
+
+//属性を解除
+void Enemy::ClearElement()
+{
+    m_AppliedElement = SkillElement::None;
+}
+
+namespace
+{
+    //constexpr int コンマp屡次に値が確定する整数定数
+    //実行時の計算コストがかからなくなる
+    //定数が必要な場所で使える
+    //　例：テンプレート引数　static_assert など
+    //chrome情報
+    constexpr int ELEMENT_REACTION_DAMAGE = 20;
+}
+
+int Enemy::CheckElementReaction(SkillElement element)
+{
+
+    //火と氷の組み合わせ
+    if ((m_AppliedElement == SkillElement::Fire && element == SkillElement::Ice) || (m_AppliedElement == SkillElement::Ice && element == SkillElement::Fire))
+    {
+
+        //反応後は属性を解除
+        ClearElement();
+
+        //追加ダメージ
+        return ELEMENT_REACTION_DAMAGE;
+    }
+
+    return 0;
+}

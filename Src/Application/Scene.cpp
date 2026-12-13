@@ -1,10 +1,10 @@
 #include "main.h"
 #include "Scene.h"
-#include"GaugeUI.h"
-#include"GameMenu.h"
-#include"Player.h"
+#include "GaugeUI.h"
+#include "GameMenu.h"
+#include "Player.h"
 
-#include<Windows.h>
+#include <Windows.h>
 
 void Scene::Draw2D()
 {
@@ -14,6 +14,11 @@ void Scene::Draw2D()
 	if (m_defenseField.IsActive() && m_defenseField.GetMapID() == m_currentMapID)
 	{
 		m_defenseField.Draw(m_cameraPos);
+	}
+	//飛び道具の描画
+	for (auto& projectile : m_projectile)
+	{
+		projectile->Draw(m_cameraPos);
 	}
 	m_controlledPlayer->Draw(m_cameraPos);
 	if (m_currentMapID == 2)
@@ -54,6 +59,33 @@ void Scene::Update()
 
 	m_controlledPlayer->Update();
 
+	//飛び道具の生成要求
+	Math::Vector2 projectileDirection;
+	int projectileDamage = 0;
+	SkillElement projectileElement = SkillElement::None;
+
+	float projectileSize =     16.0f;
+	float projectileLifeTime = 3.0f;
+	bool projectilePiercing =  false;
+
+	if (m_controlledPlayer->ConsumeProjectileRequest(projectileDirection, projectileDamage, projectileElement, projectileSize, projectileLifeTime, projectilePiercing))
+	{
+		OutputDebugStringA("Projectile Created!\n");
+
+		//弾を要求
+		auto projectile = std::make_unique<Projectile>();
+
+		projectile->Init(m_controlledPlayer->GetPos(), projectileDirection, projectileDamage, projectileElement, projectileSize, projectileLifeTime, projectilePiercing);
+
+		m_projectile.push_back(std::move(projectile));
+	}
+
+	//飛び道具の更新
+	for (auto& projectile : m_projectile)
+	{
+		projectile->Update(1.0f / 60.0f);
+	}
+
 	//防御力ダウンフィールドの設置要求
 	float fieldDuration = 0.0f;
 
@@ -72,6 +104,55 @@ void Scene::Update()
 			enemy->SetTarget(m_controlledPlayer->GetX(), m_controlledPlayer->GetY());
 
 			enemy->Update(1.0f / 60.0f);
+		}
+		//飛び道具と敵の当たり判定
+		for (auto& projectile : m_projectile)
+		{
+			//既に消滅している弾はスキップ
+			if (!projectile->IsActive())continue;
+			for (auto& enemy : m_enemy)
+			{
+				//倒れている間はスキップ
+				if (enemy->GetHP() <= 0)continue;
+
+				//弾と敵の本体が接触したか確認
+				if (projectile->GetHitBox().Intersects(enemy->GetBodyHitBox()))
+				{
+					//防御力を考慮したダメージ計算
+					int damage = projectile->GetDamage() - enemy->GetDefensePower();
+					if (damage < 1)damage = 1;
+					
+					//元素反応を判定
+					int reactionDamage = enemy->CheckElementReaction(projectile->GetElement());
+
+					//反応しなかった場合、今回の属性を付与
+					if (reactionDamage == 0)
+					{
+						enemy->ApplyElement(projectile->GetElement());
+					}
+
+					//通常ダメージと反応ダメージを合算する
+					int totalDamage = damage + reactionDamage;
+
+					//ダメージ処理は１回だけ
+					enemy->TakeDamage(totalDamage);
+
+					//命中した敵を消滅
+					projectile->Destroy();
+
+					//１発の弾は１体にしか当たらない
+					break;
+				}
+			}
+		}
+
+		//終了した弾を削除
+		for (int i = static_cast<int>(m_projectile.size()) - 1; i >= 0; i--)
+		{
+			if (!m_projectile[i]->IsActive())
+			{
+				m_projectile.erase(m_projectile.begin() + i);
+			}
 		}
 
 		//防御力ダウンフィールドの更新
@@ -227,6 +308,9 @@ void Scene::Update()
 		{
 			//マップが変わるとフィールド削除
 			m_defenseField.Clear();
+
+			//マップが変わると弾も削除
+			m_projectile.clear();
 
 			//マップ切り替え
 			m_currentMapID = connection.toMapID;

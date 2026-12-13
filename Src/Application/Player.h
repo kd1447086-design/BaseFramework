@@ -176,7 +176,7 @@ public:
 	bool ConsumeDefenseDownRequest(float& duration);
 
 	//”ò‚Ñ“¹‹ï¶¬—v‹‚Ìæ“¾
-	bool ConsumeProjectileRequest(Math::Vector2& direction, int& damage, SkillElement& element);
+	bool ConsumeProjectileRequest(Math::Vector2& direction, int& damage, SkillElement& element, float& size, float& lifeTime, bool& piercing);
 
 
 	//ª@public
@@ -366,6 +366,16 @@ private:
 	int m_ProjectileDamage = 0;
 
 	SkillElement m_ProjectileElement = SkillElement::None;
+
+	//”ò‚Ñ“¹‹ï‚Ì’Ç‰Áİ’è
+	float m_ProjectileSize = 16.0f;
+
+	float m_ProjectileLifeTime = 3.0f;
+
+	bool m_ProjectilePiercing = false;
+
+
+
 
 	//ª@private
 };

@@ -10,7 +10,7 @@
 #include "GameMenu.h"
 #include "Party.h"
 #include "DefenseField.h"
-
+#include "Projectile.h"
 
 class Scene
 {
@@ -39,6 +39,9 @@ private:
 	Player* m_controlledPlayer = nullptr;
 
 	std::vector<std::unique_ptr<Enemy>> m_enemy;
+
+	//”ò‚Ñ“¹‹ï•Ï”‚ÌŠÇ—
+	std::vector<std::unique_ptr<Projectile>>m_projectile;
 
 	// “GHPƒQ[ƒW‚ÌŠÇ—
 	std::vector<GaugeUI> m_enemyGauges;

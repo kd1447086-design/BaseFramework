@@ -467,23 +467,134 @@ bool Player::UseSkill(int slot)
 		}
 
 		//çUåÇóÕÇ∆ëÆê´
-		m_ProjectileDamage = m_Attack;
+		m_ProjectileDamage = static_cast<int>(m_Attack * data.powerRate);
 		m_ProjectileElement = data.element;
 
+		m_ProjectileSize = 16.0f;
+		m_ProjectileLifeTime = 3.0f;
+		m_ProjectilePiercing = false;
 
 		break;
 	}
 	case SkillID::FireBlast:
 	{
+		m_ProjectileDirection = { 0.0f,0.0f };
+
+		switch (m_direction)
+		{
+			case Player::Direction::Up:
+			{
+				m_ProjectileDirection = { 0.0f,1.0f };
+
+				break;
+			}
+			case Player::Direction::Down:
+			{
+				m_ProjectileDirection = { 0.0f,-1.0f };
+
+				break;
+			}
+			case Player::Direction::Left:
+			{
+				m_ProjectileDirection = { -1.0f,0.0f };
+
+				break;
+			}
+			case Player::Direction::Right:
+			{
+				m_ProjectileDirection = { 1.0f,1.0f };
+
+				break;
+			}
+				break;
+		}
+
+		m_ProjectileDamage = static_cast<int>(m_Attack* data.powerRate);
+		m_ProjectileElement = data.element;
+
+		m_ProjectileSize = 32.0f;
+		m_ProjectileLifeTime = 5.0f;
+		m_ProjectilePiercing = true;
+
 		break;
 	}
 	case SkillID::Ice:
 	{
+		m_ProjectileRequested = true;
+
+		//î≠éÀï˚å¸
+		switch (m_direction)
+		{
+		case Direction::Up:
+			m_ProjectileDirection = { 0.0f, 1.0f };
+			break;
+
+		case Direction::Down:
+			m_ProjectileDirection = { 0.0f, -1.0f };
+			break;
+
+		case Direction::Left:
+			m_ProjectileDirection = { -1.0f, 0.0f };
+			break;
+
+		case Direction::Right:
+			m_ProjectileDirection = { 1.0f, 0.0f };
+			break;
+		}
+
+		//çUåÇóÕÇ∆ëÆê´
+		m_ProjectileDamage = static_cast<int>(m_Attack * data.powerRate);
+		m_ProjectileElement = data.element;
+
+		m_ProjectileSize = 16.0f;
+		m_ProjectileLifeTime = 3.0f;
+		m_ProjectilePiercing = false;
+
 		break;
 	}
 	case SkillID::IceBlast:
 	{
+		m_ProjectileRequested = true;
+
+		switch (m_direction)
+		{
+			case Player::Direction::Up:
+			{
+				m_ProjectileDirection = { 0.0f,1.0f };
+
+				break;
+			}
+			case Player::Direction::Down:
+			{
+				m_ProjectileDirection = { 0.0f,-1.0f };
+
+				break;
+			}
+			case Player::Direction::Left:
+			{
+				m_ProjectileDirection = { -1.0f,0.0f };
+
+				break;
+			}
+			case Player::Direction::Right:
+			{
+				m_ProjectileDirection = { 1.0f,0.0f };
+
+				break;
+			}
+			default:
+				break;
+		}
+
+		m_ProjectileDamage = static_cast<int>(m_Attack * data.powerRate);
+		m_ProjectileElement = data.element;
+
+		m_ProjectileSize = 32.0f;
+		m_ProjectileLifeTime = 5.0f;
+		m_ProjectilePiercing = true;
+
 		break;
+	
 	}
 	case SkillID::AttackUp:
 	{
@@ -1310,7 +1421,7 @@ CharacterID Player::GetCharacterID()const
 	return m_characterID;
 }
 
-bool Player::ConsumeProjectileRequest(Math::Vector2& direction, int& damage, SkillElement& element)
+bool Player::ConsumeProjectileRequest(Math::Vector2& direction, int& damage, SkillElement& element, float& size, float& lifeTime, bool& piercing)
 {
 	if (!m_ProjectileRequested)
 	{
@@ -1320,8 +1431,11 @@ bool Player::ConsumeProjectileRequest(Math::Vector2& direction, int& damage, Ski
 	m_ProjectileRequested = false;
 
 	direction = m_ProjectileDirection;
-	damage = m_ProjectileDamage;
-	element = m_ProjectileElement;
+	damage    = m_ProjectileDamage;
+	element   = m_ProjectileElement;
+	size      = m_ProjectileLifeTime;
+	lifeTime  = m_ProjectileLifeTime;
+	piercing  = m_ProjectilePiercing;
 
 	return true;
 }

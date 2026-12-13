@@ -31,6 +31,9 @@ private:
     //防御力ダウン中か
     bool m_isDefenseDown = false;
 
+    //現在付与されている属性
+    SkillElement m_AppliedElement = SkillElement::None;
+
 public:
 
     Enemy();
@@ -65,5 +68,17 @@ public:
     void ResetDefense();
 
     int GetDefensePower()const;
+
+    //属性を付与
+    void ApplyElement(SkillElement element);
+
+    //現在の属性を取得
+    SkillElement GetAppliedElement()const;
+
+    //属性を解除
+    void ClearElement();
+
+    //元素反応の判定と追加ダメージ
+    int CheckElementReaction(SkillElement element);
 
 };
