@@ -19,16 +19,6 @@ void Projectile::Init(const Math::Vector2& pos, const Math::Vector2& direction, 
 	m_Damage = damage;
 	m_Element = element;
 
-	//«”\İ’è‚ğ”½‰f
-	m_Speed = data.speed;
-	m_LifeTime = data.lifeTime;
-	m_LifeTimer = m_LifeTime;
-
-	m_Width = data.width;
-	m_Height = data.height;
-
-	m_IsActive = true;
-
 	//’e‚Ì“–‚½‚è”»’è
 
 	m_HitBox.SetActive(true);

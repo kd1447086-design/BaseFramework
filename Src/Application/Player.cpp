@@ -444,6 +444,33 @@ bool Player::UseSkill(int slot)
 	}
 	case SkillID::Fire:
 	{
+		m_ProjectileRequested = true;
+
+		//î≠éÀï˚å¸
+		switch (m_direction)
+		{
+		case Direction::Up:
+			m_ProjectileDirection = { 0.0f, 1.0f };
+			break;
+
+		case Direction::Down:
+			m_ProjectileDirection = { 0.0f, -1.0f };
+			break;
+
+		case Direction::Left:
+			m_ProjectileDirection = { -1.0f, 0.0f };
+			break;
+
+		case Direction::Right:
+			m_ProjectileDirection = { 1.0f, 0.0f };
+			break;
+		}
+
+		//çUåÇóÕÇ∆ëÆê´
+		m_ProjectileDamage = m_Attack;
+		m_ProjectileElement = data.element;
+
+
 		break;
 	}
 	case SkillID::FireBlast:
@@ -1285,12 +1312,12 @@ CharacterID Player::GetCharacterID()const
 
 bool Player::ConsumeProjectileRequest(Math::Vector2& direction, int& damage, SkillElement& element)
 {
-	if (!m_projectileRequested)
+	if (!m_ProjectileRequested)
 	{
 		return false;
 	}
 
-	m_projectileRequested = false;
+	m_ProjectileRequested = false;
 
 	direction = m_ProjectileDirection;
 	damage = m_ProjectileDamage;

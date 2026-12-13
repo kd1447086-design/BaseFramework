@@ -359,7 +359,7 @@ private:
 	float m_DefenseDownDuration = 0.0f;
 
 	//”ò‚Ñ“¹‹ï¶¬—v‹
-	bool m_projectileRequested = false;
+	bool m_ProjectileRequested = false;
 	
 	Math::Vector2 m_ProjectileDirection = { 0.0f,0.0f };
 
