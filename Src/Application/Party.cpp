@@ -79,3 +79,8 @@ void Party::JoinMember(CharacterID id)
 		m_reserveMembers.push_back(id);
 	}
 }
+
+int Party::GetBattleMemberCount()const
+{
+	return static_cast<int>(m_battleMembers.size());
+}

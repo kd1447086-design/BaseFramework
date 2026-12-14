@@ -64,6 +64,24 @@ void Scene::Update()
 	int projectileDamage = 0;
 	SkillElement projectileElement = SkillElement::None;
 
+	//エリアヒール要求
+	if (m_controlledPlayer->ConsumeAreaHealRequest())
+	{
+		//戦闘メンバー全員を回復
+		for (int i = 0; i < m_party.GetBattleMemberCount(); i++)
+		{
+			Player* member = m_party.GetBattleMember(i);
+
+			if (member == nullptr)continue;
+			
+			//最大HPの３０％を回復
+			int healAmount = static_cast<int>(member->GetMaxHP() * 0.3f);
+
+			member->Heal(healAmount);
+
+		}
+	}
+
 	float projectileSize =     16.0f;
 	float projectileLifeTime = 3.0f;
 	bool projectilePiercing =  false;
@@ -110,10 +128,14 @@ void Scene::Update()
 		{
 			//既に消滅している弾はスキップ
 			if (!projectile->IsActive())continue;
+
 			for (auto& enemy : m_enemy)
 			{
 				//倒れている間はスキップ
 				if (enemy->GetHP() <= 0)continue;
+
+				//既にこの弾が命中した敵ならスキップ
+				if (projectile->HasHit(enemy.get()))continue;
 
 				//弾と敵の本体が接触したか確認
 				if (projectile->GetHitBox().Intersects(enemy->GetBodyHitBox()))
@@ -136,12 +158,19 @@ void Scene::Update()
 
 					//ダメージ処理は１回だけ
 					enemy->TakeDamage(totalDamage);
+					
+					//命中した敵を記録
+					projectile->registerHit(enemy.get());
 
-					//命中した敵を消滅
-					projectile->Destroy();
+					//貫通しない弾なら消滅
+					if (!projectile->IsPiercing())
+					{
+						//命中した敵を消滅
+						projectile->Destroy();
 
-					//１発の弾は１体にしか当たらない
-					break;
+						//１発の弾は１体にしか当たらない
+						break;
+					}
 				}
 			}
 		}

@@ -35,7 +35,7 @@ void Projectile::Init(const Math::Vector2& pos, const Math::Vector2& direction, 
 	OutputDebugStringA("Projectile Init!\n");
 
 	//’e‚Ì“–‚½‚è”»’è
-	m_HitBox.Set(m_pos.x - 16.0f, m_pos.y - 16.0f, m_Size * 2.0f, m_Size * 2.0f);
+	m_HitBox.Set(m_pos.x - m_Size, m_pos.y - m_Size, m_Size * 2.0f, m_Size * 2.0f);
 	
 	//’e‚ð—LŒø‰»
 	m_IsActive = true;
@@ -76,7 +76,7 @@ void Projectile::Update(float deltaTime)
 	m_pos.y += m_direction.y * m_Speed * deltaTime;
 
 	//“–‚½‚è”»’è
-	m_HitBox.Set(m_pos.x - 16.0f, m_pos.y - 16.0f, 32.0f, 32.0f);
+	m_HitBox.Set(m_pos.x - m_Size, m_pos.y - m_Size, m_Size * 2.0f, m_Size * 2.0f);
 
 }
 
