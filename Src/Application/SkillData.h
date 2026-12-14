@@ -46,8 +46,8 @@ inline std::vector<SkillID>GetInitialSkills(CharacterID id)
 	{
 	case CharacterID::Player:
 		return{
-			SkillID::Fire,
-			SkillID::Ice
+			SkillID::FireBlast,
+			SkillID::IceBlast
 
 		};
 
@@ -103,13 +103,21 @@ inline SkillData GetSkillData(SkillID id)
 		return{ id,"フレイム",15,SkillElement::Fire,SkillTarget::SingleEnemy,1.2f,0.0f };
 
 	case SkillID::FireBlast:
-		return{ id,"ファイヤブラスト",30,SkillElement::Fire,SkillTarget::SingleEnemy,2.0f,0.0f };
+		return{ id,"紅蓮",30,SkillElement::Fire,SkillTarget::SingleEnemy,2.0f,0.0f };
+
+	case SkillID::Water:
+		return{ id,"流撃",25,SkillElement::Water,SkillTarget::AllEnemies,0.6,0.0f };
+
+	case SkillID::WaterBlast:
+		return{id,""}
 
 	case SkillID::Ice:
 		return{ id,"アイス",15,SkillElement::Ice,SkillTarget::SingleEnemy,1.2f,0.0f };
 
 	case SkillID::IceBlast:
 		return{ id,"アイスブラスト",30,SkillElement::Ice,SkillTarget::SingleEnemy,2.0f,0.0f };
+
+		//雷属性強攻撃　ライトニングスマッシュ
 
 	case SkillID::AttackUp:
 		return{ id,"攻撃力UP",20,SkillElement::None,SkillTarget::Self,0.0f,10.0f };

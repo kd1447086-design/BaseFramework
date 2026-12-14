@@ -440,6 +440,8 @@ bool Player::UseSkill(int slot)
 	}
 	case SkillID::AreaHeal:
 	{
+		m_AreaHealRequested = true;
+
 		break;
 	}
 	case SkillID::Fire:
@@ -478,6 +480,8 @@ bool Player::UseSkill(int slot)
 	}
 	case SkillID::FireBlast:
 	{
+		m_ProjectileRequested = true;
+
 		m_ProjectileDirection = { 0.0f,0.0f };
 
 		switch (m_direction)
@@ -502,7 +506,7 @@ bool Player::UseSkill(int slot)
 			}
 			case Player::Direction::Right:
 			{
-				m_ProjectileDirection = { 1.0f,1.0f };
+				m_ProjectileDirection = { 1.0f,0.0f };
 
 				break;
 			}
@@ -512,7 +516,7 @@ bool Player::UseSkill(int slot)
 		m_ProjectileDamage = static_cast<int>(m_Attack* data.powerRate);
 		m_ProjectileElement = data.element;
 
-		m_ProjectileSize = 32.0f;
+		m_ProjectileSize = 40.0f;
 		m_ProjectileLifeTime = 5.0f;
 		m_ProjectilePiercing = true;
 
@@ -589,7 +593,7 @@ bool Player::UseSkill(int slot)
 		m_ProjectileDamage = static_cast<int>(m_Attack * data.powerRate);
 		m_ProjectileElement = data.element;
 
-		m_ProjectileSize = 32.0f;
+		m_ProjectileSize = 40.0f;
 		m_ProjectileLifeTime = 5.0f;
 		m_ProjectilePiercing = true;
 
@@ -1433,9 +1437,21 @@ bool Player::ConsumeProjectileRequest(Math::Vector2& direction, int& damage, Ski
 	direction = m_ProjectileDirection;
 	damage    = m_ProjectileDamage;
 	element   = m_ProjectileElement;
-	size      = m_ProjectileLifeTime;
+	size      = m_ProjectileSize;
 	lifeTime  = m_ProjectileLifeTime;
 	piercing  = m_ProjectilePiercing;
+
+	return true;
+}
+
+bool Player::ConsumeAreaHealRequest()
+{
+	if (!m_AreaHealRequested)
+	{
+		return false;
+	}
+
+	m_AreaHealRequested = false;
 
 	return true;
 }

@@ -178,6 +178,8 @@ public:
 	//飛び道具生成要求の取得
 	bool ConsumeProjectileRequest(Math::Vector2& direction, int& damage, SkillElement& element, float& size, float& lifeTime, bool& piercing);
 
+	//エリアヒール要求の取得
+	bool ConsumeAreaHealRequest();
 
 	//↑　public
 protected:
@@ -357,6 +359,9 @@ private:
 	//防御力ダウン要求
 	bool m_DefenseDownRequested = false;
 	float m_DefenseDownDuration = 0.0f;
+
+	//エリアヒール要求
+	bool m_AreaHealRequested = false;
 
 	//飛び道具生成要求
 	bool m_ProjectileRequested = false;

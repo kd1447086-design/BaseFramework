@@ -12,6 +12,10 @@ enum class SkillID
 	Fire,
 	FireBlast,
 
+	//…‘®«
+	Water,
+	WaterBlast,
+
 	//•X‘®«
 	Ice,
 	IceBlast,
