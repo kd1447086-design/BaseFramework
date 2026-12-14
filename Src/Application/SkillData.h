@@ -109,10 +109,10 @@ inline SkillData GetSkillData(SkillID id)
 		return{ id,"流撃",25,SkillElement::Water,SkillTarget::AllEnemies,0.6,0.0f };
 
 	case SkillID::WaterBlast:
-		return{ id,"" };
+		return{ id,"ウォーターブラスト",80,SkillElement::Water,SkillTarget::AllEnemies,2.5,0.0f };
 
 	case SkillID::Ice:
-		return{ id,"アイス",15,SkillElement::Ice,SkillTarget::SingleEnemy,1.2f,0.0f };
+		return{ id,"アイスランス",15,SkillElement::Ice,SkillTarget::SingleEnemy,1.2f,0.0f };
 
 	case SkillID::IceBlast:
 		return{ id,"アイスブラスト",30,SkillElement::Ice,SkillTarget::SingleEnemy,2.0f,0.0f };
