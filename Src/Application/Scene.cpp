@@ -1,14 +1,26 @@
 #include "main.h"
 #include "Scene.h"
-#include"GaugeUI.h"
-#include"GameMenu.h"
-#include<Windows.h>
+#include "GaugeUI.h"
+#include "GameMenu.h"
+#include "Player.h"
+
+#include <Windows.h>
 
 void Scene::Draw2D()
 {
 	m_effectmanager.Draw();
 	m_map.Draw(m_currentMapID, m_cameraPos);
-	m_player.Draw(m_cameraPos);
+	//防御力ダウンフィールドの描画
+	if (m_defenseField.IsActive() && m_defenseField.GetMapID() == m_currentMapID)
+	{
+		m_defenseField.Draw(m_cameraPos);
+	}
+	//飛び道具の描画
+	for (auto& projectile : m_projectile)
+	{
+		projectile->Draw(m_cameraPos);
+	}
+	m_controlledPlayer->Draw(m_cameraPos);
 	if (m_currentMapID == 2)
 	{
 		// すべての敵を描画
@@ -43,19 +55,163 @@ void Scene::Update()
 	m_map.GetMoveBounds(m_currentMapID, left, right, bottom, top);
 
 	//プレイヤーに移動範囲を設定
-	m_player.SetMoveBounds(left, right, bottom, top);
+	m_controlledPlayer->SetMoveBounds(left, right, bottom, top);
 
-	m_player.Update();
+	m_controlledPlayer->Update();
+
+	//飛び道具の生成要求
+	Math::Vector2 projectileDirection;
+	int projectileDamage = 0;
+	SkillElement projectileElement = SkillElement::None;
+
+	//エリアヒール要求
+	if (m_controlledPlayer->ConsumeAreaHealRequest())
+	{
+		//戦闘メンバー全員を回復
+		for (int i = 0; i < m_party.GetBattleMemberCount(); i++)
+		{
+			Player* member = m_party.GetBattleMember(i);
+
+			if (member == nullptr)continue;
+			
+			//最大HPの３０％を回復
+			int healAmount = static_cast<int>(member->GetMaxHP() * 0.3f);
+
+			member->Heal(healAmount);
+
+		}
+	}
+
+	float projectileSize =     16.0f;
+	float projectileLifeTime = 3.0f;
+	bool projectilePiercing =  false;
+
+	if (m_controlledPlayer->ConsumeProjectileRequest(projectileDirection, projectileDamage, projectileElement, projectileSize, projectileLifeTime, projectilePiercing))
+	{
+		OutputDebugStringA("Projectile Created!\n");
+
+		//弾を要求
+		auto projectile = std::make_unique<Projectile>();
+
+		projectile->Init(m_controlledPlayer->GetPos(), projectileDirection, projectileDamage, projectileElement, projectileSize, projectileLifeTime, projectilePiercing);
+
+		m_projectile.push_back(std::move(projectile));
+	}
+
+	//飛び道具の更新
+	for (auto& projectile : m_projectile)
+	{
+		projectile->Update(1.0f / 60.0f);
+	}
+
+	//防御力ダウンフィールドの設置要求
+	float fieldDuration = 0.0f;
+
+	if (m_controlledPlayer->ConsumeDefenseDownRequest(fieldDuration))
+	{
+		m_defenseField.Init(m_controlledPlayer->GetPos(), 300.0f, fieldDuration, 0.5f, m_currentMapID);
+	}
+
+	//フィールドの時間更新
+	m_defenseField.Update(1.0f / 60.0f);
 
 	if (m_currentMapID == 2)
 	{
 		for (auto& enemy : m_enemy)
 		{
-			enemy->SetTarget(m_player.GetX(), m_player.GetY());
+			enemy->SetTarget(m_controlledPlayer->GetX(), m_controlledPlayer->GetY());
+
 			enemy->Update(1.0f / 60.0f);
 		}
+		//飛び道具と敵の当たり判定
+		for (auto& projectile : m_projectile)
+		{
+			//既に消滅している弾はスキップ
+			if (!projectile->IsActive())continue;
+
+			for (auto& enemy : m_enemy)
+			{
+				//倒れている間はスキップ
+				if (enemy->GetHP() <= 0)continue;
+
+				//既にこの弾が命中した敵ならスキップ
+				if (projectile->HasHit(enemy.get()))continue;
+
+				//弾と敵の本体が接触したか確認
+				if (projectile->GetHitBox().Intersects(enemy->GetBodyHitBox()))
+				{
+					//防御力を考慮したダメージ計算
+					int damage = projectile->GetDamage() - enemy->GetDefensePower();
+					if (damage < 1)damage = 1;
+					
+					//元素反応を判定
+					int reactionDamage = enemy->CheckElementReaction(projectile->GetElement());
+
+					//反応しなかった場合、今回の属性を付与
+					if (reactionDamage == 0)
+					{
+						enemy->ApplyElement(projectile->GetElement());
+					}
+
+					//通常ダメージと反応ダメージを合算する
+					int totalDamage = damage + reactionDamage;
+
+					//ダメージ処理は１回だけ
+					enemy->TakeDamage(totalDamage);
+					
+					//命中した敵を記録
+					projectile->registerHit(enemy.get());
+
+					//貫通しない弾なら消滅
+					if (!projectile->IsPiercing())
+					{
+						//命中した敵を消滅
+						projectile->Destroy();
+
+						//１発の弾は１体にしか当たらない
+						break;
+					}
+				}
+			}
+		}
+
+		//終了した弾を削除
+		for (int i = static_cast<int>(m_projectile.size()) - 1; i >= 0; i--)
+		{
+			if (!m_projectile[i]->IsActive())
+			{
+				m_projectile.erase(m_projectile.begin() + i);
+			}
+		}
+
+		//防御力ダウンフィールドの更新
+		m_defenseField.Update(1.0f / 60.0f);
+
+		//フィールド内にいる敵の防御力を下げる
+		for (auto& enemy : m_enemy)
+		{
+			if (enemy->GetHP() <= 0)
+			{
+				enemy->ResetDefense();
+				continue;
+			}
+
+			Math::Vector2 enemyPos = enemy->GetPos();
+
+			if (m_defenseField.IsActive()&&m_defenseField.Contains(enemyPos))
+			{
+				enemy->ApplyDefenseDown(m_defenseField.GetDefenseRate());
+			}
+			else
+			{
+				enemy->ResetDefense();
+			}
+		}
+
 		//プレイヤーの攻撃と敵の当たり判定
-		const HitBox& playerAttack = m_player.GetAttackHitBox();
+		m_controlledPlayer->GetAttackHitBox();
+
+		const HitBox& playerAttack = m_controlledPlayer->GetAttackHitBox();
 
 		if (playerAttack.IsActive())
 		{
@@ -68,17 +224,24 @@ void Scene::Update()
 				//今回の攻撃で既に当たっていたらスキップ
 				int targetID = static_cast<int>(i);
 
-				if (!m_player.CanHitTarget(targetID))
+				if (!m_controlledPlayer->CanHitTarget(targetID))
 					continue;
 				
 				//敵の本体と攻撃判定が重なっているか確認
 				if (playerAttack.Intersects(m_enemy[i]->GetBodyHitBox()))
 				{
-					//敵に１０ダメージ
-					m_enemy[i]->TakeDamage(10);
+					//敵の防御力を考慮したダメージ計算
+					int damage = 10 - m_enemy[i]->GetDefensePower();
+
+					if (damage < 1)
+					{
+						damage = 1;
+					}
+
+					m_enemy[i]->TakeDamage(damage);
 
 					//今回の攻撃で「当たった敵として登録
-					m_player.RegisterHitTarget(targetID);
+					m_controlledPlayer->RegisterHitTarget(targetID);
 				}
 			}
 		}
@@ -96,24 +259,24 @@ void Scene::Update()
 				continue;
 
 			//パリィ判定
-			if (m_player.GetParryHitBox().Intersects(enemyAttack))
+			if (m_controlledPlayer->GetParryHitBox().Intersects(enemyAttack))
 			{
 				//ダメージ無効
 				enemy->SetHasDamagedPlayer(true);
 				continue;
 			}
 			//防御判定
-			if (m_player.GetDefenseHitBox().Intersects(enemyAttack))
+			if (m_controlledPlayer->GetDefenseHitBox().Intersects(enemyAttack))
 			{
-				m_player.TakeDamage(enemy->GetAttackPower());
+				m_controlledPlayer->TakeDamage(enemy->GetAttackPower());
 
 				enemy->SetHasDamagedPlayer(true);
 				continue;
 			}
 			//通常の本体判定
-			if (m_player.GetBodyHitBox().Intersects(enemyAttack))
+			if (m_controlledPlayer->GetBodyHitBox().Intersects(enemyAttack))
 			{
-				m_player.TakeDamage(enemy->GetAttackPower());
+				m_controlledPlayer->TakeDamage(enemy->GetAttackPower());
 
 				enemy->SetHasDamagedPlayer(true);
 			}
@@ -152,10 +315,13 @@ void Scene::Update()
 	}
 
 	//HPゲージ
-	hpGauge.SetValue(m_player.GetHP());
+	hpGauge.SetValue(m_controlledPlayer->GetHP());
 	hpGauge.Update();
 	//MPゲージ
+	mpGauge.SetValue(m_controlledPlayer->GetMP());
 	mpGauge.Update();
+
+	//ゲームメニュー
 	m_gameMenu.Update();
 
 	//マップ接続判定
@@ -164,30 +330,41 @@ void Scene::Update()
 		//現在のマップと接続元が一致するか確認
 		if (connection.fromMapID != m_currentMapID)continue;
 
-		Math::Vector2 playerPos = m_player.GetPos();
+		Math::Vector2 playerPos = m_controlledPlayer->GetPos();
 
 		//接続範囲に入ったか確認
 		if (playerPos.x >= connection.minX && playerPos.x <= connection.maxX && playerPos.y >= connection.minY && playerPos.y <= connection.maxY)
 		{
+			//マップが変わるとフィールド削除
+			m_defenseField.Clear();
+
+			//マップが変わると弾も削除
+			m_projectile.clear();
+
 			//マップ切り替え
 			m_currentMapID = connection.toMapID;
 
 			//移動先の出現座標へ移動
-			m_player.SetPos(connection.spawnPos);
+			m_controlledPlayer->SetPos(connection.spawnPos);
 
 			//移動先マップの範囲を再設定
 			m_map.GetMoveBounds(m_currentMapID, left, right, bottom, top);
-			m_player.SetMoveBounds(left, right, bottom, top);
+			m_controlledPlayer->SetMoveBounds(left, right, bottom, top);
 
 			break;
 		}
 	}
 	//カメラ　プレイヤー追従
-	m_cameraPos = m_player.GetPos();
+	m_cameraPos = m_controlledPlayer->GetPos();
 }
 
 void Scene::Init()
 {
+	m_party.Init();
+
+	//主人公を操作対象にする
+	m_controlledPlayer = m_party.GetBattleMember(0);
+
 	OutputDebugStringA("Scene Init Start\n");
 
 	charaTex.Load("player.png");
@@ -199,7 +376,6 @@ void Scene::Init()
 	m_map.Init();
 	OutputDebugStringA("Map Initialized\n");
 
-	m_player.Init();
 	OutputDebugStringA("Player Initialized\n");
 
 	// 画像の読み込み処理
@@ -207,13 +383,12 @@ void Scene::Init()
 
 	m_effectmanager.Init();
 	m_map.Init();
-	m_player.Init();
 	//初期マップの移動範囲を設定
 	float left, right, bottom, top;
 
 	m_map.GetMoveBounds(m_currentMapID, left, right, bottom, top);
 
-	m_player.SetMoveBounds(left, right, bottom, top);
+	m_controlledPlayer->SetMoveBounds(left, right, bottom, top);
 
 	// 敵の生成
 	m_enemy.clear();
@@ -252,8 +427,8 @@ void Scene::Init()
 
 	// MPゲージ
 	mpGauge.Init();
-	mpGauge.SetMaxValue(80);
-	mpGauge.SetValue(80);
+	mpGauge.SetMaxValue(m_controlledPlayer->GetMaxMP());
+	mpGauge.SetValue(m_controlledPlayer->GetMP());
 	mpGauge.SetPosition(-490.0f, 282.0f);
 	mpGauge.SetSize(240.0f, 18.0f);
 	mpGauge.SetColor(Math::Color(0.0f, 0.3f, 1.0f, 1.0f));
@@ -269,6 +444,7 @@ void Scene::Release()
 
 	m_effectmanager.Release();
 	m_map.Release();
+	m_gameMenu.Release();
 }
 
 void Scene::ImGuiUpdate()

@@ -24,6 +24,10 @@ private:
         "Character 3"
     };
 
+    // キャラクターの立ち絵
+    KdTexture m_characterTextures[5];
+
+
     // 最大HP
     int m_maxHP[m_memberCount] = { 100, 80, 120 };
 
@@ -70,6 +74,10 @@ public:
 
     // 描画
     void Draw();
+
+    // テクスチャの解放
+    void Release();
+
 
     // 選択中のキャラクター番号を取得
     int GetSelectIndex() const

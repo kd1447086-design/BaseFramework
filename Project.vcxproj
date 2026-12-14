@@ -159,24 +159,30 @@
     <ClInclude Include="..\Library\tinygltf\stb_image.h" />
     <ClInclude Include="..\Library\tinygltf\stb_image_write.h" />
     <ClInclude Include="..\Library\tinygltf\tiny_gltf.h" />
-    <ClInclude Include="CharacterData.h" />
-    <ClInclude Include="CharacterID.h" />
     <ClInclude Include="ItemUI.h" />
-    <ClInclude Include="Skill.h" />
     <ClInclude Include="Src\Application\Animation.h" />
+    <ClInclude Include="Src\Application\CharacterData.h" />
+    <ClInclude Include="Src\Application\CharacterID.h" />
     <ClInclude Include="Src\Application\CharacterState.h" />
     <ClInclude Include="Src\Application\DamageNumber.h" />
     <ClInclude Include="Src\Application\DamageNumberManager.h" />
+    <ClInclude Include="Src\Application\DefenseField.h" />
     <ClInclude Include="Src\Application\effect.h" />
     <ClInclude Include="Src\Application\effectmanager.h" />
     <ClInclude Include="Src\Application\Enemy.h" />
     <ClInclude Include="Src\Application\GameMenu.h" />
     <ClInclude Include="Src\Application\GaugeUI.h" />
     <ClInclude Include="Src\Application\HitBox.h" />
+    <ClInclude Include="Src\Application\Lv.h" />
     <ClInclude Include="Src\Application\map.h" />
+    <ClInclude Include="Src\Application\Party.h" />
     <ClInclude Include="Src\Application\Player.h" />
+    <ClInclude Include="Src\Application\Projectile.h" />
     <ClInclude Include="Src\Application\Scene.h" />
     <ClInclude Include="Src\Application\main.h" />
+    <ClInclude Include="Src\Application\Skill.h" />
+    <ClInclude Include="Src\Application\SkillData.h" />
+    <ClInclude Include="Src\Application\SkillID.h" />
     <ClInclude Include="Src\Application\StatusUI.h" />
     <ClInclude Include="Src\System\Audio\KdAudio.h" />
     <ClInclude Include="src\System\Direct3D\KdDirect3D.h" />
@@ -202,8 +208,12 @@
     <ClCompile Include="..\Library\imgui\imgui_impl_win32.cpp" />
     <ClCompile Include="..\Library\imgui\imgui_widgets.cpp" />
     <ClCompile Include="Src\Application\Animation.cpp" />
-    <ClCompile Include="Src\Application\DamageNumber.cpp" />
+    <ClCompile Include="Src\Application\DamageNumber.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="Src\Application\DamageNumberManager.cpp" />
+    <ClCompile Include="Src\Application\DefenseField.cpp" />
     <ClCompile Include="Src\Application\effect.cpp" />
     <ClCompile Include="Src\Application\effectmanager.cpp" />
     <ClCompile Include="Src\Application\Enemy.cpp" />
@@ -211,8 +221,13 @@
     <ClCompile Include="Src\Application\GaugeUI.cpp" />
     <ClCompile Include="Src\Application\HitBox.cpp" />
     <ClCompile Include="Src\Application\ItemUI.cpp" />
+    <ClCompile Include="Src\Application\Lv.cpp" />
     <ClCompile Include="Src\Application\map.cpp" />
-    <ClCompile Include="Src\Application\Player.cpp" />
+    <ClCompile Include="Src\Application\Party.cpp" />
+    <ClCompile Include="Src\Application\Player.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="Src\Application\Projectile.cpp" />
     <ClCompile Include="Src\Application\Scene.cpp" />
     <ClCompile Include="Src\Application\main.cpp" />
     <ClCompile Include="Src\Application\StatusUI.cpp" />

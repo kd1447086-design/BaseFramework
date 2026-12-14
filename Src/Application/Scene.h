@@ -1,14 +1,16 @@
 #pragma once
 #include<vector>
 #include<memory>
-#include"effectmanager.h"
-#include"map.h"
-#include"Player.h"
-#include"GaugeUI.h"
-#include"Enemy.h"
-#include"GameMenu.h"
 
-
+#include "effectmanager.h"
+#include "map.h"
+#include "Player.h"
+#include "GaugeUI.h"
+#include "Enemy.h"
+#include "GameMenu.h"
+#include "Party.h"
+#include "DefenseField.h"
+#include "Projectile.h"
 
 class Scene
 {
@@ -31,9 +33,15 @@ private:
 	Math::Vector2 m_cameraPos = { 0,0 };
 
 	//プレイヤー
-	Player m_player;
+	Party m_party;
+
+	//現在操作しているキャラクター
+	Player* m_controlledPlayer = nullptr;
 
 	std::vector<std::unique_ptr<Enemy>> m_enemy;
+
+	//飛び道具変数の管理
+	std::vector<std::unique_ptr<Projectile>>m_projectile;
 
 	// 敵HPゲージの管理
 	std::vector<GaugeUI> m_enemyGauges;
@@ -41,6 +49,8 @@ private:
 	GaugeUI hpGauge;
 	GaugeUI mpGauge;
 
+	//防御力ダウンフィールド
+	DefenseField m_defenseField;
 
 public:
 
@@ -58,6 +68,11 @@ public:
 
 	// GUI処理
 	void ImGuiUpdate();
+
+	Player* GetControlledPlayer()
+	{
+		return m_controlledPlayer;
+	}
 
 private:
 

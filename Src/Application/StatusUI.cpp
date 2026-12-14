@@ -1,4 +1,4 @@
-#include "Src/Application/main.h"
+#include "main.h"
 #include "StatusUI.h"
 
 // 初期化
@@ -12,6 +12,13 @@ void StatusUI::Init()
     m_prevDown = false;
     m_prevEnter = false;
     m_prevBack = false;
+
+    // キャラクターの立ち絵を読み込む
+    m_characterTextures[0].Load("texture/主人公.png");
+    m_characterTextures[1].Load("texture/相棒.png");
+    m_characterTextures[2].Load("texture/脳筋魔法使い.png");
+    m_characterTextures[3].Load("texture/魔法使い.png");
+    m_characterTextures[4].Load("texture/剣士.png");
 
 }
 
@@ -89,6 +96,16 @@ void StatusUI::Draw()
     {
         // 選択中のキャラクター番号
         int index = m_selectIndex;
+
+        // 選択中のキャラクターの立ち絵
+        SHADER.m_spriteShader.DrawTex(
+            &m_characterTextures[index],
+            450,
+            0,
+            250,
+            350
+        );
+
 
         // キャラクター名
         SHADER.m_spriteShader.DrawString(
@@ -223,13 +240,13 @@ void StatusUI::Draw()
 
     // HP・MPの見出し
     SHADER.m_spriteShader.DrawString(
-        100, 200,
+        150, 200,
         "HP",
         Math::Color(0, 1, 0, 1)
     );
 
     SHADER.m_spriteShader.DrawString(
-        300, 200,
+        350, 200,
         "MP",
         Math::Color(0, 0.5f, 1, 1)
     );
@@ -250,9 +267,22 @@ void StatusUI::Draw()
             );
         }
 
+        // 選択中のキャラクターの立ち絵を表示
+        if (m_selectIndex == i)
+        {
+            SHADER.m_spriteShader.DrawTex(
+                &m_characterTextures[i],
+                -400,
+                0,
+                180,
+                270
+            );
+        }
+
+
         // キャラクター名
         SHADER.m_spriteShader.DrawString(
-            -130, posY,
+            -50, posY,
             m_memberNames[i],
             Math::Color(1, 1, 1, 1)
         );
@@ -266,7 +296,7 @@ void StatusUI::Draw()
         );
 
         SHADER.m_spriteShader.DrawString(
-            -130, posY - 30,
+            -50, posY - 30,
             levelText,
             Math::Color(1, 1, 0, 1)
         );
@@ -281,7 +311,7 @@ void StatusUI::Draw()
         );
 
         SHADER.m_spriteShader.DrawString(
-            -130, posY - 55,
+            -50, posY - 55,
             expText,
             Math::Color(1, 1, 1, 1)
         );
@@ -297,7 +327,7 @@ void StatusUI::Draw()
         );
 
         SHADER.m_spriteShader.DrawString(
-            100, posY,
+            150, posY,
             hpText,
             Math::Color(0, 1, 0, 1)
         );
@@ -312,13 +342,23 @@ void StatusUI::Draw()
         );
 
         SHADER.m_spriteShader.DrawString(
-            300, posY,
+            350, posY,
             mpText,
             Math::Color(0, 0.5f, 1, 1)
         );
 
     }
 }
+
+// テクスチャの解放
+void StatusUI::Release()
+{
+    for (int i = 0; i < 5; i++)
+    {
+        m_characterTextures[i].Release();
+    }
+}
+
 
 // Status画面の状態をリセット
 void StatusUI::Reset()

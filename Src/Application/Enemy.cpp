@@ -175,3 +175,85 @@ void Enemy::SetHasDamagedPlayer(bool damaged)
 {
     m_hasDamagePlayer = damaged;
 }
+
+//防御力ダウン
+void Enemy::ApplyDefenseDown(float rate)
+{
+    if (!std::isfinite(rate) || rate < 0.0f || rate>1.0f)
+    {
+        throw std::invalid_argument("Enemy: Invalid Defense down rate");
+    }
+
+    //初めて防御力ダウンした時だけ元の防御力を保存
+    if (!m_isDefenseDown)
+    {
+        m_OriginalDefense = m_DefensePower;
+        m_isDefenseDown = true;
+    }
+
+    //元の防御力を基準に計算
+    m_DefensePower = static_cast<int>(m_OriginalDefense * rate);
+}
+
+//防御力を元に戻す
+void Enemy::ResetDefense()
+{
+    if (!m_isDefenseDown)
+    {
+        return;
+    }
+
+    m_DefensePower = m_OriginalDefense;
+    m_isDefenseDown = false;
+}
+
+//現在の防御力を取得
+int Enemy::GetDefensePower()const
+{
+    return m_DefensePower;
+}
+
+//属性を付与
+void Enemy::ApplyElement(SkillElement element)
+{
+    m_AppliedElement = element;
+}
+
+//現在の属性を取得
+SkillElement Enemy::GetAppliedElement()const
+{
+    return m_AppliedElement;
+}
+
+//属性を解除
+void Enemy::ClearElement()
+{
+    m_AppliedElement = SkillElement::None;
+}
+
+namespace
+{
+    //constexpr int コンマp屡次に値が確定する整数定数
+    //実行時の計算コストがかからなくなる
+    //定数が必要な場所で使える
+    //　例：テンプレート引数　static_assert など
+    //chrome情報
+    constexpr int ELEMENT_REACTION_DAMAGE = 20;
+}
+
+int Enemy::CheckElementReaction(SkillElement element)
+{
+
+    //火と氷の組み合わせ
+    if ((m_AppliedElement == SkillElement::Fire && element == SkillElement::Ice) || (m_AppliedElement == SkillElement::Ice && element == SkillElement::Fire))
+    {
+
+        //反応後は属性を解除
+        ClearElement();
+
+        //追加ダメージ
+        return ELEMENT_REACTION_DAMAGE;
+    }
+
+    return 0;
+}

@@ -22,6 +22,18 @@ private:
     //現在の攻撃でダメージを与えたか
     bool m_hasDamagePlayer = false;
 
+    //敵の防御力
+    int m_DefensePower = 5;
+
+    //防御力ダウン前の防御力（元の防御力）
+    int m_OriginalDefense = 5;
+
+    //防御力ダウン中か
+    bool m_isDefenseDown = false;
+
+    //現在付与されている属性
+    SkillElement m_AppliedElement = SkillElement::None;
+
 public:
 
     Enemy();
@@ -48,4 +60,25 @@ public:
 
     //ダメージを与えたことを記録（敵が連撃しないように）
     void SetHasDamagedPlayer(bool damaged);
+
+    //防御力ダウン適用
+    void ApplyDefenseDown(float rate);
+
+    //防御力復元
+    void ResetDefense();
+
+    int GetDefensePower()const;
+
+    //属性を付与
+    void ApplyElement(SkillElement element);
+
+    //現在の属性を取得
+    SkillElement GetAppliedElement()const;
+
+    //属性を解除
+    void ClearElement();
+
+    //元素反応の判定と追加ダメージ
+    int CheckElementReaction(SkillElement element);
+
 };

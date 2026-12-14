@@ -1,16 +1,22 @@
 #include "main.h"
 #include "Player.h"
+#include "CharacterData.h"
+#include "SkillData.h"
 
 #include <stdexcept>
 #include <cmath>
-#include<Windows.h>
+#include <Windows.h>
 
 // -------------------------
 // 初期化
 // -------------------------
 
-void Player::Init()
+void Player::Init(CharacterID id)
 {
+	m_characterID = id;
+
+	CharacterData data = GetCharacterData(id);
+
 	// プレイヤー画像
 	m_texture.Load("texture/プレイヤー画像.png");
 
@@ -25,8 +31,16 @@ void Player::Init()
 	m_MoveSpeed = 300.0f;
 
 	// HP
-	m_HP = 100;
-	m_MaxHP = 100;
+	m_MaxHP = data.maxHP;
+	m_HP = m_MaxHP;
+
+	//MP
+	m_MaxMP = data.maxMP;
+	m_MP = m_MaxMP;
+
+	//攻撃力・防御力
+	m_Attack = data.attack;
+	m_Defense = data.defense;
 
 	// 向き
 	m_direction = Direction::Down;
@@ -62,11 +76,40 @@ void Player::Init()
 	m_isDefending = false;
 	m_isParrying = false;
 
+	m_DefenseDamageRate = 0.5f;
+
 	m_parryTimer = 0.0f;
 	m_parryDuration = 1.0f;
 
+	m_parryCooldown = 2.0f;
+	m_parryCooldownTimer = 0.0f;
+
 	m_DefenseHitBox.SetActive(false);
 	m_ParryHitBox.SetActive(false);
+
+	//スキル初期化
+	m_LearnedSkill.clear();
+
+	m_EquippedSkill1 = SkillID::None;
+	m_EquippedSkill2 = SkillID::None;
+
+	std::vector<SkillID>initialSkills = GetInitialSkills(id);
+
+	for (int i = 0; i < initialSkills.size(); i++)
+	{
+		LearnSkill(initialSkills[i]);
+
+		//最初の2種類のスキルをを自動装備
+		if (i == 0)
+		{
+			EquipSkill(1, initialSkills[i]);
+		}
+		else if (i == 1)
+		{
+			EquipSkill(2, initialSkills[i]);
+		}
+
+	}
 
 }
 
@@ -213,6 +256,405 @@ int Player::GetMaxHP() const
 	return m_MaxHP;
 }
 
+// --------------------
+// MP管理
+// --------------------
+void Player::SetMP(int mp)
+{
+	if (mp<0 || mp>m_MaxMP)
+	{
+		throw std::invalid_argument("Player: MP is out of range");
+	}
+	m_MP = mp;
+}
+void Player::SetMaxMP(int mp)
+{
+	if (mp <= 0)
+	{
+		throw std::invalid_argument("Player: Invalid MaxMP");
+	}
+	m_MaxMP = mp;
+
+	if (m_MP > m_MaxMP)
+	{
+		m_MP = m_MaxMP;
+	}
+}
+
+bool Player::ConsumeMP(int amount)
+{
+	if (amount < 0)
+	{
+		throw std::invalid_argument("Player: Invalid MP cost");
+	}
+
+	//MPが足りなければ失敗
+	if (m_MP < amount)
+	{
+		return false;
+	}
+
+	//MP消費
+	m_MP -= amount;
+
+	return true;
+}
+
+int Player::GetAttack() const
+{
+	return m_Attack;
+}
+int Player::GetDefense() const
+{
+	return m_Defense;
+}
+
+// -------------------------
+// スキル習得
+// -------------------------
+
+void Player::LearnSkill(SkillID skill)
+{
+	if (skill == SkillID::None)
+	{
+		return;
+	}
+	//既に習得済みなら追加しない
+	if (HasSkill(skill))
+	{
+		return;
+	}
+
+	m_LearnedSkill.push_back(skill);
+
+}
+
+//スキルを習得済みか確認
+bool Player::HasSkill(SkillID skill)const
+{
+	for (const auto& learnedSkill : m_LearnedSkill)
+	{
+		if (learnedSkill == skill)
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
+//スキル装備
+bool Player::EquipSkill(int slot, SkillID skill)
+{
+	if (slot != 1 && slot != 2)
+	{
+		return false;
+	}
+	//未収得スキルは装備できない
+	if (skill != SkillID::None && !HasSkill(skill))
+	{
+		return false;
+	}
+
+	//同じスキルを2枠に装備させない
+	if (skill != SkillID::None && GetEquippedSkill(slot == 1 ? 2 : 1) == skill)
+	{
+		return false;
+	}
+
+	if (slot == 1)
+	{
+		m_EquippedSkill1 = skill;
+	}
+	else
+	{
+		m_EquippedSkill2 = skill;
+	}
+
+	return true;
+}
+
+//装備スキル取得
+SkillID Player::GetEquippedSkill(int slot)const
+{
+	switch (slot)
+	{
+	case 1:
+		return m_EquippedSkill1;
+
+	case 2:
+		return m_EquippedSkill2;
+		
+	default:
+		return SkillID::None;
+	}
+}
+
+// -------------------------
+// スキル発動
+// -------------------------
+
+bool Player::UseSkill(int slot)
+{
+	//戦闘不能なら使用できない
+	if (m_State == CharacterState::Dead)
+	{
+		return false;
+	}
+	//装備スキルを取得
+	SkillID skill = GetEquippedSkill(slot);
+
+	if (skill == SkillID::None)
+	{
+		return false;
+	}
+
+	//スキル情報を取得
+	SkillData data = GetSkillData(skill);
+
+	//MPが足りなければ使用できない
+	if (m_MP < data.mpCost)
+	{
+		return false;
+	}
+
+	//MP消費
+	if (!ConsumeMP(data.mpCost))
+	{
+		return false;
+	}
+
+	//スキル処理を追加する場所 ----------------------------------------
+	switch (skill)
+	{
+	case SkillID::None:
+	{
+		break;
+	}
+	case SkillID::Heal:
+	{
+		int healAmount = static_cast<int>(m_MaxHP * 0.3f);
+		Heal(healAmount);
+
+		break;
+	}
+	case SkillID::AreaHeal:
+	{
+		m_AreaHealRequested = true;
+
+		break;
+	}
+	case SkillID::Fire:
+	{
+		m_ProjectileRequested = true;
+
+		//発射方向
+		switch (m_direction)
+		{
+		case Direction::Up:
+			m_ProjectileDirection = { 0.0f, 1.0f };
+			break;
+
+		case Direction::Down:
+			m_ProjectileDirection = { 0.0f, -1.0f };
+			break;
+
+		case Direction::Left:
+			m_ProjectileDirection = { -1.0f, 0.0f };
+			break;
+
+		case Direction::Right:
+			m_ProjectileDirection = { 1.0f, 0.0f };
+			break;
+		}
+
+		//攻撃力と属性
+		m_ProjectileDamage = static_cast<int>(m_Attack * data.powerRate);
+		m_ProjectileElement = data.element;
+
+		m_ProjectileSize = 16.0f;
+		m_ProjectileLifeTime = 3.0f;
+		m_ProjectilePiercing = false;
+
+		break;
+	}
+	case SkillID::FireBlast:
+	{
+		m_ProjectileRequested = true;
+
+		m_ProjectileDirection = { 0.0f,0.0f };
+
+		switch (m_direction)
+		{
+			case Player::Direction::Up:
+			{
+				m_ProjectileDirection = { 0.0f,1.0f };
+
+				break;
+			}
+			case Player::Direction::Down:
+			{
+				m_ProjectileDirection = { 0.0f,-1.0f };
+
+				break;
+			}
+			case Player::Direction::Left:
+			{
+				m_ProjectileDirection = { -1.0f,0.0f };
+
+				break;
+			}
+			case Player::Direction::Right:
+			{
+				m_ProjectileDirection = { 1.0f,0.0f };
+
+				break;
+			}
+				break;
+		}
+
+		m_ProjectileDamage = static_cast<int>(m_Attack* data.powerRate);
+		m_ProjectileElement = data.element;
+
+		m_ProjectileSize = 40.0f;
+		m_ProjectileLifeTime = 5.0f;
+		m_ProjectilePiercing = true;
+
+		break;
+	}
+	case SkillID::Ice:
+	{
+		m_ProjectileRequested = true;
+
+		//発射方向
+		switch (m_direction)
+		{
+		case Direction::Up:
+			m_ProjectileDirection = { 0.0f, 1.0f };
+			break;
+
+		case Direction::Down:
+			m_ProjectileDirection = { 0.0f, -1.0f };
+			break;
+
+		case Direction::Left:
+			m_ProjectileDirection = { -1.0f, 0.0f };
+			break;
+
+		case Direction::Right:
+			m_ProjectileDirection = { 1.0f, 0.0f };
+			break;
+		}
+
+		//攻撃力と属性
+		m_ProjectileDamage = static_cast<int>(m_Attack * data.powerRate);
+		m_ProjectileElement = data.element;
+
+		m_ProjectileSize = 16.0f;
+		m_ProjectileLifeTime = 3.0f;
+		m_ProjectilePiercing = false;
+
+		break;
+	}
+	case SkillID::IceBlast:
+	{
+		m_ProjectileRequested = true;
+
+		switch (m_direction)
+		{
+			case Player::Direction::Up:
+			{
+				m_ProjectileDirection = { 0.0f,1.0f };
+
+				break;
+			}
+			case Player::Direction::Down:
+			{
+				m_ProjectileDirection = { 0.0f,-1.0f };
+
+				break;
+			}
+			case Player::Direction::Left:
+			{
+				m_ProjectileDirection = { -1.0f,0.0f };
+
+				break;
+			}
+			case Player::Direction::Right:
+			{
+				m_ProjectileDirection = { 1.0f,0.0f };
+
+				break;
+			}
+			default:
+				break;
+		}
+
+		m_ProjectileDamage = static_cast<int>(m_Attack * data.powerRate);
+		m_ProjectileElement = data.element;
+
+		m_ProjectileSize = 40.0f;
+		m_ProjectileLifeTime = 5.0f;
+		m_ProjectilePiercing = true;
+
+		break;
+	
+	}
+	case SkillID::AttackUp:
+	{
+		break;
+	}
+	case SkillID::DefenseDown:
+	{
+		m_DefenseDownRequested = true;
+		m_DefenseDownDuration = data.duration;
+
+		break;
+	}
+	default:
+		break;
+	
+	}
+
+
+
+	return true;
+
+}
+
+//スキル関連 ----------------------------------------------------------
+void Player::Heal(int amount)
+{
+	if (amount <= 0)return;
+	
+	if (m_State == CharacterState::Dead)return;
+	
+	m_HP += amount;
+
+	//MaxHPをオーバーしないように
+	if (m_HP > m_MaxHP)
+	{
+		m_HP = m_MaxHP;
+	}
+
+}
+
+//防御力ダウン要求の取得
+bool Player::ConsumeDefenseDownRequest(float& duration)
+{
+	if (!m_DefenseDownRequested)
+	{
+		return false;
+	}
+
+	m_DefenseDownRequested = false;
+
+	//持続時間をSceneに渡す
+	duration = m_DefenseDownDuration;
+
+	return true;
+}
+
 // -------------------------
 // ダメージ処理
 // -------------------------
@@ -315,7 +757,18 @@ void Player::StartAttack()
 		return;
 	}
 
+	//ダッシュを解除
+	if (m_isDashing)
+	{
+		m_isDashing = false;
+		m_MoveSpeed = 300.0f;
+		m_DashLocked = true;
+	}
+
 	m_State = CharacterState::Attack;
+
+	//移動硬直開始
+	m_MoveLockTimer = m_AttackMoveLockDuraction;
 
 	m_AttackHitBox.SetActive(false);
 
@@ -610,6 +1063,16 @@ void Player::UpdateCommon(float deltaTime)
 			m_ParryHitBox.SetActive(false);
 		}
 	}
+	//パリィのクールタイム管理
+	if (m_parryCooldownTimer > 0.0f)
+	{
+		m_parryCooldownTimer -= deltaTime;
+
+		if (m_parryCooldownTimer < 0.0f)
+		{
+			m_parryCooldownTimer = 0.0f;
+		}
+	}
 }
 
 // -------------------------
@@ -623,6 +1086,17 @@ void Player::Update()
 
 void Player::Update(float deltaTime)
 {
+	//移動硬直タイマー
+	if (m_MoveLockTimer > 0.0f)
+	{
+		m_MoveLockTimer -= deltaTime;
+
+		if (m_MoveLockTimer < 0.0f)
+		{
+			m_MoveLockTimer = 0.0f;
+		}
+	}
+
 	m_isMoving = false;
 
 	float moveX = 0.0f;
@@ -664,6 +1138,19 @@ void Player::Update(float deltaTime)
 		}
 	}
 
+	//ダッシュ入力
+	bool shiftHeld = (GetAsyncKeyState(VK_LSHIFT) & 0x8000) != 0;
+
+	//SHIFTを離したらロック解除
+	if (!shiftHeld)
+	{
+		m_DashLocked = false;
+	}
+	//ダッシュ状態を更新
+	m_isDashing = shiftHeld && !m_DashLocked;
+	//移動速度を設定
+	m_MoveSpeed = m_isDashing ? m_DashSpeed : 300.0f;
+
 	//必殺技　　　Qキー
 	if (GetAsyncKeyState('Q') & 0x0001)
 	{
@@ -679,8 +1166,8 @@ void Player::Update(float deltaTime)
 	{
 		StartSkill2();
 	}
-	//パリィ　　　Xキー
-	if (GetAsyncKeyState('X') & 0x0001)
+	//パリィ　　　右クリック
+	if (GetAsyncKeyState(VK_RBUTTON) & 0x0001)
 	{
 		StartParry();
 	}
@@ -690,14 +1177,17 @@ void Player::Update(float deltaTime)
 		StartAttack();
 	}
 	//回避　　　　右クリック
-	if (GetAsyncKeyState(VK_RBUTTON) & 0x0001)
+	//if (GetAsyncKeyState(VK_RBUTTON) & 0x0001)
+	//{
+	//	StartDodge();
+	//}
+
+	//硬直中は移動を停止
+	if (m_MoveLockTimer > 0.0f)
 	{
-		StartDodge();
+		moveX = 0.0f;
+		moveY = 0.0f;
 	}
-	//防御入力（左shiftを押している間だけ有効）
-	m_isDefending = (GetAsyncKeyState(VK_LSHIFT) & 0x8000) != 0;
-	//防御判定の有無
-	m_DefenseHitBox.SetActive(m_isDefending);
 
 	SetMovement(moveX, moveY);
 
@@ -883,12 +1373,12 @@ void Player::StartUltimate()
 //スキル１
 void Player::StartSkill1()
 {
-
+	UseSkill(1);
 }
 //スキル２
 void Player::StartSkill2()
 {
-
+	UseSkill(2);
 }
 //パリィ
 void Player::StartParry()
@@ -902,10 +1392,66 @@ void Player::StartParry()
 		return;
 	}
 
+	//パリィ中・クールタイム中は発動不可
+	if (m_isParrying || m_parryCooldownTimer > 0.0f)
+	{
+		return;
+	}
+
+	//ダッシュを解除
+	if (m_isDashing)
+	{
+		m_isDashing = false;
+		m_MoveSpeed = 300.0f;
+		m_DashLocked = true;
+	}
+
 	//パリィ受付開始
 	m_isParrying = true;
 	m_parryTimer = m_parryDuration;
 
+	//移動硬直開始
+	m_MoveLockTimer = m_ParryMoveLockDuraction;
+
+	//クールタイム開始
+	m_parryCooldownTimer = m_parryCooldown;
+
 	//パリィ判定を有効化
 	m_ParryHitBox.SetActive(true);
+}
+
+CharacterID Player::GetCharacterID()const
+{
+	return m_characterID;
+}
+
+bool Player::ConsumeProjectileRequest(Math::Vector2& direction, int& damage, SkillElement& element, float& size, float& lifeTime, bool& piercing)
+{
+	if (!m_ProjectileRequested)
+	{
+		return false;
+	}
+
+	m_ProjectileRequested = false;
+
+	direction = m_ProjectileDirection;
+	damage    = m_ProjectileDamage;
+	element   = m_ProjectileElement;
+	size      = m_ProjectileSize;
+	lifeTime  = m_ProjectileLifeTime;
+	piercing  = m_ProjectilePiercing;
+
+	return true;
+}
+
+bool Player::ConsumeAreaHealRequest()
+{
+	if (!m_AreaHealRequested)
+	{
+		return false;
+	}
+
+	m_AreaHealRequested = false;
+
+	return true;
 }

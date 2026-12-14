@@ -1,4 +1,3 @@
-
 #include "main.h"
 #include "GameMenu.h"
 
@@ -260,5 +259,12 @@ void GameMenu::Draw()
             Math::Color(1.0f, 1.0f, 1.0f, 1.0f)
         );
     }
+}
+
+
+// ƒŠƒ\[ƒX‚Ì‰ğ•ú
+void GameMenu::Release()
+{
+    m_statusUI.Release();
 }
 
