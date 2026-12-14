@@ -1,5 +1,8 @@
 
 #pragma once
+#include "StatusUI.h"
+#include "ItemUI.h"
+
 
 class GameMenu
 {
@@ -20,6 +23,14 @@ private:
 
 
     // メニュー項目の数
+    static const int m_menuCount = 5;
+
+    // ステータス画面
+    StatusUI m_statusUI;
+    // アイテム画面
+    ItemUI m_itemUI;
+
+
     static const int m_menuCount = 5;
 
 public:

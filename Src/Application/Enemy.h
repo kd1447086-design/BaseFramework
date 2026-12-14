@@ -19,6 +19,9 @@ private:
 
     float CalculateDistance() const;
 
+    //現在の攻撃でダメージを与えたか
+    bool m_hasDamagePlayer = false;
+
 public:
 
     Enemy();
@@ -39,4 +42,10 @@ public:
     int GetAttackPower() const;
 
     float GetSearchRange() const;
+
+    //攻撃済みか確認
+    bool HasDamagedPlayer()const;
+
+    //ダメージを与えたことを記録（敵が連撃しないように）
+    void SetHasDamagedPlayer(bool damaged);
 };

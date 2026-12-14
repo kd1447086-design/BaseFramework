@@ -54,11 +54,91 @@ void Scene::Update()
 			enemy->SetTarget(m_player.GetX(), m_player.GetY());
 			enemy->Update(1.0f / 60.0f);
 		}
+		//プレイヤーの攻撃と敵の当たり判定
+		const HitBox& playerAttack = m_player.GetAttackHitBox();
+
+		if (playerAttack.IsActive())
+		{
+			for (size_t i = 0; i < m_enemy.size(); i++)
+			{
+				//敵がすでに倒れていたらスキップ
+				if (m_enemy[i]->GetHP() <= 0)
+					continue;
+
+				//今回の攻撃で既に当たっていたらスキップ
+				int targetID = static_cast<int>(i);
+
+				if (!m_player.CanHitTarget(targetID))
+					continue;
+				
+				//敵の本体と攻撃判定が重なっているか確認
+				if (playerAttack.Intersects(m_enemy[i]->GetBodyHitBox()))
+				{
+					//敵に１０ダメージ
+					m_enemy[i]->TakeDamage(10);
+
+					//今回の攻撃で「当たった敵として登録
+					m_player.RegisterHitTarget(targetID);
+				}
+			}
+		}
+		//敵の攻撃とプレイヤーの防御・パリィ判定
+		for (auto& enemy : m_enemy)
+		{
+			//すでに今回の攻撃でダメージ判定済みならスキップ
+			if (enemy->HasDamagedPlayer())
+				continue;
+
+			//敵の攻撃判定が有効でなければスキップ
+			const HitBox& enemyAttack = enemy->GetAttackHitBox();
+
+			if (!enemyAttack.IsActive())
+				continue;
+
+			//パリィ判定
+			if (m_player.GetParryHitBox().Intersects(enemyAttack))
+			{
+				//ダメージ無効
+				enemy->SetHasDamagedPlayer(true);
+				continue;
+			}
+			//防御判定
+			if (m_player.GetDefenseHitBox().Intersects(enemyAttack))
+			{
+				m_player.TakeDamage(enemy->GetAttackPower());
+
+				enemy->SetHasDamagedPlayer(true);
+				continue;
+			}
+			//通常の本体判定
+			if (m_player.GetBodyHitBox().Intersects(enemyAttack))
+			{
+				m_player.TakeDamage(enemy->GetAttackPower());
+
+				enemy->SetHasDamagedPlayer(true);
+			}
+		}
 	}
 
 	// 敵HPゲージの位置を更新
 	if (m_currentMapID == 2)
 	{
+		//HPが０になった敵を削除
+		for (int i = static_cast<int>(m_enemy.size()) - 1; i >= 0; i--)
+		{
+			if (m_enemy[i]->GetHP() <= 0)
+			{
+				//デバッグ確認
+				char def[128];
+				sprintf_s(def, "Enemy Size : %d / Gauge Size : %d / Index : %d\n", (int)m_enemy.size(), (int)m_enemyGauges.size(), i);
+
+				OutputDebugStringA(def);
+
+				m_enemyGauges.erase(m_enemyGauges.begin() + i);
+				m_enemy.erase(m_enemy.begin() + i);
+			}
+		}
+
 		for (size_t i = 0; i < m_enemy.size(); i++)
 		{
 			float x = m_enemy[i]->GetX() - m_cameraPos.x;
@@ -71,7 +151,10 @@ void Scene::Update()
 		}
 	}
 
+	//HPゲージ
+	hpGauge.SetValue(m_player.GetHP());
 	hpGauge.Update();
+	//MPゲージ
 	mpGauge.Update();
 	m_gameMenu.Update();
 

@@ -109,6 +109,7 @@ public:
 		//一時取得したBlendStateを解放 (解放しないと参照カウントが減らない)
 		KdSafeRelease(oldBlendState);
 		
+		m_isBegin = false;
 		delete[] _wtext;
 	}
 

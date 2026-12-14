@@ -32,6 +32,8 @@ void Enemy::Init(float x, float y)
     SetMoveSpeed(80.0f);
 
     m_HasTarget = false;
+
+    m_hasDamagePlayer = false;
 }
 
 void Enemy::SetTarget(float x, float y)
@@ -141,6 +143,7 @@ void Enemy::Update(float deltaTime)
                 if (GetState() == CharacterState::Idle ||
                     GetState() == CharacterState::Walk)
                 {
+                    m_hasDamagePlayer = false;
                     StartAttack();
                 }
             }
@@ -162,4 +165,13 @@ int Enemy::GetAttackPower() const
 float Enemy::GetSearchRange() const
 {
     return m_SearchRange;
+}
+
+bool Enemy::HasDamagedPlayer()const
+{
+    return m_hasDamagePlayer;
+}
+void Enemy::SetHasDamagedPlayer(bool damaged)
+{
+    m_hasDamagePlayer = damaged;
 }

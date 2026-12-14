@@ -25,6 +25,8 @@ public:
 	float GetWidth() const;
 	float GetHeight() const;
 
+	bool Intersects(const HitBox& other)const;
+
 private:
 	float m_X;
 	float m_Y;
