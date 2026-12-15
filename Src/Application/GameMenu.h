@@ -29,9 +29,6 @@ private:
     // ƒAƒCƒeƒ€‰æ–Ê
     ItemUI m_itemUI;
 
-
-    static const int m_menuCount = 5;
-
 public:
     void Init();
     void Update();

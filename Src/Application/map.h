@@ -1,5 +1,6 @@
 #pragma once
 #include<vector>
+#include"MapTransition.h"
 
 //マップオブジェクト
 struct MapObject
@@ -121,6 +122,14 @@ public:
 
 	//プレイヤーの移動範囲を計算
 	void GetMoveBounds(int mapID, float& left, float& right, float& bottom, float& top);
+
+	//マップ移動判定
+	bool CheckTransition(
+		int currentMapID,
+		const Math::Vector2& playerPos,
+		int& nextMapID,
+		Math::Vector2& spawnPos
+	) const;
 
 private:
 	//===================================================
@@ -318,7 +327,6 @@ private:
 	KdTexture m_chemicalcabinet_1;	  //薬品棚1
 	KdTexture m_Bchemicalcabinet_1;	  //ボロボロの薬品棚1
 	KdTexture m_Kchemicalcabinet_1;	  //壊れた薬品棚1
-	KdTexture m_chemicalcabinet_1;	  //薬品棚1
 	KdTexture m_Bchemicalcabinet_2;	  //ボロボロの薬品棚2
 	KdTexture m_Kchemicalcabinet_2;	  //壊れた薬品棚2
 
@@ -377,5 +385,6 @@ private:
 	//=======================================
 	std::vector<std::vector<int>> m_mapData[12];
 
+	MapTransition m_maptransition;
 
 };

@@ -157,6 +157,8 @@ void Map::Init()
 	//マップオブジェクト配置
 	InitObjects();
 
+	m_maptransition.Init();
+
 	//全マップ配置データ初期化
 	for (int map = 0; map < 12; map++)
 	{
@@ -1654,4 +1656,21 @@ void Map::SetMapTemplate(int mapID, MapTemplateType templateType)
 	default:
 		break;
 	}
+}
+//===================================
+//マップ移動判定
+//===================================
+bool Map::CheckTransition(
+	int currentMapID,
+	const Math::Vector2& playerPos,
+	int& nextMapID,
+	Math::Vector2& spawnPos
+) const
+{
+	return m_maptransition.CheckTransition(
+		currentMapID,
+		playerPos,
+		nextMapID,
+		spawnPos
+	);
 }

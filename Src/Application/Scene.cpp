@@ -504,34 +504,29 @@ void Scene::Update()
 	m_gameMenu.Update();
 
 	//マップ接続判定
-	for (const auto& connection : m_map.GetConnections())
+	Math::Vector2 playerPos = m_controlledPlayer->GetPos();
+
+	int nextMapID = m_currentMapID;
+	Math::Vector2 spawnPos;
+
+	//マップ移動判定
+	if (m_map.CheckTransition(m_currentMapID, playerPos, nextMapID, spawnPos))
 	{
-		//現在のマップと接続元が一致するか確認
-		if (connection.fromMapID != m_currentMapID)continue;
+		//マップが変わるとフィールド削除
+		m_defenseField.Clear();
 
-		Math::Vector2 playerPos = m_controlledPlayer->GetPos();
+		//マップが変わると弾も削除
+		m_projectile.clear();
 
-		//接続範囲に入ったか確認
-		if (playerPos.x >= connection.minX && playerPos.x <= connection.maxX && playerPos.y >= connection.minY && playerPos.y <= connection.maxY)
-		{
-			//マップが変わるとフィールド削除
-			m_defenseField.Clear();
+		//マップ切り替え
+		m_currentMapID = nextMapID;
 
-			//マップが変わると弾も削除
-			m_projectile.clear();
+		//移動先の出現座標へ移動
+		m_controlledPlayer->SetPos(spawnPos);
 
-			//マップ切り替え
-			m_currentMapID = connection.toMapID;
-
-			//移動先の出現座標へ移動
-			m_controlledPlayer->SetPos(connection.spawnPos);
-
-			//移動先マップの範囲を再設定
-			m_map.GetMoveBounds(m_currentMapID, left, right, bottom, top);
-			m_controlledPlayer->SetMoveBounds(left, right, bottom, top);
-
-			break;
-		}
+		//移動先マップの範囲を再設定
+		m_map.GetMoveBounds(m_currentMapID, left, right, bottom, top);
+		m_controlledPlayer->SetMoveBounds(left, right, bottom, top);
 	}
 	//カメラ　プレイヤー追従
 	m_cameraPos = m_controlledPlayer->GetPos();
