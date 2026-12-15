@@ -27,20 +27,6 @@ struct MapData
 	std::vector<MapObject> decorations;
 };
 
-//マップ情報
-struct MapConnection
-{
-	int fromMapID;
-	int toMapID;
-
-	float minX;
-	float maxX;
-	float minY;
-	float maxY;
-
-	Math::Vector2 spawnPos;
-};
-
 //マップサイズテンプレート
 enum class MapSizeType
 {
@@ -102,12 +88,6 @@ public:
 
 	//マップデータの解放
 	void Release();
-
-	//マップ接続情報を取得
-	const std::vector<MapConnection>& GetConnections()const
-	{
-		return m_mapConnections;
-	}
 
 	void AddWall(int mapID, int x, int y, int width, int height);
 
@@ -361,7 +341,6 @@ private:
 
 	//マップデータ
 	std::vector<std::vector<MapObject>> m_mapObjects;
-	std::vector<MapConnection> m_mapConnections;
 
 	//オブジェクト配置初期化
 	void InitObjects();
@@ -378,8 +357,6 @@ private:
 	void DrawDebris(int mapID, const Math::Vector2& cameraPos);
 	void DrawDecorations(int mapID, const Math::Vector2& cameraPos);
 
-	//マップ接続情報初期化
-	void InitConnections();
 	//マップテンプレート初期化
 	void InitMapTemplates();
 
