@@ -21,6 +21,11 @@ private:
 	//メッセージ
 	std::string m_message;
 
+	//一覧の戦闘位置を管理する
+	int m_scrollOffset = 0;
+
+	bool m_prevW = false;
+	bool m_prevS = false;
 public:
 
 	//初期化

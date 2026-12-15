@@ -5,12 +5,15 @@
 #include "Player.h"
 #include "GameOverUI.h"
 #include "GameClearUI.h"
+#include "TitleUI.h"
 
 #include <Windows.h>
 #include <cmath>
 
 void Scene::Draw2D()
 {
+	m_TitleUI.Draw();
+
 	m_effectmanager.Draw();
 	m_map.Draw(m_currentMapID, m_cameraPos);
 
@@ -76,6 +79,8 @@ void Scene::Draw2D()
 
 void Scene::Update()
 {
+	m_TitleUI.Update();
+
 	// プレイヤーのHPが0になったらゲームオーバー
 	if (!m_isGameOver && m_controlledPlayer->GetHP() <= 0)
 	{
@@ -764,6 +769,8 @@ void Scene::SpawnEnemies(int mapID)
 
 void Scene::Init()
 {
+	m_TitleUI.Init();
+
 	m_party.Init();
 
 	//主人公を操作対象にする
@@ -831,6 +838,8 @@ void Scene::Init()
 
 void Scene::Release()
 {
+	m_TitleUI.Release();
+
 	// 画像の解放処理
 	charaTex.Release();
 
