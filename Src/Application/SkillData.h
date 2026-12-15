@@ -11,6 +11,7 @@ enum class SkillElement
 	Ice,
 	Water,
 	Earth,
+	Lightning,
 	Light,
 	Dark,
 	Wind
@@ -46,8 +47,8 @@ inline std::vector<SkillID>GetInitialSkills(CharacterID id)
 	{
 	case CharacterID::Player:
 		return{
-			SkillID::Fire,
-			SkillID::Ice
+			SkillID::Water,
+			SkillID::Thunder
 
 		};
 
@@ -100,23 +101,34 @@ inline SkillData GetSkillData(SkillID id)
 		return{ id,"エリアヒール",30,SkillElement::None,SkillTarget::AllAllies,0.0f,0.0f };
 
 	case SkillID::Fire:
-		return{ id,"フレイム",15,SkillElement::Fire,SkillTarget::SingleEnemy,1.2f,0.0f };
+		return{ id,"フレイム",15,SkillElement::Fire,SkillTarget::SingleEnemy,2.0f,0.0f };
 
 	case SkillID::FireBlast:
 		return{ id,"紅蓮",30,SkillElement::Fire,SkillTarget::SingleEnemy,2.0f,0.0f };
 
 	case SkillID::Water:
-		return{ id,"流撃",25,SkillElement::Water,SkillTarget::AllEnemies,0.6,0.0f };
+		return{ id,"流撃",25,SkillElement::Water,SkillTarget::AllEnemies,1.5,0.0f };
 
 	case SkillID::WaterBlast:
-		return{ id,"ウォーターブラスト",80,SkillElement::Water,SkillTarget::AllEnemies,2.5,0.0f };
+		return{ id,"ウォーターブラスト",80,SkillElement::Water,SkillTarget::AllEnemies,6.0,0.0f };
 
 	case SkillID::Ice:
-		return{ id,"アイスランス",15,SkillElement::Ice,SkillTarget::SingleEnemy,1.2f,0.0f };
+		return{ id,"アイスランス",15,SkillElement::Ice,SkillTarget::SingleEnemy,2.0f,0.0f };
 
 	case SkillID::IceBlast:
 		return{ id,"アイスブラスト",30,SkillElement::Ice,SkillTarget::SingleEnemy,2.0f,0.0f };
 
+	case SkillID::Earth:
+		return{ id,"ロックブレイク",25,SkillElement::Earth,SkillTarget::SingleEnemy,2.5f,0.0f };
+
+	case SkillID::EarthBlast:
+		return{ id,"アースエイジ",60,SkillElement::Earth,SkillTarget::SingleEnemy,4.5f,0.0f };
+
+	case SkillID::Thunder:
+		return{ id,"サンダーボルト",20,SkillElement::Lightning,SkillTarget::SingleEnemy,2.0f,0.0f };
+
+	case SkillID::ThunderBlast:
+		return{ id,"チェインライトニング",70,SkillElement::Lightning,SkillTarget::SingleEnemy,4.0f,0.0f };
 		//雷属性強攻撃　ライトニングスマッシュ
 
 	case SkillID::AttackUp:

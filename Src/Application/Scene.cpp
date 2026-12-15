@@ -5,6 +5,7 @@
 #include "Player.h"
 
 #include <Windows.h>
+#include <cmath>
 
 void Scene::Draw2D()
 {
@@ -98,6 +99,122 @@ void Scene::Update()
 		m_projectile.push_back(std::move(projectile));
 	}
 
+	//土属性・前方範囲攻撃
+	int earthDamage = 0;
+	SkillElement earthElement = SkillElement::None;
+	float earthRange = 0.0f;
+
+	if (m_controlledPlayer->ConsumeEarthAttackRequest(earthDamage, earthElement, earthRange))
+	{
+		OutputDebugStringA("Earth Attack Received!\n");
+
+		Math::Vector2 playerPos = m_controlledPlayer->GetPos();
+
+		//プレイヤーの向きを取得
+		int direction = m_controlledPlayer->GetDirection();
+
+		//攻撃範囲の横幅
+		float sideRange = earthRange * 0.5f;
+
+		char debug[256];
+
+		sprintf_s(
+			debug,
+			"Player(%.1f, %.1f) Direction:%d Damage:%d Range:%.1f\n",
+			playerPos.x,
+			playerPos.y,
+			direction,
+			earthDamage,
+			earthRange
+		);
+
+		OutputDebugStringA(debug);
+
+		for (auto& enemy : m_enemy)
+		{
+			if (enemy->GetHP() <= 0)continue;
+			
+			Math::Vector2 enemyPos = enemy->GetPos();
+
+			float dx = enemyPos.x - playerPos.x;
+			float dy = enemyPos.y - playerPos.y;
+
+			float forward = 0.0f;
+			float side = 0.0f;
+
+			//向きに応じて前方距離と横方向距離を計算
+			switch (direction)
+			{
+			case 0:
+
+				//上
+				forward = dy;
+				side = dx;
+
+				break;
+
+			case 1:
+
+				//下
+				forward = -dy;
+				side = dx;
+
+				break;
+
+			case 2:
+
+				//左
+				forward = -dx;
+				side = dy;
+
+				break;
+
+			case 3:
+
+				//右
+				forward = dx;
+				side = dy;
+
+				break;
+			}
+
+			//前方範囲内に敵がいるか確認
+			if (forward <= 0.0f || forward > earthRange)
+				continue;
+
+			if (std::abs(side) > sideRange)
+				continue;
+
+			//防御力を考慮したダメージ
+			int damage = earthDamage - enemy->GetDefensePower();
+
+			if (damage < 1)damage = 1;
+				
+			//泥沼反応
+			bool muddySwamp = enemy->CheckMuddySwampReaction(earthElement, 3.0f);
+
+			//属性反応
+			int reactionDamage = 0;
+
+			if (!muddySwamp)
+			{
+				reactionDamage = enemy->CheckElementReaction(earthElement);
+				if (reactionDamage == 0)
+				{
+					enemy->ApplyElement(earthElement);
+				}
+			}
+
+			enemy->TakeDamage(damage + reactionDamage);
+
+			OutputDebugStringA("Earth Attack Hit!\n");
+
+			
+		}
+
+		OutputDebugStringA("Earth Attack Requested\n");
+	}
+
 	//飛び道具の更新
 	for (auto& projectile : m_projectile)
 	{
@@ -123,6 +240,53 @@ void Scene::Update()
 
 			enemy->Update(1.0f / 60.0f);
 		}
+		//水属性の全体攻撃要求
+		int allEnemyDamage = 0;
+		SkillElement allEnemyElement = SkillElement::None;
+
+		if (m_controlledPlayer->ConsumeAllEnemyAttackRequest(allEnemyDamage, allEnemyElement))
+		{
+			//生存している敵全員に攻撃
+			for (auto& enemy : m_enemy)
+			{
+				if (enemy->GetHP() <= 0)continue;
+				
+				//防御力を考慮したダメージ計算
+				int damage = allEnemyDamage - enemy->GetDefensePower();
+
+				if (damage < 1)damage = 1;
+				
+				//感電反応
+				bool shocked = enemy->CheckShockReaction(allEnemyElement, 2.0f);
+
+				//凍結反応
+				bool froze = false;
+
+				if (!shocked)
+				{
+					froze = enemy->CheckFreezeReaction(allEnemyElement, 3.0f);
+				}
+
+				int reactionDamage = 0;
+
+				if (!shocked && !froze)
+				{
+					reactionDamage = enemy->CheckElementReaction(allEnemyElement);
+
+					if (reactionDamage == 0)
+					{
+						enemy->ApplyElement(allEnemyElement);
+					}
+				}
+
+				//通常ダメージと反応ダメージを合算
+				int totalDamage = damage + reactionDamage;
+
+				enemy->TakeDamage(totalDamage);
+				
+			}
+		}
+
 		//飛び道具と敵の当たり判定
 		for (auto& projectile : m_projectile)
 		{
@@ -144,13 +308,28 @@ void Scene::Update()
 					int damage = projectile->GetDamage() - enemy->GetDefensePower();
 					if (damage < 1)damage = 1;
 					
-					//元素反応を判定
-					int reactionDamage = enemy->CheckElementReaction(projectile->GetElement());
+					//感電反応
+					bool shocked = enemy->CheckShockReaction(projectile->GetElement(), 2.0f);
+					
+					//凍結反応
+					bool froze = false;
 
-					//反応しなかった場合、今回の属性を付与
-					if (reactionDamage == 0)
+					if (!shocked)
 					{
-						enemy->ApplyElement(projectile->GetElement());
+						froze = enemy->CheckFreezeReaction(projectile->GetElement(), 3.0f);
+					}
+
+					//元素反応を判定
+					int reactionDamage = 0;
+
+					if (!shocked && !froze)
+					{
+						reactionDamage = enemy->CheckElementReaction(projectile->GetElement());
+
+						if (reactionDamage == 0)
+						{
+							enemy->ApplyElement(projectile->GetElement());
+						}
 					}
 
 					//通常ダメージと反応ダメージを合算する

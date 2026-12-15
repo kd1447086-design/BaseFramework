@@ -46,6 +46,11 @@ private:
     //鈍足前の移動速度
     float m_OriginalMoveSpeed = 80.0f;
     
+    //凍結反応
+    bool m_isFrozen = false;
+
+    //凍結の残り時間
+    float m_FreezeTimer = 0.0f;
 
 public:
 
@@ -102,5 +107,35 @@ public:
 
     //鈍足状態を更新
     void UpdateSlow(float deltaTime);
+
+    //凍結を適用
+    void ApplyFreeze(float duration);
+    
+    //凍結を解除
+    void ResetFreeze();
+
+    //感電状態
+    bool m_isShocked = false;
+
+    //残りの感電時間
+    float m_ShockTimer = 0.0f;
+
+    //感電を適用
+    void ApplyShock(float duration);
+
+    //感電を解除
+    void ResetShock();
+
+    //感電タイマー更新
+    void UpdateShock(float deltaTime);
+
+    //水と雷の感電反応を確認
+    bool CheckShockReaction(SkillElement element, float duration);
+
+    //水と氷の凍結反応を確認
+    bool CheckFreezeReaction(SkillElement element, float duration);
+
+    //土と水の泥沼反応
+    bool CheckMuddySwampReaction(SkillElement element, float duraction);
 
 };

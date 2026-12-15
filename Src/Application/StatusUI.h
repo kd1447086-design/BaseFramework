@@ -1,5 +1,25 @@
 #pragma once
 
+//キャラクターステータス情報
+struct CharacterStatus
+{
+    const char* name;
+
+    int maxHP;
+    int currentHP;
+
+    int maxMP;
+    int currentMP;
+
+    int level;
+    int exp;
+    int nextExp;
+
+    int attack;
+    int defense;
+
+};
+
 class StatusUI
 {
 private:
@@ -11,56 +31,20 @@ private:
     // Status画面を閉じるかどうか
     bool m_isCloseRequested = false;
 
+    //パーティメンバーの人数
+    static const int m_memberCount = 5;
 
-
-    // パーティーメンバーの人数
-    static const int m_memberCount = 3;
-
-    // キャラクター名
-    const char* m_memberNames[m_memberCount] =
-    {
-        "Character 1",
-        "Character 2",
-        "Character 3"
-    };
+    //キャラのステータス
+    CharacterStatus m_characterStatus[m_memberCount];
 
     // キャラクターの立ち絵
     KdTexture m_characterTextures[5];
 
-
-    // 最大HP
-    int m_maxHP[m_memberCount] = { 100, 80, 120 };
-
-    // 現在HP
-    int m_currentHP[m_memberCount] = { 100, 80, 120 };
-
-    // 最大MP
-    int m_maxMP[m_memberCount] = { 80, 120, 50 };
-
-    // 現在MP
-    int m_currentMP[m_memberCount] = { 80, 120, 50 };
-
-    // キャラクターのレベル
-    int m_level[m_memberCount] = { 10, 8, 12 };
-
-    // 現在の経験値
-    int m_exp[m_memberCount] = { 250, 180, 400 };
-
-    // 次のレベルまでに必要な経験値
-    int m_nextExp[m_memberCount] = { 500, 300, 600 };
-
-    // 攻撃力
-    int m_attack[m_memberCount] = { 25, 18, 30 };
-
-    // 防御力
-    int m_defense[m_memberCount] = { 15, 20, 12 };
-
-
-
     // キー入力の前回状態
     bool m_prevUp = false;
     bool m_prevDown = false;
-    bool m_prevEnter = false;
+    bool m_prevF = false;
+
     // Backspaceキーの前回状態
     bool m_prevBack = false;
 

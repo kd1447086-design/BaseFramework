@@ -6,7 +6,7 @@ void GameMenu::Init()
 {
     m_isOpen = false;
     m_prevMenuKey = false;
-    m_prevEnter = false;
+    m_prevF = false;
     m_prevUp = false;
     m_prevDown = false;
     m_selectIndex = 0;
@@ -34,6 +34,9 @@ void GameMenu::Update()
         if (!m_isOpen)
         {
             m_pageIndex = -1;
+            m_statusUI.Reset();
+            m_itemUI.Reset();
+
         }
     }
 
@@ -54,13 +57,13 @@ void GameMenu::Update()
         {
             m_pageIndex = -1;
             m_statusUI.ResetCloseRequest();
-            m_prevEnter = false;
+            m_prevF = false;
 
         }
 
         m_prevUp = upNow;
         m_prevDown = downNow;
-        m_prevEnter = (GetAsyncKeyState(VK_RETURN) & 0x8000) != 0;
+        m_prevF = (GetAsyncKeyState('F') & 0x8000) != 0;
 
         return;
     }
@@ -74,11 +77,14 @@ void GameMenu::Update()
         {
             m_pageIndex = -1;
             m_itemUI.ResetCloseRequest();
-            m_prevEnter = false;
+            m_prevF = false;
         }
 
         m_prevUp = (GetAsyncKeyState('W') & 0x8000) != 0;
         m_prevDown = (GetAsyncKeyState('S') & 0x8000) != 0;
+
+        m_prevF = (GetAsyncKeyState('F') & 0x8000) != 0;
+
 
         return;
     }
@@ -111,11 +117,11 @@ void GameMenu::Update()
         }
     }
 
-    // Enterキーの状態を取得
-    bool enterNow = (GetAsyncKeyState(VK_RETURN) & 0x8000) != 0;
+    // Fキーの状態を取得
+    bool fNow = (GetAsyncKeyState('F') & 0x8000) != 0;
 
-    // Enterキーを押した瞬間だけ反応
-    if (m_isOpen && enterNow && !m_prevEnter)
+    // Fキーを押した瞬間だけ反応
+    if (m_isOpen && fNow && !m_prevF)
     {
         // 選択中の項目を画面番号に設定
         if (m_selectIndex >= 0 && m_selectIndex <= 3)
@@ -140,12 +146,15 @@ void GameMenu::Update()
         {
             m_isOpen = false;
             m_pageIndex = -1;
+            m_statusUI.Reset();
+            m_itemUI.Reset();
+
         }
     }
 
 
     // キーの状態を保存
-    m_prevEnter = enterNow;
+    m_prevF = fNow;
     m_prevUp = upNow;
     m_prevDown = downNow;
 }

@@ -8,9 +8,10 @@ void StatusUI::Init()
     m_isDetailOpen = false;
     m_isCloseRequested = false;
 
-    m_prevUp = false;
+    m_prevUp   = false;
     m_prevDown = false;
-    m_prevEnter = false;
+    m_prevF    = false;
+
     m_prevBack = false;
 
     // キャラクターの立ち絵を読み込む
@@ -19,6 +20,14 @@ void StatusUI::Init()
     m_characterTextures[2].Load("texture/脳筋魔法使い.png");
     m_characterTextures[3].Load("texture/魔法使い.png");
     m_characterTextures[4].Load("texture/剣士.png");
+    
+    m_characterStatus[0] = { "主人公",      100,100,80, 80, 10,250,500,25,15 };
+    m_characterStatus[1] = { "相棒",        80, 80, 120,120,8, 180,300,18,20 };
+    m_characterStatus[2] = { "脳筋魔法使い",120,120,50, 50, 12,400,600,30,12 };
+    m_characterStatus[3] = { "魔法使い",    90, 90, 150,150,9, 200,400,22,10 };
+    m_characterStatus[4] = { "剣士",        110,110,60, 60, 11,300,550,28,18 };
+    
+
 
 }
 
@@ -28,7 +37,7 @@ void StatusUI::Update()
     // キーの状態を取得
     bool upNow = (GetAsyncKeyState('W') & 0x8000) != 0;
     bool downNow = (GetAsyncKeyState('S') & 0x8000) != 0;
-    bool enterNow = (GetAsyncKeyState(VK_RETURN) & 0x8000) != 0;
+    bool fNow = (GetAsyncKeyState('F') & 0x8000) != 0;
     bool backNow = (GetAsyncKeyState(VK_BACK) & 0x8000) != 0;
 
     // 詳細画面を開いている場合
@@ -64,8 +73,8 @@ void StatusUI::Update()
             }
         }
 
-        // Enterで詳細画面を開く
-        if (enterNow && !m_prevEnter)
+        // Fで詳細画面を開く
+        if (fNow && !m_prevF)
         {
             m_isDetailOpen = true;
         }
@@ -80,13 +89,9 @@ void StatusUI::Update()
     // キーの状態を保存
     m_prevUp = upNow;
     m_prevDown = downNow;
-    m_prevEnter = enterNow;
+    m_prevF = fNow;
     m_prevBack = backNow;
 }
-
-
-
-
 
 // 描画
 void StatusUI::Draw()
@@ -100,7 +105,7 @@ void StatusUI::Draw()
         // 選択中のキャラクターの立ち絵
         SHADER.m_spriteShader.DrawTex(
             &m_characterTextures[index],
-            450,
+            350,
             0,
             250,
             350
@@ -109,8 +114,8 @@ void StatusUI::Draw()
 
         // キャラクター名
         SHADER.m_spriteShader.DrawString(
-            -100, 220,
-            m_memberNames[index],
+            -50, 220,
+            m_characterStatus[index].name,
             Math::Color(1, 1, 1, 1)
         );
 
@@ -119,11 +124,12 @@ void StatusUI::Draw()
         sprintf_s(
             levelText,
             "LEVEL : %d",
-            m_level[index]
+            m_characterStatus[index].level
+
         );
 
         SHADER.m_spriteShader.DrawString(
-            -100, 170,
+            -50, 170,
             levelText,
             Math::Color(1, 1, 0, 1)
         );
@@ -133,27 +139,28 @@ void StatusUI::Draw()
         sprintf_s(
             expText,
             "EXP : %d / %d",
-            m_exp[index],
-            m_nextExp[index]
+            m_characterStatus[index].exp,
+            m_characterStatus[index].nextExp
+
         );
 
         SHADER.m_spriteShader.DrawString(
-            -100, 130,
+            -50, 130,
             expText,
             Math::Color(1, 1, 1, 1)
         );
 
         // 攻撃力の表示
         char attackText[64];
-        sprintf_s(attackText, "ATK : %d", m_attack[index]);
+        sprintf_s(attackText, "ATK : %d", m_characterStatus[index].attack);
         SHADER.m_spriteShader.DrawString(
-            -100, 90, attackText, Math::Color(1, 1, 1, 1));
+            -50, 90, attackText, Math::Color(1, 1, 1, 1));
 
         // 防御力の表示
         char defenseText[64];
-        sprintf_s(defenseText, "DEF : %d", m_defense[index]);
+        sprintf_s(defenseText, "DEF : %d", m_characterStatus[index].defense);
         SHADER.m_spriteShader.DrawString(
-            -100, 50, defenseText, Math::Color(1, 1, 1, 1));
+            -50, 50, defenseText, Math::Color(1, 1, 1, 1));
 
 
         // HP・MPの見出し
@@ -175,8 +182,9 @@ void StatusUI::Draw()
         sprintf_s(
             hpText,
             "HP : %d / %d",
-            m_currentHP[index],
-            m_maxHP[index]
+            m_characterStatus[index].currentHP,
+            m_characterStatus[index].maxHP
+
 
         );
 
@@ -191,8 +199,9 @@ void StatusUI::Draw()
         sprintf_s(
             mpText,
             "MP : %d / %d",
-            m_currentMP[index],
-            m_maxMP[index]
+            m_characterStatus[index].currentMP,
+            m_characterStatus[index].maxMP
+
 
         );
 
@@ -214,7 +223,7 @@ void StatusUI::Draw()
 
     // 画面タイトル
     SHADER.m_spriteShader.DrawString(
-        -100, 250,
+        0, 250,
         "PARTY STATUS",
         Math::Color(1, 1, 1, 1)
     );
@@ -227,13 +236,13 @@ void StatusUI::Draw()
     );
 
     SHADER.m_spriteShader.DrawString(
-        100, -250,
-        "Enter : Detail",
+        250, -250,
+        "F : Detail",
         Math::Color(1, 1, 1, 1)
     );
 
     SHADER.m_spriteShader.DrawString(
-        -180, -290,
+        -180, -270,
         "Backspace : Return",
         Math::Color(1, 1, 1, 1)
     );
@@ -261,7 +270,7 @@ void StatusUI::Draw()
         if (m_selectIndex == i)
         {
             SHADER.m_spriteShader.DrawString(
-                -180, posY,
+                -80, posY,
                 ">",
                 Math::Color(1, 1, 0, 1)
             );
@@ -283,7 +292,7 @@ void StatusUI::Draw()
         // キャラクター名
         SHADER.m_spriteShader.DrawString(
             -50, posY,
-            m_memberNames[i],
+            m_characterStatus[i].name,
             Math::Color(1, 1, 1, 1)
         );
 
@@ -292,7 +301,7 @@ void StatusUI::Draw()
         sprintf_s(
             levelText,
             "Lv : %d",
-            m_level[i]
+            m_characterStatus[i].level
         );
 
         SHADER.m_spriteShader.DrawString(
@@ -306,8 +315,9 @@ void StatusUI::Draw()
         sprintf_s(
             expText,
             "EXP : %d / %d",
-            m_exp[i],
-            m_nextExp[i]
+            m_characterStatus[i].exp,
+            m_characterStatus[i].nextExp
+
         );
 
         SHADER.m_spriteShader.DrawString(
@@ -322,8 +332,8 @@ void StatusUI::Draw()
         sprintf_s(
             hpText,
             "HP : %d / %d",
-            m_currentHP[i],
-            m_maxHP[i]
+            m_characterStatus[i].currentHP,
+            m_characterStatus[i].maxHP
         );
 
         SHADER.m_spriteShader.DrawString(
@@ -337,8 +347,8 @@ void StatusUI::Draw()
         sprintf_s(
             mpText,
             "MP : %d / %d",
-            m_currentMP[i],
-            m_maxMP[i]
+            m_characterStatus[i].currentMP,
+            m_characterStatus[i].maxMP
         );
 
         SHADER.m_spriteShader.DrawString(
@@ -353,7 +363,7 @@ void StatusUI::Draw()
 // テクスチャの解放
 void StatusUI::Release()
 {
-    for (int i = 0; i < 5; i++)
+    for (int i = 0; i < m_memberCount; i++)
     {
         m_characterTextures[i].Release();
     }
@@ -369,8 +379,6 @@ void StatusUI::Reset()
 
     m_prevUp = false;
     m_prevDown = false;
-    m_prevEnter = false;
+    m_prevF = false;
     m_prevBack = false;
 }
-
-
