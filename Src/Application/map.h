@@ -330,8 +330,17 @@ private:
 	KdTexture m_Bexit;				  //ボロボロの出口
 	KdTexture m_Kexit;				  //壊れた出口
 	KdTexture m_authenticationdevice; //認証端末
-	KdTexture m_authenticationdevice; //ボロボロの認証端末
-	KdTexture m_authenticationdevice; //壊れた認証端末
+	KdTexture m_Bauthenticationdevice; //ボロボロの認証端末
+	KdTexture m_Kauthenticationdevice; //壊れた認証端末
+	KdTexture m_analyzer;			  //分析装置
+	KdTexture m_Banalyzer;			  //ボロボロの分析装置
+	KdTexture m_Kanalyzer;			  //壊れた分析装置
+	KdTexture m_chemicalcabinet_1;	  //薬品棚1
+	KdTexture m_Bchemicalcabinet_1;	  //ボロボロの薬品棚1
+	KdTexture m_Kchemicalcabinet_1;	  //壊れた薬品棚1
+	KdTexture m_chemicalcabinet_1;	  //薬品棚1
+	KdTexture m_Bchemicalcabinet_2;	  //ボロボロの薬品棚2
+	KdTexture m_Kchemicalcabinet_2;	  //壊れた薬品棚2
 
 
 	//テクスチャ管理
