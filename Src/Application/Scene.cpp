@@ -59,6 +59,12 @@ void Scene::Draw2D()
 		m_gameClearUI.Draw();
 	}
 
+	// スキル変更画面
+	else if (m_isSkillChange)
+	{
+		m_SkillChangeUI.Draw(*m_controlledPlayer);
+	}
+
 	// 通常プレイ中
 	else
 	{
@@ -66,7 +72,6 @@ void Scene::Draw2D()
 		mpGauge.Draw();
 		m_gameMenu.Draw();
 	}
-
 }
 
 void Scene::Update()
@@ -98,6 +103,31 @@ void Scene::Update()
 	if (m_isGameClear)
 	{
 		m_gameClearUI.Update();
+		return;
+	}
+	//===================================
+//スキル変更画面
+//===================================
+
+// Kキーでスキル変更画面を開く
+	if (!m_isSkillChange && (GetAsyncKeyState('K') & 0x0001))
+	{
+		m_isSkillChange = true;
+		m_SkillChangeUI.Open();
+	}
+
+	//スキル変更画面を開いている間
+	if (m_isSkillChange)
+	{
+		m_SkillChangeUI.Update(*m_controlledPlayer);
+
+		//画面が閉じられたら通常プレイに戻る
+		if (!m_SkillChangeUI.IsOpen())
+		{
+			m_isSkillChange = false;
+		}
+
+		//通常のゲーム処理を停止
 		return;
 	}
 

@@ -52,8 +52,8 @@
     <ClCompile Include="Src\Application\MapTransition.cpp" />
     <ClCompile Include="Src\Application\TitleUI.cpp" />
     <ClCompile Include="Src\Application\QuestUI.cpp" />
-    <ClCompile Include="BGM.cpp" />
     <ClCompile Include="Src\Application\BGM.cpp" />
+    <ClCompile Include="Src\Application\SkillChangeUI.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Library\imgui\imconfig.h" />
@@ -106,7 +106,6 @@
     <ClInclude Include="Src\Application\DefenseField.h" />
     <ClInclude Include="Src\Application\Projectile.h" />
     <ClInclude Include="Src\Application\Lv.h" />
-    <ClInclude Include="SkillUI.h" />
     <ClInclude Include="Src\Application\GameClearUI.h" />
     <ClInclude Include="Src\Application\GameMenu.h" />
     <ClInclude Include="Src\Application\GameOverUI.h" />
@@ -116,8 +115,9 @@
     <ClInclude Include="Src\Application\TitleUI.h" />
     <ClInclude Include="Src\Application\QuestUI.h" />
     <ClInclude Include="Src\Application\ItemUI.h" />
-    <ClInclude Include="BGM.h" />
     <ClInclude Include="Src\Application\BGM.h" />
+    <ClInclude Include="Src\Application\SkillChangeUI.h" />
+    <ClInclude Include="Src\Application\SkillUI.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Src\System\Shader\EffectShader\inc_KdEffectShader.hlsli" />

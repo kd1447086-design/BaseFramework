@@ -37,6 +37,8 @@ private:
     bool m_isCloseRequested = false;
 
 
+    // 現在パーティに参加している人数
+    int m_activeMemberCount = 1;
 
 
     // キャラクターごとのステータス情報

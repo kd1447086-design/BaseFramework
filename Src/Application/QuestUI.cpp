@@ -20,7 +20,7 @@ void QuestUI::Init()
     QuestData quest;
 
     quest.name = "地下施設からの脱出";
-    quest.description = "閉鎖された地下施設から脱出し、地上を目指す。";
+    quest.description = "閉鎖された地下施設から脱出し、\n地上を目指す。";
     quest.objective = "施設の出口を探す";
     quest.isCompleted = false;
 
@@ -34,7 +34,7 @@ void QuestUI::Update()
     bool downNow = (GetAsyncKeyState('S') & 0x8000) != 0;
 
     // Fキーの状態を取得
-    bool fNow = (GetAsyncKeyState('F') & 0x8000) != 0;
+    bool fNow = (GetAsyncKeyState('F') & 0x0001) != 0;
 
     // Backspaceキーの状態を取得
     bool backNow = (GetAsyncKeyState(VK_BACK) & 0x8000) != 0;
@@ -179,7 +179,7 @@ void QuestUI::Draw()
         );
 
         SHADER.m_spriteShader.DrawString(
-            -170, posY - 15,
+            -170, posY + 20,
             m_quests[i].name.c_str(),
             Math::Color(1, 1, 1, 1)
         );

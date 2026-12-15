@@ -66,7 +66,7 @@ void GameMenu::Update()
 
         m_prevUp = upNow;
         m_prevDown = downNow;
-        m_prevF = (GetAsyncKeyState('F') & 0x8000) != 0;
+        m_prevF = (GetAsyncKeyState('F') & 0x0001) != 0;
 
         return;
     }
@@ -86,7 +86,7 @@ void GameMenu::Update()
         m_prevUp = (GetAsyncKeyState('W') & 0x8000) != 0;
         m_prevDown = (GetAsyncKeyState('S') & 0x8000) != 0;
 
-        m_prevF = (GetAsyncKeyState('F') & 0x8000) != 0;
+        m_prevF = (GetAsyncKeyState('F') & 0x0001) != 0;
 
 
         return;
@@ -141,7 +141,7 @@ void GameMenu::Update()
     }
 
     // Fキーの状態を取得
-    bool fNow = (GetAsyncKeyState('F') & 0x8000) != 0;
+    bool fNow = (GetAsyncKeyState('F') & 0x0001) != 0;
 
     // Fキーを押した瞬間だけ反応
     if (m_isOpen && fNow && !m_prevF)
@@ -291,7 +291,7 @@ void GameMenu::Draw()
     // 文字を描画
     for (int i = 0; i < m_menuCount; i++)
     {
-        int posY = 160 - i * 65;
+        int posY = 220 - i * 65;
 
         SHADER.m_spriteShader.DrawString(
             -60,

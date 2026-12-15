@@ -153,6 +153,15 @@ public:
 	// スキル管理
 	// ---------------
 
+	// 習得済みスキルの数
+	int GetLearnedSkillCount() const;
+
+	// 習得済みスキルを取得
+	SkillID GetLearnedSkill(int index) const;
+
+	// MP40を消費してスキルを変更
+	bool ChangeEquippedSkill(int slot, SkillID skill);
+
 	//スキル習得
 	void LearnSkill(SkillID skill);
 

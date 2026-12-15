@@ -20,7 +20,7 @@ void TitleUI::Init()
 
 
     // タイトル背景画像を読み込む
-    m_backgroundTex.Load("Texture/Title/title_bg.png");
+    m_backgroundTex.Load("Texture/Title.png");
 
 }
 // 更新

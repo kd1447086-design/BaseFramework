@@ -343,6 +343,115 @@ bool Player::HasSkill(SkillID skill)const
 	return false;
 }
 
+// 習得済みスキルの数を取得
+int Player::GetLearnedSkillCount() const
+{
+	return static_cast<int>(m_LearnedSkill.size());
+}
+
+// 習得済みスキルを取得
+SkillID Player::GetLearnedSkill(int index) const
+{
+	if (index < 0 || index >= m_LearnedSkill.size())
+	{
+		return SkillID::None;
+	}
+
+	return m_LearnedSkill[index];
+}
+
+// MP40を消費してスキルを変更
+bool Player::ChangeEquippedSkill(int slot, SkillID skill)
+{
+	// スロット確認
+	if (slot != 1 && slot != 2)
+	{
+		return false;
+	}
+
+	// 習得していないスキルは変更不可
+	if (!HasSkill(skill))
+	{
+		return false;
+	}
+
+	// 現在と同じスキルなら変更不要
+	if (GetEquippedSkill(slot) == skill)
+	{
+		return false;
+	}
+
+	// もう片方の枠と重複していないか確認
+	int otherSlot = (slot == 1) ? 2 : 1;
+
+	if (GetEquippedSkill(otherSlot) == skill)
+	{
+		return false;
+	}
+
+	// MP40を消費
+	if (!ConsumeMP(40))
+	{
+		return false;
+	}
+
+	// 装備変更
+	return EquipSkill(slot, skill);
+}
+bool Player::ChangeEquippedSkill(int slot, SkillID skill)
+{
+	// スロット番号チェック
+	if (slot != 1 && slot != 2)return false;
+
+	// 習得していないスキルは変更できない
+	if (!HasSkill(skill))return false;
+
+	// 選択した枠に既に装備されている場合
+	if (GetEquippedSkill(slot) == skill)
+	{
+		return false;
+	}
+
+	// MPが40未満なら変更できない
+	if (m_MP < 40)return false;
+
+	// 反対側の枠に同じスキルがある場合は交換
+	if (slot == 1 && m_EquippedSkill2 == skill)
+	{
+		ConsumeMP(40);
+
+		SkillID temp = m_EquippedSkill1;
+		m_EquippedSkill1 = m_EquippedSkill2;
+		m_EquippedSkill2 = temp;
+
+		return true;
+	}
+
+	if (slot == 2 && m_EquippedSkill1 == skill)
+	{
+		ConsumeMP(40);
+
+		SkillID temp = m_EquippedSkill1;
+		m_EquippedSkill1 = m_EquippedSkill2;
+		m_EquippedSkill2 = temp;
+
+		return true;
+	}
+
+	// 通常のスキル変更
+	ConsumeMP(40);
+
+	if (slot == 1)
+	{
+		m_EquippedSkill1 = skill;
+	}
+	else
+	{
+		m_EquippedSkill2 = skill;
+	}
+
+	return true;
+}
 //スキル装備
 bool Player::EquipSkill(int slot, SkillID skill)
 {
