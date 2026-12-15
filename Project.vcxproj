@@ -178,6 +178,7 @@
     <ClInclude Include="Src\Application\HitBox.h" />
     <ClInclude Include="Src\Application\Lv.h" />
     <ClInclude Include="Src\Application\map.h" />
+    <ClInclude Include="Src\Application\MapTransition.h" />
     <ClInclude Include="Src\Application\Party.h" />
     <ClInclude Include="Src\Application\Player.h" />
     <ClInclude Include="Src\Application\Projectile.h" />
@@ -228,6 +229,7 @@
     <ClCompile Include="Src\Application\ItemUI.cpp" />
     <ClCompile Include="Src\Application\Lv.cpp" />
     <ClCompile Include="Src\Application\map.cpp" />
+    <ClCompile Include="Src\Application\MapTransition.cpp" />
     <ClCompile Include="Src\Application\Party.cpp" />
     <ClCompile Include="Src\Application\Player.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>

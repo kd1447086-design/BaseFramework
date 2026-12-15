@@ -49,6 +49,7 @@
     <ClCompile Include="Src\Application\GameOverUI.cpp" />
     <ClCompile Include="Src\Application\ItemUI.cpp" />
     <ClCompile Include="Src\Application\StatusUI.cpp" />
+    <ClCompile Include="Src\Application\MapTransition.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Library\imgui\imconfig.h" />
@@ -108,6 +109,7 @@
     <ClInclude Include="Src\Application\GameOverUI.h" />
     <ClInclude Include="Src\Application\SkillID.h" />
     <ClInclude Include="Src\Application\SkillData.h" />
+    <ClInclude Include="Src\Application\MapTransition.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Src\System\Shader\EffectShader\inc_KdEffectShader.hlsli" />
