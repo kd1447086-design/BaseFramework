@@ -34,6 +34,24 @@ private:
     //現在付与されている属性
     SkillElement m_AppliedElement = SkillElement::None;
 
+    //鈍足状態
+    bool m_isSlowed = false;
+
+    //鈍足の残り時間
+    float m_SlowTimer = 0.0f;
+
+    //鈍足中の移動速度
+    float m_SlowMoveSpeed = 40.0f;
+
+    //鈍足前の移動速度
+    float m_OriginalMoveSpeed = 80.0f;
+    
+    //凍結反応
+    bool m_isFrozen = false;
+
+    //凍結の残り時間
+    float m_FreezeTimer = 0.0f;
+
 public:
 
     Enemy();
@@ -80,5 +98,44 @@ public:
 
     //元素反応の判定と追加ダメージ
     int CheckElementReaction(SkillElement element);
+
+    //鈍足を適用
+    void ApplySlow(float duration);
+
+    //鈍足を解除
+    void ResetSlow();
+
+    //鈍足状態を更新
+    void UpdateSlow(float deltaTime);
+
+    //凍結を適用
+    void ApplyFreeze(float duration);
+    
+    //凍結を解除
+    void ResetFreeze();
+
+    //感電状態
+    bool m_isShocked = false;
+
+    //残りの感電時間
+    float m_ShockTimer = 0.0f;
+
+    //感電を適用
+    void ApplyShock(float duration);
+
+    //感電を解除
+    void ResetShock();
+
+    //感電タイマー更新
+    void UpdateShock(float deltaTime);
+
+    //水と雷の感電反応を確認
+    bool CheckShockReaction(SkillElement element, float duration);
+
+    //水と氷の凍結反応を確認
+    bool CheckFreezeReaction(SkillElement element, float duration);
+
+    //土と水の泥沼反応
+    bool CheckMuddySwampReaction(SkillElement element, float duraction);
 
 };

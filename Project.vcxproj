@@ -160,6 +160,7 @@
     <ClInclude Include="..\Library\tinygltf\stb_image_write.h" />
     <ClInclude Include="..\Library\tinygltf\tiny_gltf.h" />
     <ClInclude Include="ItemUI.h" />
+    <ClInclude Include="SkillUI.h" />
     <ClInclude Include="Src\Application\Animation.h" />
     <ClInclude Include="Src\Application\CharacterData.h" />
     <ClInclude Include="Src\Application\CharacterID.h" />
@@ -170,7 +171,9 @@
     <ClInclude Include="Src\Application\effect.h" />
     <ClInclude Include="Src\Application\effectmanager.h" />
     <ClInclude Include="Src\Application\Enemy.h" />
+    <ClInclude Include="Src\Application\GameClearUI.h" />
     <ClInclude Include="Src\Application\GameMenu.h" />
+    <ClInclude Include="Src\Application\GameOverUI.h" />
     <ClInclude Include="Src\Application\GaugeUI.h" />
     <ClInclude Include="Src\Application\HitBox.h" />
     <ClInclude Include="Src\Application\Lv.h" />
@@ -217,7 +220,9 @@
     <ClCompile Include="Src\Application\effect.cpp" />
     <ClCompile Include="Src\Application\effectmanager.cpp" />
     <ClCompile Include="Src\Application\Enemy.cpp" />
-    <ClCompile Include="Src\Application\GameMenu.cpp" />
+    <ClCompile Include="Src\Application\GameClearUI.cpp" />
+    <ClCompile Include="Src\Application\gamemenu.cpp" />
+    <ClCompile Include="Src\Application\GameOverUI.cpp" />
     <ClCompile Include="Src\Application\GaugeUI.cpp" />
     <ClCompile Include="Src\Application\HitBox.cpp" />
     <ClCompile Include="Src\Application\ItemUI.cpp" />

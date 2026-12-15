@@ -1,4 +1,13 @@
+
 #pragma once
+
+// アイテムの情報
+struct ItemData
+{
+    const char* name = "";
+    int amount = 0;
+    const char* description = "";
+};
 
 class ItemUI
 {
@@ -16,33 +25,21 @@ private:
     // Item画面を閉じるかどうか
     bool m_isCloseRequested = false;
 
-    // アイテム名
-    const char* m_itemNames[m_itemCount] =
+    // アイテムごとの情報
+    ItemData m_items[m_itemCount] =
     {
-        "Potion",
-        "Hi-Potion",
-        "Ether",
-        "Antidote",
-        "Revival"
+        { "Potion", 5, "Restores a small amount of HP." },
+        { "Hi-Potion", 2, "Restores a large amount of HP." },
+        { "Ether", 3, "Restores MP." },
+        { "Antidote", 4, "Cures poison." },
+        { "Revival", 1, "Revives a fallen ally." }
     };
 
-    // アイテムの所持数
-    int m_itemAmounts[m_itemCount] = { 5, 2, 3, 4, 1 };
-
-    // アイテムの説明
-    const char* m_itemDescriptions[m_itemCount] =
-    {
-        "Restores a small amount of HP.",
-        "Restores a large amount of HP.",
-        "Restores MP.",
-        "Cures poison.",
-        "Revives a fallen ally."
-    };
 
     // キー入力の前回状態
     bool m_prevUp = false;
     bool m_prevDown = false;
-    bool m_prevEnter = false;
+    bool m_prevF = false;
     bool m_prevBack = false;
 
 public:

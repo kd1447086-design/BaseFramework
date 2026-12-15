@@ -11,7 +11,7 @@ private:
 
     // ƒL[“ü—Í‚Ì‘O‰ñó‘Ô
     bool m_prevMenuKey = false;
-    bool m_prevEnter = false;
+    bool m_prevF = false;
     bool m_prevUp = false;
     bool m_prevDown = false;
 

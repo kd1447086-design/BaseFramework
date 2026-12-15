@@ -97,6 +97,35 @@ void Enemy::Update(float deltaTime)
     if (GetState() == CharacterState::Dead)
         return;
 
+    //感電中の処理
+    UpdateSlow(deltaTime);
+
+    UpdateShock(deltaTime);
+
+    //感電中は行動停止
+    if (m_isShocked)
+    {
+        SetMovement(0.0f, 0.0f);
+        return;
+    }
+
+    //凍結中の処理
+    if (m_isFrozen)
+    {
+        m_FreezeTimer -= deltaTime;
+
+        if (m_FreezeTimer <= 0.0f)
+        {
+            ResetFreeze();
+        }
+        else
+        {
+            SetMovement(0.0f, 0.0f);
+            return;
+        }
+    }
+
+
     if (m_HasTarget)
     {
         float dx = m_TargetX - GetX();
@@ -255,5 +284,155 @@ int Enemy::CheckElementReaction(SkillElement element)
         return ELEMENT_REACTION_DAMAGE;
     }
 
+    //水と火の組み合わせ
+    if ((m_AppliedElement == SkillElement::Water && element == SkillElement::Fire) || (m_AppliedElement == SkillElement::Fire && element == SkillElement::Water))
+    {
+        ClearElement();
+        return ELEMENT_REACTION_DAMAGE;
+    }
+
     return 0;
+}
+
+//鈍足を適用
+void Enemy::ApplySlow(float duration)
+{
+    if (duration <= 0.0f)
+        return;
+
+    //初回だけ通常速度を保存
+    if (!m_isSlowed)
+    {
+        m_OriginalMoveSpeed = GetMoveSpeed();
+        m_isSlowed = true;
+    }
+
+    m_SlowTimer = duration;
+
+    //鈍足中の移動速度を設定
+    SetMoveSpeed(m_OriginalMoveSpeed * 0.5f);
+}
+
+//鈍足を解除
+void Enemy::ResetSlow()
+{
+    if (!m_isSlowed)
+        return;
+
+    SetMoveSpeed(m_OriginalMoveSpeed);
+
+    m_isSlowed = false;
+    m_SlowTimer = 0.0f;
+
+}
+
+//鈍足状態を更新
+void Enemy::UpdateSlow(float deltaTime)
+{
+    if (!m_isSlowed)
+        return;
+
+    m_SlowTimer -= deltaTime;
+
+    if (m_SlowTimer <= 0.0f)
+    {
+        ResetSlow();
+    }
+}
+
+//凍結を適用
+void Enemy::ApplyFreeze(float duration)
+{
+    if (duration <= 0.0f)return;
+    
+    m_isFrozen = true;
+    m_FreezeTimer = duration;
+
+    //移動と攻撃を中断
+    SetMovement(0.0f, 0.0f);
+    SetState(CharacterState::Idle);
+
+}
+
+//凍結を解除
+void Enemy::ResetFreeze()
+{
+    m_isFrozen = false;
+    m_FreezeTimer = 0.0f;
+
+    SetMovement(0.0f, 0.0f);
+    SetState(CharacterState::Idle);
+}
+
+//水と氷の凍結反応を確認
+bool Enemy::CheckFreezeReaction(SkillElement element, float duration)
+{
+    //水と氷の組み合わせ
+    if ((m_AppliedElement == SkillElement::Water && element == SkillElement::Ice) || (m_AppliedElement == SkillElement::Ice && element == SkillElement::Water))
+    {
+        ClearElement();
+        ApplyFreeze(duration);
+        return true;
+    }
+
+    return false;
+}
+bool Enemy::CheckMuddySwampReaction(SkillElement element, float duraction)
+{
+    if ((m_AppliedElement == SkillElement::Water && element == SkillElement::Earth) || (m_AppliedElement == SkillElement::Earth && element == SkillElement::Water))
+    {
+        ClearElement();
+        ApplySlow(duraction);
+        return true;
+    }
+
+    return false;
+}
+
+//感電
+void Enemy::ApplyShock(float duration)
+{
+    if (duration <= 0.0f)return;
+    
+    m_isShocked = true;
+    m_ShockTimer = duration;
+
+    SetMovement(0.0f, 0.0f);
+    SetState(CharacterState::Idle);
+}
+//感電初期化
+void Enemy::ResetShock()
+{
+    m_isShocked = false;
+    m_ShockTimer = 0.0f;
+
+    SetMovement(0.0f, 0.0f);
+    SetState(CharacterState::Idle);
+}
+
+//感電タイマー更新
+void Enemy::UpdateShock(float deltaTime)
+{
+    if (!m_isShocked)
+        return;
+
+    m_ShockTimer -= deltaTime;
+
+    if (m_ShockTimer <= 0.0f)
+    {
+        ResetShock();
+    }
+}
+
+//感電反応判定
+bool Enemy::CheckShockReaction(SkillElement element, float duration)
+{
+    if ((m_AppliedElement == SkillElement::Water && element == SkillElement::Lightning) || (m_AppliedElement == SkillElement::Lightning && element == SkillElement::Water))
+    {
+        ClearElement();
+        ApplyShock(duration);
+        return true;
+    }
+
+    return false;
 }

@@ -20,6 +20,14 @@ enum class SkillID
 	Ice,
 	IceBlast,
 
+	//“y‘®«
+	Earth,
+	EarthBlast,
+
+	//—‹‘®«
+	Thunder,
+	ThunderBlast,
+
 	//•â•Œn
 	AttackUp,
 	DefenseDown

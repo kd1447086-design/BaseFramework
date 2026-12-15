@@ -600,6 +600,94 @@ bool Player::UseSkill(int slot)
 		break;
 	
 	}
+	case SkillID::Thunder:
+	case SkillID::ThunderBlast:
+	{
+		m_ProjectileRequested = true;
+
+		//”­Ë•ûŒü
+		switch (m_direction)
+		{
+		case Player::Direction::Up:
+			m_ProjectileDirection = { 0.0f,1.0f };
+			break;
+		
+		case Player::Direction::Down:
+			m_ProjectileDirection = { 0.0f,-1.0f };
+			break;
+		
+		case Player::Direction::Left:
+			m_ProjectileDirection = { -1.0f,0.0f };
+
+			break;
+		
+		case Player::Direction::Right:
+			m_ProjectileDirection = { 1.0f,0.0f };
+
+			break;
+		
+		}
+		//UŒ‚—Í‚Æ‘®«
+		m_ProjectileDamage = static_cast<int>(m_Attack * data.powerRate);
+		m_ProjectileElement = data.element;
+
+		//’e‚Ìİ’è
+		if (skill == SkillID::Thunder)
+		{
+			m_ProjectileSize = 16.0f;
+			m_ProjectileLifeTime = 3.0f;
+			m_ProjectilePiercing = false;
+		}
+		else
+		{
+			m_ProjectileSize = 40.0f;
+			m_ProjectileLifeTime = 5.0f;
+			m_ProjectilePiercing = true;
+		}
+
+		break;
+	}
+	case SkillID::Water:
+	{
+		m_AllEnemyAttackRequested = true;
+
+		m_ProjectileDamage = static_cast<int>(m_Attack * data.powerRate);
+		m_ProjectileElement = data.element;
+
+		break;
+
+	}
+	case SkillID::WaterBlast:
+	{
+		m_AllEnemyAttackRequested = true;
+
+		m_ProjectileDamage = static_cast<int>(m_Attack * data.powerRate);
+		m_ProjectileElement = data.element;
+
+		break;
+
+	}
+	case SkillID::Earth:
+	case SkillID::EarthBlast:
+	{
+		//UŒ‚—v‹
+		m_EarthAttackRequested = true;
+
+		m_EarthAttackDamage = static_cast<int>(m_Attack * data.powerRate);
+		m_EarthAttackElement = data.element;
+
+		//‘O•ûUŒ‚‚Ì”ÍˆÍ
+		if (skill == SkillID::Earth)
+		{
+			m_EarthAttackRange = 250.0f;
+		}
+		else
+		{
+			m_EarthAttackRange = 400.0f;
+		}
+
+		break;
+	}
 	case SkillID::AttackUp:
 	{
 		break;
@@ -741,6 +829,11 @@ void Player::SetState(CharacterState state)
 CharacterState Player::GetState() const
 {
 	return m_State;
+}
+
+int Player::GetDirection()const
+{
+	return static_cast<int>(m_direction);
 }
 
 // -------------------------
@@ -1216,9 +1309,9 @@ void Player::Update(float deltaTime)
 
 			m_animFrame++;
 
-			if (m_animFrame > 2)
+			if (m_animFrame > 7)
 			{
-				m_animFrame = 1;
+				m_animFrame = 0;
 			}
 		}
 	}
@@ -1234,32 +1327,32 @@ void Player::Update(float deltaTime)
 void Player::Draw(const Math::Vector2& cameraPos)
 {
 	//Œü‚«‚²‚Æ‚Ìí“¬ƒRƒ}”Ô†
-	int directionIndex = 0;
+	int directionRow = 0;
 
 	switch (m_direction)
 	{
 	case Player::Direction::Up:
-		directionIndex = 9;
+		directionRow = 2;
 		break;
 	case Player::Direction::Down:
-		directionIndex = 0;
+		directionRow = 0;
 		break;
 	case Player::Direction::Left:
-		directionIndex = 3;
+		directionRow = 1;
 		break;
 	case Player::Direction::Right:
-		directionIndex = 6;
+		directionRow = 3;
 		break;
 	default:
 		break;
 	}
 	//•\¦‚·‚éƒRƒ}”Ô†
-	int frameIndex = directionIndex + m_animFrame;
+	int frameIndex = m_animFrame;
 
 	//Ø‚è”²‚­”ÍˆÍ
 	Math::Rectangle srcRect =
 	{
-		frameIndex * m_spriteWidth,200,m_spriteWidth,m_spriteHeight
+		frameIndex * m_spriteWidth,directionRow * m_spriteHeight,m_spriteWidth,m_spriteHeight
 	};
 
 	SHADER.m_spriteShader.DrawTex(
@@ -1444,6 +1537,22 @@ bool Player::ConsumeProjectileRequest(Math::Vector2& direction, int& damage, Ski
 	return true;
 }
 
+bool Player::ConsumeAllEnemyAttackRequest(int& damage, SkillElement& element)
+{
+	if (!m_AllEnemyAttackRequested)
+	{
+		return false;
+	}
+
+	m_AllEnemyAttackRequested = false;
+
+	damage = m_ProjectileDamage;
+	element = m_ProjectileElement;
+
+	return true;
+
+}
+
 bool Player::ConsumeAreaHealRequest()
 {
 	if (!m_AreaHealRequested)
@@ -1452,6 +1561,23 @@ bool Player::ConsumeAreaHealRequest()
 	}
 
 	m_AreaHealRequested = false;
+
+	return true;
+}
+
+//“y‘®«”Z‚¢Œ‚—v‹‚ğæ“¾
+bool Player::ConsumeEarthAttackRequest(int& damage, SkillElement& element, float& range)
+{
+	if (!m_EarthAttackRequested)
+	{
+		return false;
+	}
+
+	m_EarthAttackRequested = false;
+
+	damage = m_EarthAttackDamage;
+	element = m_EarthAttackElement;
+	range = m_EarthAttackRange;
 
 	return true;
 }

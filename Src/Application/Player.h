@@ -90,6 +90,9 @@ public:
 
 	CharacterState GetState() const;
 
+	//現在の向きを取得
+	int GetDirection()const;
+
 	// -------------------------
 	// 攻撃・ダッシュ・パリィ
 	// -------------------------
@@ -178,8 +181,14 @@ public:
 	//飛び道具生成要求の取得
 	bool ConsumeProjectileRequest(Math::Vector2& direction, int& damage, SkillElement& element, float& size, float& lifeTime, bool& piercing);
 
+	//全体攻撃要求の取得
+	bool ConsumeAllEnemyAttackRequest(int& damage, SkillElement& element);
+
 	//エリアヒール要求の取得
 	bool ConsumeAreaHealRequest();
+
+	//土属性攻撃要求を取得
+	bool ConsumeEarthAttackRequest(int& damage, SkillElement& element, float& range);
 
 	//↑　public
 protected:
@@ -214,8 +223,8 @@ private:
 	KdTexture m_texture;
 
 	//スプライト画像の１コマの大きさ
-	int m_spriteWidth = 181;
-	int m_spriteHeight = 300;
+	int m_spriteWidth = 96;
+	int m_spriteHeight = 128;
 
 	// -------------------------
 	// 座標・サイズ
@@ -366,6 +375,9 @@ private:
 	//飛び道具生成要求
 	bool m_ProjectileRequested = false;
 	
+	//全体攻撃要求
+	bool m_AllEnemyAttackRequested = false;
+
 	Math::Vector2 m_ProjectileDirection = { 0.0f,0.0f };
 
 	int m_ProjectileDamage = 0;
@@ -379,8 +391,17 @@ private:
 
 	bool m_ProjectilePiercing = false;
 
+	//土属性・前方範囲攻撃要求
+	bool m_EarthAttackRequested = false;
 
+	//土属性攻撃のダメージ
+	int m_EarthAttackDamage = 0;
 
+	//土属性攻撃の属性
+	SkillElement m_EarthAttackElement = SkillElement::Earth;
+
+	//土属性攻撃の範囲
+	float m_EarthAttackRange = 0.0f;
 
 	//↑　private
 };
