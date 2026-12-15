@@ -1,5 +1,6 @@
 #include "main.h"
 #include "GameMenu.h"
+#include "ItemUI.h"
 
 // 初期化
 void GameMenu::Init()
@@ -14,6 +15,7 @@ void GameMenu::Init()
 
     m_statusUI.Init();
     m_itemUI.Init();
+    m_questUI.Init();
 
 
 
@@ -36,6 +38,7 @@ void GameMenu::Update()
             m_pageIndex = -1;
             m_statusUI.Reset();
             m_itemUI.Reset();
+            m_questUI.Reset();
 
         }
     }
@@ -85,6 +88,26 @@ void GameMenu::Update()
 
         m_prevF = (GetAsyncKeyState('F') & 0x8000) != 0;
 
+
+        return;
+    }
+
+    // クエスト画面の更新
+    if (m_isOpen && m_pageIndex == 3)
+    {
+        m_questUI.Update();
+
+        // クエスト画面から戻る要求があった場合
+        if (m_questUI.IsCloseRequested())
+        {
+            m_pageIndex = -1;
+            m_questUI.ResetCloseRequest();
+            m_prevF = false;
+        }
+
+        m_prevUp = (GetAsyncKeyState('W') & 0x8000) != 0;
+        m_prevDown = (GetAsyncKeyState('S') & 0x8000) != 0;
+        m_prevF = (GetAsyncKeyState('F') & 0x8000) != 0;
 
         return;
     }
@@ -148,6 +171,7 @@ void GameMenu::Update()
             m_pageIndex = -1;
             m_statusUI.Reset();
             m_itemUI.Reset();
+            m_questUI.Reset();
 
         }
     }
@@ -180,6 +204,14 @@ void GameMenu::Draw()
             m_itemUI.Draw();
             return;
         }
+
+        // Quest画面
+        if (m_pageIndex == 3)
+        {
+            m_questUI.Draw();
+            return;
+        }
+
 
 
         Math::Color pageColor(0.05f, 0.05f, 0.08f, 0.95f);
@@ -275,5 +307,7 @@ void GameMenu::Draw()
 void GameMenu::Release()
 {
     m_statusUI.Release();
+    m_questUI.Release();
+
 }
 

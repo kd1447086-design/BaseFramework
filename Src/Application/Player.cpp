@@ -1120,6 +1120,29 @@ void Player::UpdateCommon(float deltaTime)
 	{
 		return;
 	}
+	// MP自動回復（毎秒5MP）
+	if (m_MP < m_MaxMP)
+	{
+		m_mpRegenTimer += deltaTime;
+
+		// 0.1秒ごとに1MP回復
+		while (m_mpRegenTimer >= 0.1f &&
+			m_MP < m_MaxMP)
+		{
+			m_mpRegenTimer -= 0.1f;
+			m_MP++;
+		}
+
+		// 最大MPに到達したらタイマーをリセット
+		if (m_MP >= m_MaxMP)
+		{
+			m_mpRegenTimer = 0.0f;
+		}
+	}
+	else
+	{
+		m_mpRegenTimer = 0.0f;
+	}
 
 	// アニメーション更新
 	auto events = m_Animation.Update(deltaTime);
@@ -1291,6 +1314,16 @@ void Player::Update(float deltaTime)
 		m_State = m_isMoving
 			? CharacterState::Walk
 			: CharacterState::Idle;
+	}
+
+	// アニメーション速度
+	if (m_isDashing)
+	{
+		m_animInterval = 0.10f;
+	}
+	else
+	{
+		m_animInterval = 0.15f;
 	}
 
 	// 移動アニメーション

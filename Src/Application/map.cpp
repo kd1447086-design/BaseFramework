@@ -302,6 +302,7 @@ void Map::Draw(int mapID, const Math::Vector2& cameraPos)
 	DrawObjects(mapID, cameraPos);
 
 	//接続扉の描画
+	/*
 	if (mapID == 0)
 	{
 		SHADER.m_spriteShader.DrawTex(&m_doorTex, 450 - (int)cameraPos.x, -50 - (int)cameraPos.y, 100, 100);
@@ -314,7 +315,7 @@ void Map::Draw(int mapID, const Math::Vector2& cameraPos)
 	{
 		SHADER.m_spriteShader.DrawTex(&m_doorTex, -875 - (int)cameraPos.x, 0 - (int)cameraPos.y, 100, 100);
 	}
-
+	*/
 }
 
 void Map::DrawRoads(int mapID, const Math::Vector2& cameraPos)
@@ -879,18 +880,20 @@ void Map::InitObjects()
 
 	};
 
+
+	//============================================
+	// Map2：電気設備・配管エリア
+	//============================================
 	m_mapObjects[2] =
 	{
-		{ &m_Gfrontdoor,Math::Vector2(1200,675),150,150 }
+		{ &m_gasTank, Math::Vector2(-1200,-350),200,300 },
+		{ &m_liquidTank, Math::Vector2(1200,-350),250,300 },
+		{ &m_arm, Math::Vector2(0,-350),250,250 },
+		{ &m_steelFrame, Math::Vector2(-500,0),200,300 },
+		{ &m_steelFrame, Math::Vector2(500,0),200,300 },
 	};
-	m_floorObjects[2] =
-	{
-
-	};
-	m_ceilingObjects[2] =
-	{
-
-	};
+	m_floorObjects[2] = {};
+	m_ceilingObjects[2] = {};
 	m_facilityObjects[2] =
 	{
 		//上側の配管
@@ -901,251 +904,385 @@ void Map::InitObjects()
 		{ &m_pipe_5,Math::Vector2(600,450),400,100 },
 		{ &m_pipe_6,Math::Vector2(1000,450),400,100 },
 
-		//壁際に遺された電気設備
+		//電気設備
 		{ &m_distributionPanel_1,Math::Vector2(-1200,250),200,200 },
 		{ &m_distributionPanel_2,Math::Vector2(-850,200),200,200 },
 		{ &m_distributionBoard,Math::Vector2(900,250),200,200 },
-
-		//中央付近に散らばった設備
 		{ &m_breaker,Math::Vector2(-650,-100),150,200 },
 		{ &m_distributionPanel_1,Math::Vector2(-250,-250),200,200 },
 		{ &m_breaker,Math::Vector2(300,-150),150,200 },
 		{ &m_distributionBoard,Math::Vector2(750,-250),200,200 },
 
+		//壁際の設備
+		{ &m_ventilation,Math::Vector2(-1400,350),150,100 },
+		{ &m_outdoorUnit,Math::Vector2(1350,350),200,150 },
+		{ &m_electricLight,Math::Vector2(-500,500),100,100 },
+		{ &m_warningLight,Math::Vector2(500,500),100,100 },
 	};
 	m_debrisObjects[2] =
 	{
-		
+		{ &m_rock_1,Math::Vector2(-1000,-450),150,100 },
+		{ &m_rock_3,Math::Vector2(900,-450),150,100 },
+		{ &m_rock_5,Math::Vector2(-300,-450),150,100 },
+		{ &m_rock_7,Math::Vector2(500,-450),150,100 },
 	};
 	m_decorationObjects[2] =
 	{
-
+		{ &m_traffic_cone,Math::Vector2(-1100,-300),50,70 },
+		{ &m_traffic_cone,Math::Vector2(1100,-300),50,70 },
+		{ &m_empty_can,Math::Vector2(-700,-450),30,30 },
+		{ &m_empty_bottle_1,Math::Vector2(700,-450),30,50 },
 	};
 
+	//============================================
+	// Map3：崩落した通路
+	//============================================
 	m_mapObjects[3] =
 	{
-
+		{ &m_steelFrame,Math::Vector2(-1200,700),250,300 },
+		{ &m_steelFrame,Math::Vector2(1200,700),250,300 },
+		{ &m_outdoorUnit,Math::Vector2(-1000,-700),200,150 },
+		{ &m_ventilation,Math::Vector2(1000,-700),150,100 },
+		{ &m_gasTank,Math::Vector2(700,700),200,300 },
 	};
-	m_floorObjects[3] =
-	{
-
-	};
-	m_ceilingObjects[3] =
-	{
-
-	};
+	m_floorObjects[3] = {};
+	m_ceilingObjects[3] = {};
 	m_facilityObjects[3] =
 	{
-
+		{ &m_pipe_1,Math::Vector2(-1000,850),400,100 },
+		{ &m_pipe_2,Math::Vector2(-600,850),400,100 },
+		{ &m_pipe_3,Math::Vector2(-200,850),400,100 },
+		{ &m_pipe_4,Math::Vector2(200,850),400,100 },
+		{ &m_pipe_5,Math::Vector2(600,850),400,100 },
+		{ &m_pipe_6,Math::Vector2(1000,850),400,100 },
+		{ &m_electricLight,Math::Vector2(-500,900),100,100 },
+		{ &m_warningLight,Math::Vector2(500,900),100,100 },
 	};
 	m_debrisObjects[3] =
 	{
-
+		{ &m_rock_1,Math::Vector2(-1200,-700),250,180 },
+		{ &m_rock_2,Math::Vector2(-850,-750),200,150 },
+		{ &m_rock_4,Math::Vector2(850,-750),250,180 },
+		{ &m_rock_6,Math::Vector2(1200,-650),200,150 },
+		{ &m_rock_7,Math::Vector2(0,-850),300,150 },
 	};
 	m_decorationObjects[3] =
 	{
-
+		{ &m_traffic_cone,Math::Vector2(-650,-700),50,70 },
+		{ &m_traffic_cone,Math::Vector2(650,-700),50,70 },
+		{ &m_empty_can,Math::Vector2(-300,-850),30,30 },
 	};
 
+	//============================================
+	// Map4：機械整備区画
+	//============================================
 	m_mapObjects[4] =
 	{
-
+		{ &m_arm,Math::Vector2(-650,300),250,250 },
+		{ &m_arm,Math::Vector2(650,300),250,250 },
+		{ &m_gasTank,Math::Vector2(-750,-450),200,300 },
+		{ &m_liquidTank,Math::Vector2(750,-450),250,300 },
+		{ &m_outdoorUnit,Math::Vector2(0,500),200,150 },
+		{ &m_wooden_crate,Math::Vector2(-400,-500),100,100 },
+		{ &m_wooden_crate,Math::Vector2(400,-500),100,100 },
 	};
-	m_floorObjects[4] =
-	{
-
-	};
-	m_ceilingObjects[4] =
-	{
-
-	};
+	m_floorObjects[4] = {};
+	m_ceilingObjects[4] = {};
 	m_facilityObjects[4] =
 	{
-
+		{ &m_pipe_1,Math::Vector2(-700,650),400,100 },
+		{ &m_pipe_2,Math::Vector2(-300,650),400,100 },
+		{ &m_pipe_3,Math::Vector2(100,650),400,100 },
+		{ &m_pipe_4,Math::Vector2(500,650),400,100 },
+		{ &m_distributionPanel_1,Math::Vector2(-850,0),180,180 },
+		{ &m_distributionPanel_2,Math::Vector2(850,0),180,180 },
+		{ &m_ventilation,Math::Vector2(-850,450),150,100 },
+		{ &m_electricLight,Math::Vector2(0,650),100,100 },
 	};
 	m_debrisObjects[4] =
 	{
-
+		{ &m_rock_2,Math::Vector2(-850,-600),150,100 },
+		{ &m_rock_5,Math::Vector2(850,-600),150,100 },
 	};
 	m_decorationObjects[4] =
 	{
-
+		{ &m_warningLight,Math::Vector2(-500,500),80,80 },
+		{ &m_warningLight,Math::Vector2(500,500),80,80 },
+		{ &m_empty_can,Math::Vector2(-250,-550),30,30 },
+		{ &m_empty_bottle_2,Math::Vector2(250,-550),30,50 },
 	};
 
+	//============================================
+	// Map5：廃棄物保管区画
+	//============================================
 	m_mapObjects[5] =
 	{
-
+		{ &m_wooden_crate,Math::Vector2(-550,250),120,120 },
+		{ &m_wooden_crate,Math::Vector2(-400,250),120,120 },
+		{ &m_wooden_crate,Math::Vector2(550,250),120,120 },
+		{ &m_wooden_pallet,Math::Vector2(-550,-250),150,70 },
+		{ &m_tire,Math::Vector2(500,-250),100,100 },
+		{ &m_gasTank,Math::Vector2(0,250),180,250 },
+		{ &m_liquidTank,Math::Vector2(0,-250),180,250 },
 	};
-	m_floorObjects[5] =
-	{
-
-	};
-	m_ceilingObjects[5] =
-	{
-
-	};
+	m_floorObjects[5] = {};
+	m_ceilingObjects[5] = {};
 	m_facilityObjects[5] =
 	{
-
+		{ &m_pipe_2,Math::Vector2(-400,400),400,100 },
+		{ &m_pipe_3,Math::Vector2(0,400),400,100 },
+		{ &m_pipe_4,Math::Vector2(400,400),400,100 },
+		{ &m_distributionBoard,Math::Vector2(-650,0),150,150 },
+		{ &m_breaker,Math::Vector2(650,0),120,160 },
 	};
 	m_debrisObjects[5] =
 	{
-
+		{ &m_rock_1,Math::Vector2(-650,-350),180,120 },
+		{ &m_rock_3,Math::Vector2(650,-350),180,120 },
+		{ &m_rock_6,Math::Vector2(0,-400),200,120 },
 	};
 	m_decorationObjects[5] =
 	{
-
+		{ &m_trash_bag_1,Math::Vector2(-250,-300),80,80 },
+		{ &m_trash_bag_3,Math::Vector2(250,-300),80,80 },
+		{ &m_empty_can,Math::Vector2(-100,-400),30,30 },
+		{ &m_traffic_cone,Math::Vector2(500,0),50,70 },
 	};
 
+	//============================================
+	// Map6：電力管理区画
+	//============================================
 	m_mapObjects[6] =
 	{
-
+		{ &m_gasTank,Math::Vector2(-1200,-650),200,300 },
+		{ &m_gasTank,Math::Vector2(1200,-650),200,300 },
+		{ &m_arm,Math::Vector2(-900,500),250,250 },
+		{ &m_arm,Math::Vector2(900,500),250,250 },
+		{ &m_liquidTank,Math::Vector2(0,-700),250,300 },
 	};
-	m_floorObjects[6] =
-	{
-
-	};
-	m_ceilingObjects[6] =
-	{
-
-	};
+	m_floorObjects[6] = {};
+	m_ceilingObjects[6] = {};
 	m_facilityObjects[6] =
 	{
-
+		{ &m_distributionPanel_1,Math::Vector2(-1300,200),200,200 },
+		{ &m_distributionPanel_2,Math::Vector2(-900,200),200,200 },
+		{ &m_distributionBoard,Math::Vector2(900,200),200,200 },
+		{ &m_breaker,Math::Vector2(1300,200),150,200 },
+		{ &m_pipe_1,Math::Vector2(-1000,850),400,100 },
+		{ &m_pipe_2,Math::Vector2(-600,850),400,100 },
+		{ &m_pipe_3,Math::Vector2(-200,850),400,100 },
+		{ &m_pipe_4,Math::Vector2(200,850),400,100 },
+		{ &m_pipe_5,Math::Vector2(600,850),400,100 },
+		{ &m_pipe_6,Math::Vector2(1000,850),400,100 },
+		{ &m_warningLight,Math::Vector2(-500,900),100,100 },
+		{ &m_electricLight,Math::Vector2(500,900),100,100 },
 	};
 	m_debrisObjects[6] =
 	{
-
+		{ &m_rock_2,Math::Vector2(-1200,-800),200,150 },
+		{ &m_rock_4,Math::Vector2(1200,-800),200,150 },
+		{ &m_rock_7,Math::Vector2(0,-850),250,150 },
 	};
 	m_decorationObjects[6] =
 	{
-
+		{ &m_traffic_cone,Math::Vector2(-700,-700),50,70 },
+		{ &m_traffic_cone,Math::Vector2(700,-700),50,70 },
+		{ &m_empty_bottle_1,Math::Vector2(-300,-800),30,50 },
+		{ &m_empty_can,Math::Vector2(300,-800),30,30 },
 	};
 
+	//============================================
+	// Map7：研究区画
+	//============================================
 	m_mapObjects[7] =
 	{
-
+		{ &sleep_pod1,Math::Vector2(-1200,350),100,200 },
+		{ &sleep_pod2,Math::Vector2(-1050,350),100,200 },
+		{ &sleep_pod3,Math::Vector2(-900,350),100,200 },
+		{ &sleep_pod4,Math::Vector2(900,350),100,200 },
+		{ &sleep_pod5,Math::Vector2(1050,350),100,200 },
+		{ &sleep_pod6,Math::Vector2(1200,350),100,200 },
+		{ &sleep_pod7,Math::Vector2(-1200,-350),100,200 },
+		{ &sleep_pod8,Math::Vector2(-1050,-350),100,200 },
+		{ &sleep_pod9,Math::Vector2(1050,-350),100,200 },
+		{ &sleep_pod10,Math::Vector2(1200,-350),100,200 },
+		{ &m_liquidTank,Math::Vector2(0,700),250,300 },
 	};
-	m_floorObjects[7] =
-	{
-
-	};
-	m_ceilingObjects[7] =
-	{
-
-	};
+	m_floorObjects[7] = {};
+	m_ceilingObjects[7] = {};
 	m_facilityObjects[7] =
 	{
-
+		{ &m_pipe_1,Math::Vector2(-1000,850),400,100 },
+		{ &m_pipe_2,Math::Vector2(-600,850),400,100 },
+		{ &m_pipe_3,Math::Vector2(-200,850),400,100 },
+		{ &m_pipe_4,Math::Vector2(200,850),400,100 },
+		{ &m_pipe_5,Math::Vector2(600,850),400,100 },
+		{ &m_pipe_6,Math::Vector2(1000,850),400,100 },
+		{ &m_distributionPanel_1,Math::Vector2(-1350,0),150,150 },
+		{ &m_distributionBoard,Math::Vector2(1350,0),150,150 },
+		{ &m_ventilation,Math::Vector2(-500,850),150,100 },
+		{ &m_electricLight,Math::Vector2(500,850),100,100 },
 	};
 	m_debrisObjects[7] =
 	{
-
+		{ &m_rock_1,Math::Vector2(-1300,-700),200,150 },
+		{ &m_rock_5,Math::Vector2(1300,-700),200,150 },
 	};
 	m_decorationObjects[7] =
 	{
-
+		{ &m_warningLight,Math::Vector2(-700,700),80,80 },
+		{ &m_warningLight,Math::Vector2(700,700),80,80 },
+		{ &m_empty_can,Math::Vector2(-400,-700),30,30 },
 	};
 
+	//============================================
+	// Map8：狭い配管通路
+	//============================================
 	m_mapObjects[8] =
 	{
-
+		{ &m_gasTank,Math::Vector2(-350,100),150,220 },
+		{ &m_outdoorUnit,Math::Vector2(350,100),180,130 },
+		{ &m_wooden_crate,Math::Vector2(-350,-150),100,100 },
+		{ &m_tire,Math::Vector2(350,-150),90,90 },
 	};
-	m_floorObjects[8] =
-	{
-
-	};
-	m_ceilingObjects[8] =
-	{
-
-	};
+	m_floorObjects[8] = {};
+	m_ceilingObjects[8] = {};
 	m_facilityObjects[8] =
 	{
-
+		{ &m_pipe_1,Math::Vector2(-300,250),300,80 },
+		{ &m_pipe_2,Math::Vector2(0,250),300,80 },
+		{ &m_pipe_3,Math::Vector2(300,250),300,80 },
+		{ &m_pipe_5,Math::Vector2(-300,-250),300,80 },
+		{ &m_pipe_6,Math::Vector2(0,-250),300,80 },
+		{ &m_pipe_7,Math::Vector2(300,-250),300,80 },
+		{ &m_ventilation,Math::Vector2(0,200),120,80 },
+		{ &m_warningLight,Math::Vector2(-400,0),70,70 },
 	};
 	m_debrisObjects[8] =
 	{
-
+		{ &m_rock_2,Math::Vector2(-400,-100),120,90 },
+		{ &m_rock_6,Math::Vector2(400,-100),120,90 },
 	};
 	m_decorationObjects[8] =
 	{
-
+		{ &m_empty_can,Math::Vector2(-200,-150),25,25 },
+		{ &m_empty_bottle_2,Math::Vector2(200,-150),25,40 },
 	};
 
+	//============================================
+	// Map9：大型設備区画
+	//============================================
 	m_mapObjects[9] =
 	{
-
+		{ &m_gasTank,Math::Vector2(-1200,600),250,350 },
+		{ &m_gasTank,Math::Vector2(1200,600),250,350 },
+		{ &m_liquidTank,Math::Vector2(-1200,-600),250,350 },
+		{ &m_liquidTank,Math::Vector2(1200,-600),250,350 },
+		{ &m_arm,Math::Vector2(-700,650),250,250 },
+		{ &m_arm,Math::Vector2(700,650),250,250 },
+		{ &m_outdoorUnit,Math::Vector2(0,700),250,180 },
 	};
-	m_floorObjects[9] =
-	{
-
-	};
-	m_ceilingObjects[9] =
-	{
-
-	};
+	m_floorObjects[9] = {};
+	m_ceilingObjects[9] = {};
 	m_facilityObjects[9] =
 	{
-
+		{ &m_pipe_1,Math::Vector2(-1000,850),400,100 },
+		{ &m_pipe_2,Math::Vector2(-600,850),400,100 },
+		{ &m_pipe_3,Math::Vector2(-200,850),400,100 },
+		{ &m_pipe_4,Math::Vector2(200,850),400,100 },
+		{ &m_pipe_5,Math::Vector2(600,850),400,100 },
+		{ &m_pipe_6,Math::Vector2(1000,850),400,100 },
+		{ &m_distributionPanel_1,Math::Vector2(-1400,0),180,180 },
+		{ &m_distributionPanel_2,Math::Vector2(1400,0),180,180 },
+		{ &m_breaker,Math::Vector2(-900,-500),150,200 },
+		{ &m_distributionBoard,Math::Vector2(900,-500),180,180 },
+		{ &m_electricLight,Math::Vector2(-500,900),100,100 },
+		{ &m_warningLight,Math::Vector2(500,900),100,100 },
 	};
 	m_debrisObjects[9] =
 	{
-
+		{ &m_rock_1,Math::Vector2(-1300,-800),200,150 },
+		{ &m_rock_3,Math::Vector2(1300,-800),200,150 },
+		{ &m_rock_5,Math::Vector2(-500,-850),200,150 },
+		{ &m_rock_7,Math::Vector2(500,-850),200,150 },
 	};
 	m_decorationObjects[9] =
 	{
-
+		{ &m_traffic_cone,Math::Vector2(-1000,-700),50,70 },
+		{ &m_traffic_cone,Math::Vector2(1000,-700),50,70 },
+		{ &m_empty_can,Math::Vector2(0,-850),30,30 },
 	};
 
+	//============================================
+	// Map10：最終研究区画
+	//============================================
 	m_mapObjects[10] =
 	{
-
+		{ &sleep_pod11,Math::Vector2(-800,350),100,200 },
+		{ &sleep_pod12,Math::Vector2(-650,350),100,200 },
+		{ &sleep_pod13,Math::Vector2(-500,350),100,200 },
+		{ &sleep_pod14,Math::Vector2(500,350),100,200 },
+		{ &sleep_pod15,Math::Vector2(650,350),100,200 },
+		{ &sleep_pod16,Math::Vector2(800,350),100,200 },
+		{ &m_liquidTank,Math::Vector2(-750,-400),200,280 },
+		{ &m_gasTank,Math::Vector2(750,-400),200,280 },
+		{ &m_arm,Math::Vector2(0,450),250,250 },
 	};
-	m_floorObjects[10] =
-	{
-
-	};
-	m_ceilingObjects[10] =
-	{
-
-	};
+	m_floorObjects[10] = {};
+	m_ceilingObjects[10] = {};
 	m_facilityObjects[10] =
 	{
-
+		{ &m_pipe_1,Math::Vector2(-700,650),400,100 },
+		{ &m_pipe_2,Math::Vector2(-300,650),400,100 },
+		{ &m_pipe_3,Math::Vector2(100,650),400,100 },
+		{ &m_pipe_4,Math::Vector2(500,650),400,100 },
+		{ &m_distributionPanel_1,Math::Vector2(-850,0),180,180 },
+		{ &m_distributionPanel_2,Math::Vector2(850,0),180,180 },
+		{ &m_breaker,Math::Vector2(-700,-550),150,200 },
+		{ &m_distributionBoard,Math::Vector2(700,-550),180,180 },
+		{ &m_warningLight,Math::Vector2(0,650),80,80 },
 	};
 	m_debrisObjects[10] =
 	{
-
+		{ &m_rock_2,Math::Vector2(-850,-600),150,100 },
+		{ &m_rock_4,Math::Vector2(850,-600),150,100 },
 	};
 	m_decorationObjects[10] =
 	{
-
+		{ &m_empty_bottle_1,Math::Vector2(-300,-600),30,50 },
+		{ &m_empty_can,Math::Vector2(300,-600),30,30 },
+		{ &m_traffic_cone,Math::Vector2(0,-500),50,70 },
 	};
 
+	//============================================
+	// Map11：ボスエリア
+	//============================================
 	m_mapObjects[11] =
 	{
-
+		{ &m_arm,Math::Vector2(-150,100),150,150 },
+		{ &m_arm,Math::Vector2(150,100),150,150 },
+		{ &m_gasTank,Math::Vector2(-150,-100),100,150 },
+		{ &m_liquidTank,Math::Vector2(150,-100),100,150 },
 	};
-	m_floorObjects[11] =
-	{
-
-	};
-	m_ceilingObjects[11] =
-	{
-
-	};
+	m_floorObjects[11] = {};
+	m_ceilingObjects[11] = {};
 	m_facilityObjects[11] =
 	{
-
+		{ &m_pipe_1,Math::Vector2(-150,150),200,60 },
+		{ &m_pipe_2,Math::Vector2(50,150),200,60 },
+		{ &m_warningLight,Math::Vector2(0,150),60,60 },
 	};
 	m_debrisObjects[11] =
 	{
-
+		{ &m_rock_2,Math::Vector2(-200,-150),100,70 },
+		{ &m_rock_6,Math::Vector2(200,-150),100,70 },
 	};
 	m_decorationObjects[11] =
 	{
-
+		{ &m_empty_can,Math::Vector2(-100,-150),25,25 },
+		{ &m_empty_bottle_1,Math::Vector2(100,-150),25,40 },
 	};
+
 
 	//================================================
 	//２面

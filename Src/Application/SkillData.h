@@ -47,8 +47,8 @@ inline std::vector<SkillID>GetInitialSkills(CharacterID id)
 	{
 	case CharacterID::Player:
 		return{
-			SkillID::Water,
-			SkillID::Thunder
+			SkillID::FireBlast,
+			SkillID::IceBlast
 
 		};
 

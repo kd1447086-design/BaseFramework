@@ -73,7 +73,6 @@ struct MapTemplate
 	//当たり判定
 	std::vector<MapCollision>collisions;
 };
-
 class Map
 {
 public:
@@ -86,6 +85,11 @@ public:
 
 	//マップ描画
 	void Draw(int mapID, const Math::Vector2& cameraPos);
+
+	void DrawTransition(int mapID, const Math::Vector2& cameraPos)
+	{
+		m_maptransition.Draw(mapID, cameraPos);
+	}
 
 	//マップデータの解放
 	void Release();

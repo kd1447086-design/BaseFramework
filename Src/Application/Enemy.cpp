@@ -5,7 +5,7 @@
 
 Enemy::Enemy()
     : m_AttackPower(10),
-    m_SearchRange(250.0f),
+    m_SearchRange(500.0f),
     m_AttackRange(40.0f),
     m_TargetX(0.0f),
     m_TargetY(0.0f),
@@ -29,7 +29,7 @@ void Enemy::Init(float x, float y)
     SetSize(32.0f, 48.0f);
     SetHP(50);
     SetMaxHP(50);
-    SetMoveSpeed(80.0f);
+    SetMoveSpeed(120.0f);
 
     m_HasTarget = false;
 

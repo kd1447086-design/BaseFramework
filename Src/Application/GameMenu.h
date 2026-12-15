@@ -1,6 +1,7 @@
 #pragma once
 #include "StatusUI.h"
 #include "ItemUI.h"
+#include "QuestUI.h"
 
 
 class GameMenu
@@ -28,6 +29,10 @@ private:
     StatusUI m_statusUI;
     // アイテム画面
     ItemUI m_itemUI;
+    // クエスト画面
+    QuestUI m_questUI;
+
+
 
 public:
     void Init();

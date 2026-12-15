@@ -1,4 +1,4 @@
-#include"Src/Application/main.h"
+#include "main.h"
 #include "DamageNumber.h"
 
 // ‰Šú‰»
@@ -38,6 +38,7 @@ void DamageNumber::Update()
     {
         m_active = false;
     }
+
 
 }
 // •`‰æ
