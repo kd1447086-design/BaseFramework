@@ -891,6 +891,7 @@ void Map::InitObjects()
 		{ &m_arm, Math::Vector2(0,-350),250,250 },
 		{ &m_steelFrame, Math::Vector2(-500,0),200,300 },
 		{ &m_steelFrame, Math::Vector2(500,0),200,300 },
+		{ &m_Gfrontdoor,Math::Vector2(1200,675),150,150 },
 	};
 	m_floorObjects[2] = {};
 	m_ceilingObjects[2] = {};
