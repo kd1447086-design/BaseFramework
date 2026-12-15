@@ -89,10 +89,20 @@ void Map::Init()
 	m_wooden_crate.Load("texture/１面/箱.png");
 	//工業設備系
 	m_arm.Load("texture/アーム.png");
+	m_Barm.Load("texture/ボロボロのアーム.png");
+	m_Karm.Load("texture/壊れたアーム.png");
 	m_gasTank.Load("texture/ガスタンク.png");
+	m_BgasTank.Load("texture/ボロボロのガスタンク.png");
+	m_KgasTank.Load("texture/壊れたガスタンク.png");
 	m_breaker.Load("texture/ブレーカー.png");
+	m_Bbreaker.Load("texture/ボロボロのブレーカー.png");
+	m_Kbreaker.Load("texture/壊れたブレーカー.png");
 	m_distributionBoard.Load("texture/分電盤.png");
+	m_BdistributionBoard.Load("texture/ボロボロの分電盤.png");
+	m_KdistributionBoard.Load("texture/壊れた分電盤.png");
 	m_liquidTank.Load("texture/液体保存タンク.png");
+	m_BliquidTank.Load("texture/ボロボロの液体保存タンク.png");
+	m_KliquidTank.Load("texture/壊れた液体保存タンク.png");
 	
 	m_pipe_1.Load("texture/配管１.png");
 	m_pipe_2.Load("texture/配管２.png");
@@ -104,12 +114,20 @@ void Map::Init()
 	m_pipe_8.Load("texture/配管８.png");
 
 	m_distributionPanel_1.Load("texture/配電盤１.png");
+	m_BdistributionPanel_1.Load("texture/ボロボロの配電盤1.png");
+	m_KdistributionPanel_1.Load("texture/壊れた配電盤1.png");
 	m_distributionPanel_2.Load("texture/配電盤２.png");
+	m_BdistributionPanel_2.Load("texture/ボロボロの配電盤2.png");
+	m_KdistributionPanel_2.Load("texture/壊れた配電盤2.png");
 	m_steelFrame.Load("texture/鉄骨.png");
 	m_warningLight.Load("texture/警告灯.png");
 	m_electricLight.Load("texture/電灯.png");
 	m_ventilation.Load("texture/通気口.png");
+	m_Bventilation.Load("texture/ボロボロの通気口.png");
+	m_Kventilation.Load("texture/壊れた通気口.png");
 	m_outdoorUnit.Load("texture/室外機.png");
+	m_BoutdoorUnit.Load("texture/ボロボロの室外機.png");
+	m_KoutdoorUnit.Load("texture/壊れた室外機.png");
 
 	//壁用タイル
 	m_tile_1.Load("texture/１面/タイル１.png");
@@ -156,6 +174,44 @@ void Map::Init()
 	m_Gslidingdoor.Load("textture/研究所/横向き_瓦礫で塞がれたドア");
 	m_angleddoor.Load("textture/研究所/斜め横_通常ドア");
 	m_Gangleddoor.Load("textture/研究所/斜め横_瓦礫で塞がれたドア");
+
+	//追加画像
+	m_bed.Load("texture/ベッド.png");
+	m_Bbed.Load("texture/ボロボロのベッド.png");
+	m_Kbed.Load("texture/壊れたベッド.png");
+	m_tv.Load("texture/テレビ.png");
+	m_Btv.Load("texture/ボロボロのテレビ.png");
+	m_Ktv.Load("texture/壊れたテレビ.png");
+	m_monitor.Load("texture/モニター.png");
+	m_Bmonitor.Load("texture/ボロボロのモニター.png");
+	m_Kmonitor.Load("texture/壊れたモニター.png");
+	m_locker.Load("texture/ロッカー.png");
+	m_Blocker.Load("texture/ボロボロのロッカー.png");
+	m_Klocker.Load("texture/壊れたロッカー.png");
+	m_chair.Load("texture/椅子.png");
+	m_Bchair.Load("texture/ボロボロの椅子.png");
+	m_Kchair.Load("texture/壊れた椅子.png");
+	m_experimentalapparatus_1.Load("texture/実験装置１.png");
+	m_Bexperimentalapparatus_1.Load("texture/ボロボロの実験装置1.png");
+	m_Kexperimentalapparatus_1.Load("texture/壊れた実験装置1.png");
+	m_experimentalapparatus_2.Load("texture/実験装置２.png");
+	m_Bexperimentalapparatus_2.Load("texture/ボロボロの実験装置2.png");
+	m_Kexperimentalapparatus_2.Load("texture/壊れた実験装置2.png");
+	m_exit.Load("texture/出口.png");
+	m_Bexit.Load("texture/ボロボロの出口.png");
+	m_Kexit.Load("texture/壊れた出口.png");
+	m_authenticationdevice.Load("texture/認証端末.png");
+	m_Bauthenticationdevice.Load("texture/ボロボロの認証端末.png");
+	m_Kauthenticationdevice.Load("texture/壊れた認証端末.png");
+	m_analyzer.Load("texture/分析装置.png");
+	m_Banalyzer.Load("texture/ボロボロの分析装置.png");
+	m_Kanalyzer.Load("texture/壊れた分析装置.png");
+	m_chemicalcabinet_1.Load("texture/薬品棚１.png");
+	m_Bchemicalcabinet_1.Load("texture/ボロボロの薬品棚１.png");
+	m_Kchemicalcabinet_1.Load("texture/壊れた薬品棚1.png");
+	m_chemicalcabinet_2.Load("texture/薬品棚２.png");
+	m_Bchemicalcabinet_2.Load("texture/ボロボロの薬品棚2.png");
+	m_Kchemicalcabinet_2.Load("texture/壊れた薬品棚2.png");
 
 	//マップテンプレート初期化
 	InitMapTemplates();

@@ -327,6 +327,7 @@ private:
 	KdTexture m_chemicalcabinet_1;	  //薬品棚1
 	KdTexture m_Bchemicalcabinet_1;	  //ボロボロの薬品棚1
 	KdTexture m_Kchemicalcabinet_1;	  //壊れた薬品棚1
+	KdTexture m_chemicalcabinet_2;	  //薬品棚2
 	KdTexture m_Bchemicalcabinet_2;	  //ボロボロの薬品棚2
 	KdTexture m_Kchemicalcabinet_2;	  //壊れた薬品棚2
 
