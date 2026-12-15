@@ -150,6 +150,12 @@ void Map::Init()
 	m_roadTex.Load("texture/ごみの山.png");
 
 	m_doorTex.Load("texture/扉.png");
+	m_frontdoor.Load("textture/研究所/正面_通常ドア.png");
+	m_Gfrontdoor.Load("textture/研究所/正面_瓦礫で塞がれたドア.png");
+	m_slidingdoor.Load("textture/研究所/横向き_通常ドア");
+	m_Gslidingdoor.Load("textture/研究所/横向き_瓦礫で塞がれたドア");
+	m_angleddoor.Load("textture/研究所/斜め横_通常ドア");
+	m_Gangleddoor.Load("textture/研究所/斜め横_瓦礫で塞がれたドア");
 
 	//マップテンプレート初期化
 	InitMapTemplates();
