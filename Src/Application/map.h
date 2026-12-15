@@ -224,10 +224,20 @@ private:
 	//工場設備費
 
 	KdTexture m_arm;                   //アーム
+	KdTexture m_Barm;				   //ボロボロのアーム
+	KdTexture m_Karm;				   //壊れたアーム
 	KdTexture m_gasTank;               //ガスタンク
+	KdTexture m_BgasTank;			   //ボロボロのガスタンク
+	KdTexture m_KgasTank;			   //壊れたガスタンク
 	KdTexture m_breaker;               //ブレーカー
+	KdTexture m_Bbreaker;			   //ボロボロのブレーカー
+	KdTexture m_Kbreaker;			   //壊れたブレーカー
 	KdTexture m_distributionBoard;     //分電盤
+	KdTexture m_BdistributionBoard;	   //ボロボロの分電盤
+	KdTexture m_KdistributionBoard;	   //壊れた分電盤
 	KdTexture m_liquidTank;              //液体保存タンク
+	KdTexture m_BliquidTank;			 //ボロボロの液体保存タンク
+	KdTexture m_KliquidTank;			 //壊れた液体保存タンク
 
 	KdTexture m_pipe_1;                //配管１
 	KdTexture m_pipe_2;                //配管２
@@ -239,12 +249,21 @@ private:
 	KdTexture m_pipe_8;                //配管８
 
 	KdTexture m_distributionPanel_1;   //配電盤１
+	KdTexture m_BdistributionPanel_1;  //ボロボロの配電盤１
+	KdTexture m_KdistributionPanel_1;  //壊れた配電盤１
 	KdTexture m_distributionPanel_2;   //配電盤２
+	KdTexture m_BdistributionPanel_2;  //ボロボロの配電盤２
+	KdTexture m_KdistributionPanel_2;  //壊れた配電盤２
 	KdTexture m_steelFrame;            //鉄骨
 	KdTexture m_warningLight;          //警告灯
 	KdTexture m_electricLight;         //電灯
 	KdTexture m_ventilation;           //通気口
+	KdTexture m_Bventilation;          //ボロボロの通気口
+	KdTexture m_Kventilation;          //壊れた通気口
 	KdTexture m_outdoorUnit;           //室外機
+	KdTexture m_BoutdoorUnit;          //ボロボロの室外機
+	KdTexture m_KoutdoorUnit;          //壊れた室外機
+
 	//壁用タイル
 
 	KdTexture m_tile_1;
@@ -286,6 +305,33 @@ private:
 	KdTexture m_roadTex;
 
 	//追加画像
+	KdTexture m_bed;				  //ベッド
+	KdTexture m_Bbed;				  //ボロボロのベッド
+	KdTexture m_Kbed;				  //壊れたベッド
+	KdTexture m_tv;					  //テレビ
+	KdTexture m_Btv;				  //ボロボロのテレビ
+	KdTexture m_Ktv;				  //壊れたテレビ
+	KdTexture m_monitor;			  //モニター
+	KdTexture m_Bmonitor;			  //ボロボロのモニター
+	KdTexture m_Kmonitor;			  //壊れたモニター
+	KdTexture m_locker;				  //ロッカー
+	KdTexture m_Blocker;			  //ボロボロのロッカー
+	KdTexture m_Klocker;			  //壊れたロッカー
+	KdTexture m_chair;				  //椅子
+	KdTexture m_Bchair;				  //ボロボロの椅子
+	KdTexture m_Kchair;				  //壊れた椅子
+	KdTexture m_experimentalapparatus_1;  //実験装置1
+	KdTexture m_Bexperimentalapparatus_1; //ボロボロの実験装置1
+	KdTexture m_Kexperimentalapparatus_1; //壊れた実験装置1
+	KdTexture m_experimentalapparatus_2;  //実験装置2
+	KdTexture m_Bexperimentalapparatus_2; //ボロボロの実験装置2
+	KdTexture m_Kexperimentalapparatus_2; //壊れた実験装置2
+	KdTexture m_exit;				  //出口
+	KdTexture m_Bexit;				  //ボロボロの出口
+	KdTexture m_Kexit;				  //壊れた出口
+	KdTexture m_authenticationdevice; //認証端末
+	KdTexture m_authenticationdevice; //ボロボロの認証端末
+	KdTexture m_authenticationdevice; //壊れた認証端末
 
 
 	//テクスチャ管理
