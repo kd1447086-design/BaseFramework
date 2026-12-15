@@ -223,8 +223,8 @@ private:
 	KdTexture m_texture;
 
 	//スプライト画像の１コマの大きさ
-	int m_spriteWidth = 96;
-	int m_spriteHeight = 128;
+	int m_spriteWidth = 160;
+	int m_spriteHeight = 213;
 
 	// -------------------------
 	// 座標・サイズ
@@ -270,6 +270,9 @@ private:
 	int m_MP = 80;
 	int m_MaxMP = 80;
 
+	//MP自動回復タイマー
+	float m_mpRegenTimer = 0.0f;
+	
 	// -------------------------
 	// 状態
 	// -------------------------

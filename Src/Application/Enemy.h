@@ -7,6 +7,9 @@ private:
 
     int m_AttackPower;
 
+    //所属しているマップID
+    int m_mapID = -1;
+
     float m_SearchRange;
     float m_AttackRange;
 
@@ -59,6 +62,18 @@ public:
     void Init(float x, float y);
 
     void Update(float deltaTime);
+
+    //所属マップ設定
+    void SetMapID(int mapID)
+    {
+        m_mapID = mapID;
+    }
+
+    //所属マップ取得
+    int GetMapID() const
+    {
+        return m_mapID;
+    }
 
     // AIのターゲット設定
     void SetTarget(float x, float y);

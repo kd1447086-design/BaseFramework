@@ -8,10 +8,9 @@ void StatusUI::Init()
     m_isDetailOpen = false;
     m_isCloseRequested = false;
 
-    m_prevUp   = false;
+    m_prevUp = false;
     m_prevDown = false;
-    m_prevF    = false;
-
+    m_prevF = false;
     m_prevBack = false;
 
     // キャラクターの立ち絵を読み込む
@@ -20,14 +19,6 @@ void StatusUI::Init()
     m_characterTextures[2].Load("texture/脳筋魔法使い.png");
     m_characterTextures[3].Load("texture/魔法使い.png");
     m_characterTextures[4].Load("texture/剣士.png");
-    
-    m_characterStatus[0] = { "主人公",      100,100,80, 80, 10,250,500,25,15 };
-    m_characterStatus[1] = { "相棒",        80, 80, 120,120,8, 180,300,18,20 };
-    m_characterStatus[2] = { "脳筋魔法使い",120,120,50, 50, 12,400,600,30,12 };
-    m_characterStatus[3] = { "魔法使い",    90, 90, 150,150,9, 200,400,22,10 };
-    m_characterStatus[4] = { "剣士",        110,110,60, 60, 11,300,550,28,18 };
-    
-
 
 }
 
@@ -92,6 +83,10 @@ void StatusUI::Update()
     m_prevF = fNow;
     m_prevBack = backNow;
 }
+
+
+
+
 
 // 描画
 void StatusUI::Draw()
@@ -382,3 +377,5 @@ void StatusUI::Reset()
     m_prevF = false;
     m_prevBack = false;
 }
+
+

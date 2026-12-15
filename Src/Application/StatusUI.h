@@ -1,28 +1,33 @@
 #pragma once
 
-//キャラクターステータス情報
+// キャラクターのステータス情報
 struct CharacterStatus
 {
-    const char* name;
+    const char* name = "";
 
-    int maxHP;
-    int currentHP;
+    int maxHP = 100;
+    int currentHP = 100;
 
-    int maxMP;
-    int currentMP;
+    int maxMP = 80;
+    int currentMP = 80;
 
-    int level;
-    int exp;
-    int nextExp;
+    int level = 1;
+    int exp = 0;
+    int nextExp = 100;
 
-    int attack;
-    int defense;
-
+    int attack = 10;
+    int defense = 10;
 };
+
 
 class StatusUI
 {
 private:
+    // パーティーメンバーの人数
+    static const int m_memberCount = 5;
+
+    // キャラクターの立ち絵
+    KdTexture m_characterTextures[m_memberCount];
 
     // 選択中のキャラクター番号
     int m_selectIndex = 0;
@@ -31,20 +36,23 @@ private:
     // Status画面を閉じるかどうか
     bool m_isCloseRequested = false;
 
-    //パーティメンバーの人数
-    static const int m_memberCount = 5;
 
-    //キャラのステータス
-    CharacterStatus m_characterStatus[m_memberCount];
 
-    // キャラクターの立ち絵
-    KdTexture m_characterTextures[5];
+
+    // キャラクターごとのステータス情報
+    CharacterStatus m_characterStatus[m_memberCount] =
+    {
+        { "主人公", 100, 100, 80, 80, 10, 250, 500, 25, 15 },
+        { "相棒", 80, 80, 120, 120, 8, 180, 300, 18, 20 },
+        { "脳筋魔法使い", 120, 120, 50, 50, 12, 400, 600, 30, 12 },
+        { "魔法使い", 100, 100, 100, 100, 10, 0, 500, 20, 15 },
+        { "剣士", 150, 150, 60, 60, 10, 0, 500, 28, 18 }
+    };
 
     // キー入力の前回状態
     bool m_prevUp = false;
     bool m_prevDown = false;
     bool m_prevF = false;
-
     // Backspaceキーの前回状態
     bool m_prevBack = false;
 

@@ -15,7 +15,7 @@ void GameOverUI::Init()
     m_prevF = false;
 
     // ”wŒi‰æ‘œ‚ğ“Ç‚İ‚Ş
-    m_backgroundTex.Load("texture/GameOver_Background.png");
+    m_backgroundTex.Load("texture/GameOver.png");
 }
 
 // XV

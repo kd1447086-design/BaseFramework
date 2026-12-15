@@ -11,6 +11,9 @@
 #include "Party.h"
 #include "DefenseField.h"
 #include "Projectile.h"
+#include "GameClearUI.h"
+#include "GameOverUI.h"
+
 
 class Scene
 {
@@ -46,11 +49,20 @@ private:
 	// 敵HPゲージの管理
 	std::vector<GaugeUI> m_enemyGauges;
 
+	//マップごとの敵生成済みフラグ
+	std::vector<bool> m_mapEnemiesSpawned = std::vector<bool>(12, false);
+
 	GaugeUI hpGauge;
 	GaugeUI mpGauge;
 
 	//防御力ダウンフィールド
 	DefenseField m_defenseField;
+
+	//マップごとの敵生成
+	void SpawnEnemies(int mapID);
+
+	//敵HPゲージ生成
+	void CreateEnemyGauge(Enemy* enemy);
 
 public:
 
@@ -81,6 +93,18 @@ private:
 	//ゲームメニュー
 	GameMenu m_gameMenu;
 
+	// ゲームオーバー画面
+	GameOverUI m_gameOverUI;
+
+	// ゲームクリア画面
+	GameClearUI m_gameClearUI;
+
+	// ゲームオーバー中か
+	bool m_isGameOver = false;
+
+	// ゲームクリア中か
+	bool m_isGameClear = false;
+
 public:
 	static Scene& GetInstance()
 	{
@@ -88,6 +112,10 @@ public:
 		return instance;
 	}
 
+	void DrawTransition(int mapID, const Math::Vector2& cameraPos)
+	{
+		m_map.DrawTransition(mapID, cameraPos);
+	}
 
 };
 

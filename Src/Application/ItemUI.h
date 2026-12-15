@@ -47,6 +47,9 @@ public:
     // ‰Šú‰»
     void Init();
 
+    //‰ğ•ú
+    void Release();
+
     // XV
     void Update();
 
