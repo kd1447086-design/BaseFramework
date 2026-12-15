@@ -63,8 +63,10 @@ void SkillChangeUI::Update(Player& player)
 
 	if (skillCount <= 0)return;
 
-	//上のスキル
-	if (GetAsyncKeyState(VK_UP) & 0x0001)
+	// Wキー（上）
+	bool currentW = (GetAsyncKeyState('W') & 0x8000) != 0;
+
+	if (currentW && !m_prevW)
 	{
 		m_selectedIndex--;
 
@@ -76,8 +78,13 @@ void SkillChangeUI::Update(Player& player)
 		m_message.clear();
 	}
 
-	//下のスキル
-	if (GetAsyncKeyState(VK_DOWN) & 0x0001)
+	m_prevW = currentW;
+
+
+	// Sキー（下）
+	bool currentS = (GetAsyncKeyState('S') & 0x8000) != 0;
+
+	if (currentS && !m_prevS)
 	{
 		m_selectedIndex++;
 
@@ -89,6 +96,26 @@ void SkillChangeUI::Update(Player& player)
 		m_message.clear();
 	}
 
+	m_prevS = currentS;
+
+	// 選択位置を中央に固定するスクロール
+	m_scrollOffset = m_selectedIndex - 4;
+
+	if (m_scrollOffset < 0)
+	{
+		m_scrollOffset = 0;
+	}
+
+	if (m_scrollOffset > skillCount - 8)
+	{
+		m_scrollOffset = skillCount - 8;
+	}
+
+	if (m_scrollOffset < 0)
+	{
+		m_scrollOffset = 0;
+	}
+
 	//スキル変更決定
 	if (GetAsyncKeyState(VK_RETURN) & 0x0001)
 	{
@@ -97,12 +124,6 @@ void SkillChangeUI::Update(Player& player)
 		if (player.GetEquippedSkill(m_selectedSlot) == skill)
 		{
 			m_message = "すでに装備されています";
-			return;
-		}
-
-		if (player.GetEquippedSkill(m_selectedSlot == 1 ? 2 : 1) == skill)
-		{
-			m_message = "もう片方の枠に装備されています";
 			return;
 		}
 
@@ -154,19 +175,19 @@ void SkillChangeUI::Draw(const Player& player)
 	std::string slot2 = (m_selectedSlot == 2) ? "> R : SKILL 2" : "  R : SKILL 2";
 
 	KdShaderManager::GetInstance().m_spriteShader.DrawString(
-		-350, 90, slot1.c_str(),
+		-400, 90, slot1.c_str(),
 		Math::Color(1, 1, 0, 1)
 	);
 
 	KdShaderManager::GetInstance().m_spriteShader.DrawString(
-		-350, 40, slot2.c_str(),
+		-400, 40, slot2.c_str(),
 		Math::Color(1, 1, 0, 1)
 	);
 
 	//習得済みスキル一覧
 	int skillCount = player.GetLearnedSkillCount();
 
-	for (int i = 0; i < skillCount; i++)
+	for (int i = m_scrollOffset;i < skillCount && i < m_scrollOffset + 8;i++)
 	{
 		SkillID skill = player.GetLearnedSkill(i);
 		SkillData data = GetSkillData(skill);
@@ -184,16 +205,22 @@ void SkillChangeUI::Draw(const Player& player)
 			text = "  " + text;
 		}
 
+		// 表示上の順番
+		int displayIndex = i - m_scrollOffset;
+
+		// Y座標
+		int posY = 120 - displayIndex * 35;
+
 		KdShaderManager::GetInstance().m_spriteShader.DrawString(
-			-100, 100 - i * 45, text.c_str(),
+			-100, posY, text.c_str(),
 			Math::Color(1, 1, 1, 1)
 		);
 	}
 
 	//操作説明
 	KdShaderManager::GetInstance().m_spriteShader.DrawString(
-		-350, -230,
-		"UP / DOWN : SELECT    ENTER : DECIDE    BACKSPACE : CANCEL",
+		-300, -230,
+		"UP / DOWN : SELECT    ENTER : DECIDE\nBACKSPACE : CANCEL",
 		Math::Color(0.8f, 0.8f, 0.8f, 1)
 	);
 
@@ -201,7 +228,7 @@ void SkillChangeUI::Draw(const Player& player)
 	if (!m_message.empty())
 	{
 		KdShaderManager::GetInstance().m_spriteShader.DrawString(
-			-100, -170, m_message.c_str(),
+			-100, -175, m_message.c_str(),
 			Math::Color(1, 0.7f, 0.3f, 1)
 		);
 	}

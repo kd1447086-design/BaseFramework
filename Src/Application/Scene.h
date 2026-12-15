@@ -67,6 +67,8 @@ private:
 
 	SkillChangeUI m_skillChangeUI;
 
+	TitleUI m_TitleUI;
+
 public:
 
 	// ‰Šúİ’è

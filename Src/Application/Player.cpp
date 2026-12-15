@@ -93,7 +93,25 @@ void Player::Init(CharacterID id)
 	m_EquippedSkill1 = SkillID::None;
 	m_EquippedSkill2 = SkillID::None;
 
-	std::vector<SkillID>initialSkills = GetInitialSkills(id);
+	//std::vector<SkillID>initialSkills = GetInitialSkills(id);
+
+	std::vector<SkillID> initialSkills =
+	{
+		SkillID::Heal,
+		SkillID::AreaHeal,
+		SkillID::Fire,
+		SkillID::FireBlast,
+		SkillID::Water,
+		SkillID::WaterBlast,
+		SkillID::Ice,
+		SkillID::IceBlast,
+		SkillID::Earth,
+		SkillID::EarthBlast,
+		SkillID::Thunder,
+		SkillID::ThunderBlast,
+		SkillID::AttackUp,
+		SkillID::DefenseDown
+	};
 
 	for (int i = 0; i < initialSkills.size(); i++)
 	{
@@ -360,44 +378,6 @@ SkillID Player::GetLearnedSkill(int index) const
 	return m_LearnedSkill[index];
 }
 
-// MP40を消費してスキルを変更
-bool Player::ChangeEquippedSkill(int slot, SkillID skill)
-{
-	// スロット確認
-	if (slot != 1 && slot != 2)
-	{
-		return false;
-	}
-
-	// 習得していないスキルは変更不可
-	if (!HasSkill(skill))
-	{
-		return false;
-	}
-
-	// 現在と同じスキルなら変更不要
-	if (GetEquippedSkill(slot) == skill)
-	{
-		return false;
-	}
-
-	// もう片方の枠と重複していないか確認
-	int otherSlot = (slot == 1) ? 2 : 1;
-
-	if (GetEquippedSkill(otherSlot) == skill)
-	{
-		return false;
-	}
-
-	// MP40を消費
-	if (!ConsumeMP(40))
-	{
-		return false;
-	}
-
-	// 装備変更
-	return EquipSkill(slot, skill);
-}
 bool Player::ChangeEquippedSkill(int slot, SkillID skill)
 {
 	// スロット番号チェック
