@@ -34,6 +34,19 @@ private:
     //現在付与されている属性
     SkillElement m_AppliedElement = SkillElement::None;
 
+    //鈍足状態
+    bool m_isSlowed = false;
+
+    //鈍足の残り時間
+    float m_SlowTimer = 0.0f;
+
+    //鈍足中の移動速度
+    float m_SlowMoveSpeed = 40.0f;
+
+    //鈍足前の移動速度
+    float m_OriginalMoveSpeed = 80.0f;
+    
+
 public:
 
     Enemy();
@@ -80,5 +93,14 @@ public:
 
     //元素反応の判定と追加ダメージ
     int CheckElementReaction(SkillElement element);
+
+    //鈍足を適用
+    void ApplySlow(float duration);
+
+    //鈍足を解除
+    void ResetSlow();
+
+    //鈍足状態を更新
+    void UpdateSlow(float deltaTime);
 
 };

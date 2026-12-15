@@ -257,3 +257,49 @@ int Enemy::CheckElementReaction(SkillElement element)
 
     return 0;
 }
+
+//鈍足を適用
+void Enemy::ApplySlow(float duration)
+{
+    if (duration <= 0.0f)
+        return;
+
+    //初回だけ通常速度を保存
+    if (!m_isSlowed)
+    {
+        m_OriginalMoveSpeed = GetMoveSpeed();
+        m_isSlowed = true;
+    }
+
+    m_SlowTimer = duration;
+
+    //鈍足中の移動速度を設定
+    SetMoveSpeed(m_OriginalMoveSpeed * 0.5f);
+}
+
+//鈍足を解除
+void Enemy::ResetSlow()
+{
+    if (!m_isSlowed)
+        return;
+
+    SetMoveSpeed(m_OriginalMoveSpeed);
+
+    m_isSlowed = false;
+    m_SlowTimer = 0.0f;
+
+}
+
+//鈍足状態を更新
+void Enemy::UpdateSlow(float deltaTime)
+{
+    if (!m_isSlowed)
+        return;
+
+    m_SlowTimer -= deltaTime;
+
+    if (m_SlowTimer <= 0.0f)
+    {
+        ResetSlow();
+    }
+}
