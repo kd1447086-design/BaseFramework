@@ -334,6 +334,12 @@ private:
 
 	//接続位置に表示させる扉
 	KdTexture m_doorTex;
+	KdTexture m_frontdoor;			  //正面ドア
+	KdTexture m_Gfrontdoor;			  //瓦礫で防がれた正面ドア
+	KdTexture m_slidingdoor;		  //横向きドア
+	KdTexture m_Gslidingdoor;		  //瓦礫で防がれた横向きドア
+	KdTexture m_angleddoor;			  //斜め横ドア
+	KdTexture m_Gangleddoor;		  //瓦礫で防がれた斜め横ドア
 
 	//=====================================================================
 	//マップ内の画像　　　　　　ここまで
