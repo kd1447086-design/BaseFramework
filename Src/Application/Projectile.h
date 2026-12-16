@@ -11,7 +11,7 @@ class Projectile
 {
 public:
 	//初期化
-	void Init(const Math::Vector2& pos, const Math::Vector2& m_direction, int damage, SkillElement element, float size = 16.0f, float lifeTime = 3.0f, bool piercing = false);
+	void Init(const Math::Vector2& pos, const Math::Vector2& m_direction, int damage, SkillElement element, SkillID skillID, float size = 16.0f, float lifeTime = 3.0f, bool piercing = false);
 
 	//更新
 	void Update(float deltaTime);
@@ -37,6 +37,10 @@ public:
 	void registerHit(const Enemy* enemy);
 
 private:
+	SkillID m_SkillID = SkillID::None;
+
+	//弾の画像
+	KdTexture m_texture;
 
 	//ワールド座標
 	Math::Vector2 m_pos = { 0.0f,0.0f };

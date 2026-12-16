@@ -297,6 +297,9 @@ private:
 	//道用タイル
 	KdTexture m_roadTex;
 
+	//背景用タイル
+	KdTexture m_BackgroundTex;
+
 	//追加画像
 	KdTexture m_bed;				  //ベッド
 	KdTexture m_Bbed;				  //ボロボロのベッド

@@ -55,6 +55,20 @@ private:
     //凍結の残り時間
     float m_FreezeTimer = 0.0f;
 
+    //ボスかどうか
+    bool m_isBoss = false;
+    
+    //敵専用テクスチャ
+    KdTexture m_EnemyTexture;
+
+    //敵画像の1コマのサイズ
+    int m_EnemySpriteWidth = 192;
+    int m_EnemySpriteHeight = 256;
+
+    //敵のアニメーション
+    int m_EnemyAnimFrame = 0;
+    float m_EnemyAnimTimer = 0.0f;
+
 public:
 
     Enemy();
@@ -152,5 +166,14 @@ public:
 
     //土と水の泥沼反応
     bool CheckMuddySwampReaction(SkillElement element, float duraction);
+
+    //ボス設定
+    void SetBoss(bool isBoss);
+
+    //ボス判定
+    bool IsBoss()const;
+
+    //敵の描画
+    void Draw(const Math::Vector2& cameraPos);
 
 };

@@ -13,7 +13,7 @@ void GameClearUI::Init()
     m_prevF = false;
 
     // 背景画像を読み込む
-    m_backgroundTex.Load("texture/GameClear.png");
+    m_backgroundTex.Load("texture/ゲームクリア.png");
 }
 
 // 更新

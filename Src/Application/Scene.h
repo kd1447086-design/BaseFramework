@@ -69,6 +69,30 @@ private:
 
 	TitleUI m_TitleUI;
 
+	//タイトル画面を表示しているか
+	bool m_isTitle = true;
+
+	//通常攻撃の再生状態
+	bool m_wasPlayerAttackActive = false;
+
+	//パリィ成功エフェクト
+	bool m_isParryEffectPlaying = false;
+	float m_parryEffectTimer = 0.0f;
+	Math::Vector2 m_parryEffectPos = { 0, 0 };
+	KdTexture m_parryEffectTex;
+
+	//水属性スキルのエフェクト
+	bool m_isWaterEffectPlaying = false;
+	float m_waterEffectTimer = 0.0f;
+	float m_waterEffectDuration = 0.8f;
+
+	std::vector<Math::Vector2> m_waterEffectPositions;
+
+	SkillID m_waterEffectSkillID = SkillID::None;
+
+	KdTexture m_waterEffectTex;
+	KdTexture m_waterBlastEffectTex;
+
 public:
 
 	// 初期設定

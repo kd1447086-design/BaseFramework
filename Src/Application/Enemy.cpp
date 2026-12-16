@@ -1,4 +1,5 @@
 #include "Enemy.h"
+#include "Player.h"
 
 #include <cmath>
 #include <stdexcept>
@@ -435,4 +436,33 @@ bool Enemy::CheckShockReaction(SkillElement element, float duration)
     }
 
     return false;
+}
+//ボス設定
+void Enemy::SetBoss(bool isBoss)
+{
+    m_isBoss = isBoss;
+
+    if (m_isBoss)
+    {
+        //ボスの基本ステータス
+        SetSize(64.0f, 96.0f);
+        SetDrawSize(200.0f, 200.0f);
+        SetMaxHP(150);
+        SetHP(150);
+        SetMoveSpeed(80.0f);
+
+        SetAttackPower(30);
+        m_DefensePower = 5;
+        m_OriginalDefense = 5;
+
+        SetSearchRange(700.0f);
+        SetAttackRange(60.0f);
+
+    }
+}
+
+//ボス判定
+bool Enemy::IsBoss()const
+{
+    return m_isBoss;
 }

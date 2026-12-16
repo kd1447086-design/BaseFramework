@@ -179,6 +179,8 @@
     <ClInclude Include="Src\Application\Lv.h" />
     <ClInclude Include="Src\Application\map.h" />
     <ClInclude Include="Src\Application\MapTransition.h" />
+    <ClInclude Include="Src\Application\Particle.h" />
+    <ClInclude Include="Src\Application\ParticleEffect.h" />
     <ClInclude Include="Src\Application\Party.h" />
     <ClInclude Include="Src\Application\Player.h" />
     <ClInclude Include="Src\Application\Projectile.h" />
@@ -235,6 +237,8 @@
     <ClCompile Include="Src\Application\Lv.cpp" />
     <ClCompile Include="Src\Application\map.cpp" />
     <ClCompile Include="Src\Application\MapTransition.cpp" />
+    <ClCompile Include="Src\Application\Particle.cpp" />
+    <ClCompile Include="Src\Application\ParticleEffect.cpp" />
     <ClCompile Include="Src\Application\Party.cpp" />
     <ClCompile Include="Src\Application\Player.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>

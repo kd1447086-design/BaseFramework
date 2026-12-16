@@ -15,7 +15,7 @@ void GameOverUI::Init()
     m_prevF = false;
 
     // 背景画像を読み込む
-    m_backgroundTex.Load("texture/GameOver.png");
+    m_backgroundTex.Load("texture/ゲームオーバー.png");
 }
 
 // 更新
