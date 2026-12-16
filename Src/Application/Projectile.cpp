@@ -6,9 +6,16 @@
 #include <stdexcept>
 
 //初期化
-void Projectile::Init(const Math::Vector2& pos, const Math::Vector2& direction, int damage, SkillElement element, float size, float lifeTime, bool piercing)
+void Projectile::Init(
+	const Math::Vector2& pos,
+	const Math::Vector2& direction,
+	int damage,
+	SkillElement element,
+	SkillID skillID,
+	float size,
+	float lifeTime,
+	bool piercing)
 {
-
 	//方向ベクトルを正規化
 	float length = std::sqrt(direction.x * direction.x + direction.y * direction.y);
 
@@ -25,6 +32,55 @@ void Projectile::Init(const Math::Vector2& pos, const Math::Vector2& direction, 
 
 	m_Damage = damage;
 	m_Element = element;
+	m_SkillID = skillID;
+
+	//属性に応じた弾の画像を読み込む
+	switch (m_SkillID)
+	{
+	case SkillID::Fire:
+		m_texture.Load("Texture/プレイヤー攻撃画像/フレイム.png");
+		break;
+
+	case SkillID::FireBlast:
+		m_texture.Load("Texture/プレイヤー攻撃画像/紅蓮.png");
+		break;
+
+	case SkillID::Ice:
+		m_texture.Load("Texture/プレイヤー攻撃画像/アイスランス.png");
+		break;
+
+	case SkillID::IceBlast:
+		m_texture.Load("Texture/プレイヤー攻撃画像/アイスブラスト.png");
+		break;
+
+	case SkillID::Water:
+		m_texture.Load("Texture/プレイヤー攻撃画像/流撃.png");
+		break;
+
+	case SkillID::WaterBlast:
+		m_texture.Load("Texture/プレイヤー攻撃画像/ウォーターブラスト.png");
+		break;
+
+	case SkillID::Earth:
+		m_texture.Load("Texture/プレイヤー攻撃画像/ロックブレイク.png");
+		break;
+
+	case SkillID::EarthBlast:
+		m_texture.Load("Texture/プレイヤー攻撃画像/アースエイジ.png");
+		break;
+
+	case SkillID::Thunder:
+		m_texture.Load("Texture/プレイヤー攻撃画像/サンダーボルト.png");
+		break;
+
+	case SkillID::ThunderBlast:
+		m_texture.Load("Texture/プレイヤー攻撃画像/チェインライトニング.png");
+		break;
+
+	default:
+		m_texture.Load("Texture/プレイヤー攻撃画像/フレイム.png");
+		break;
+	}
 
 	m_Size = size;
 	m_LifeTime = lifeTime;
@@ -126,9 +182,21 @@ void Projectile::Draw(const Math::Vector2& cameraPos)
 			break;
 		}
 	}
+	//進行方向から回転角度を計算（度数法）
+	float angle = atan2f(m_direction.y, m_direction.x)
+		* 180.0f / 3.14159265f;
 
-	SHADER.m_spriteShader.DrawCircle(drawX, drawY, static_cast<int>(m_Size), &color, true);
-
+	//弾の画像を進行方向に合わせて回転
+	SHADER.m_spriteShader.DrawTexRot(
+		&m_texture,
+		drawX,
+		drawY,
+		static_cast<int>(m_Size * 2.5f),
+		static_cast<int>(m_Size * 2.5f),
+		angle,
+		nullptr,
+		nullptr
+	);
 }
 
 //終了

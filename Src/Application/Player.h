@@ -99,6 +99,12 @@ public:
 
 	void StartAttack();
 
+	//通常攻撃のコンボの段数を取得（最大３段）
+	int GetAttackComboStep()const
+	{
+		return m_attackComboStep;
+	}
+
 	void StartDodge();
 
 	bool CanHitTarget(int targetID) const;
@@ -122,6 +128,8 @@ public:
 	//硬直時間（秒）
 	float m_AttackMoveLockDuraction = 0.15f;
 	float m_ParryMoveLockDuraction = 0.20f;
+
+	SkillID m_ProjectileSkillID = SkillID::None;
 
 	// -------------------------
 	// アニメーション
@@ -188,16 +196,30 @@ public:
 	bool ConsumeDefenseDownRequest(float& duration);
 
 	//飛び道具生成要求の取得
-	bool ConsumeProjectileRequest(Math::Vector2& direction, int& damage, SkillElement& element, float& size, float& lifeTime, bool& piercing);
+	bool ConsumeProjectileRequest(
+		Math::Vector2& direction,
+		int& damage,
+		SkillElement& element,
+		SkillID& skillID,
+		float& size,
+		float& lifeTime,
+		bool& piercing
+	);
 
 	//全体攻撃要求の取得
-	bool ConsumeAllEnemyAttackRequest(int& damage, SkillElement& element);
-
+	bool ConsumeAllEnemyAttackRequest(
+		int& damage,
+		SkillElement& element,
+		SkillID& skillID,
+		float& range
+	);
 	//エリアヒール要求の取得
 	bool ConsumeAreaHealRequest();
 
 	//土属性攻撃要求を取得
 	bool ConsumeEarthAttackRequest(int& damage, SkillElement& element, float& range);
+
+	void SetDrawSize(float width, float height);
 
 	//↑　public
 protected:
@@ -243,6 +265,9 @@ private:
 
 	float m_Width = 32.0f;
 	float m_Height = 48.0f;
+
+	float m_DrawWidth = 100.0f;
+	float m_DrawHeight = 100.0f;
 
 	// 足元の当たり判定
 	float m_hitWidth = 40.0f;
@@ -307,6 +332,22 @@ private:
 	Animation m_Animation;
 
 	// -------------------------
+	// 通常攻撃コンボ
+	// -------------------------
+
+	//現在のコンボ段数　０は攻撃していない
+	int m_attackComboStep = 0;
+
+	//次の攻撃を予約しているか 次の攻撃を繰り出したか
+	bool m_attackComboQueued = false;
+
+	//次の攻撃入力を受け付けているか 
+	bool m_attackComboInputOpen = false;
+
+	//コンボの各段階を開始
+	void BeginAttackComboStep();
+
+	// -------------------------
 	// 当たり判定
 	// -------------------------
 
@@ -325,8 +366,8 @@ private:
 
 	//パリィタイマーを０に
 	float m_parryTimer = 0.0f;
-	//パリィは0.2秒間のみ
-	float m_parryDuration = 1.0f;
+	//パリィは2.0秒間のみ
+	float m_parryDuration = 2.0f;
 
 	//パリィのクールタイム
 	float m_parryCooldown = 2.0f;
@@ -389,6 +430,9 @@ private:
 	
 	//全体攻撃要求
 	bool m_AllEnemyAttackRequested = false;
+
+	SkillID m_AllEnemyAttackSkillID = SkillID::None;
+	float m_AllEnemyAttackRange = 0.0f;
 
 	Math::Vector2 m_ProjectileDirection = { 0.0f,0.0f };
 

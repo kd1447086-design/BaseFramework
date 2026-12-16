@@ -79,7 +79,7 @@ void Player::Init(CharacterID id)
 	m_DefenseDamageRate = 0.5f;
 
 	m_parryTimer = 0.0f;
-	m_parryDuration = 1.0f;
+	m_parryDuration = 2.0f;
 
 	m_parryCooldown = 2.0f;
 	m_parryCooldownTimer = 0.0f;
@@ -536,6 +536,7 @@ bool Player::UseSkill(int slot)
 	case SkillID::Fire:
 	{
 		m_ProjectileRequested = true;
+		m_ProjectileSkillID = skill;
 
 		//発射方向
 		switch (m_direction)
@@ -570,6 +571,7 @@ bool Player::UseSkill(int slot)
 	case SkillID::FireBlast:
 	{
 		m_ProjectileRequested = true;
+		m_ProjectileSkillID = skill;
 
 		m_ProjectileDirection = { 0.0f,0.0f };
 
@@ -614,6 +616,7 @@ bool Player::UseSkill(int slot)
 	case SkillID::Ice:
 	{
 		m_ProjectileRequested = true;
+		m_ProjectileSkillID = skill;
 
 		//発射方向
 		switch (m_direction)
@@ -648,6 +651,7 @@ bool Player::UseSkill(int slot)
 	case SkillID::IceBlast:
 	{
 		m_ProjectileRequested = true;
+		m_ProjectileSkillID = skill;
 
 		switch (m_direction)
 		{
@@ -693,6 +697,7 @@ bool Player::UseSkill(int slot)
 	case SkillID::ThunderBlast:
 	{
 		m_ProjectileRequested = true;
+		m_ProjectileSkillID = skill;
 
 		//発射方向
 		switch (m_direction)
@@ -739,7 +744,8 @@ bool Player::UseSkill(int slot)
 	case SkillID::Water:
 	{
 		m_AllEnemyAttackRequested = true;
-
+		m_AllEnemyAttackSkillID = skill;
+		m_AllEnemyAttackRange = 250.0f;
 		m_ProjectileDamage = static_cast<int>(m_Attack * data.powerRate);
 		m_ProjectileElement = data.element;
 
@@ -749,7 +755,8 @@ bool Player::UseSkill(int slot)
 	case SkillID::WaterBlast:
 	{
 		m_AllEnemyAttackRequested = true;
-
+		m_AllEnemyAttackSkillID = skill;
+		m_AllEnemyAttackRange = 450.0f;
 		m_ProjectileDamage = static_cast<int>(m_Attack * data.powerRate);
 		m_ProjectileElement = data.element;
 
@@ -926,16 +933,58 @@ int Player::GetDirection()const
 }
 
 // -------------------------
+// コンボ攻撃開始
+// -------------------------
+
+void Player::BeginAttackComboStep()
+{
+	m_State = CharacterState::Attack;
+
+	//移動硬直開始
+	m_MoveLockTimer = m_AttackMoveLockDuraction;
+
+	//攻撃判定をリセット
+	m_AttackHitBox.SetActive(false);
+
+	//攻撃対象をリセット
+	m_HitTargets.clear();
+
+	//次の攻撃入力を一旦閉じる
+	m_attackComboInputOpen = false;
+
+	//攻撃アニメーション
+	SetAnimation(60, 1.0f / 60.0f, false);
+
+	AddAnimationEvent(
+		15, AnimationEventType::AttackOn);
+
+	AddAnimationEvent(
+		30, AnimationEventType::AttackOff);
+}
+
+// -------------------------
 // 攻撃
 // -------------------------
 
 void Player::StartAttack()
 {
+	//死亡・被弾・回避中は攻撃できない
 	if (m_State == CharacterState::Dead ||
 		m_State == CharacterState::Damage ||
-		m_State == CharacterState::Dodge ||
-		m_State == CharacterState::Attack)
+		m_State == CharacterState::Dodge)
 	{
+		return;
+	}
+
+	//攻撃中なら次の段階を予約
+	if (m_State == CharacterState::Attack)
+	{
+		if (m_attackComboInputOpen &&
+			m_attackComboStep < 3)
+		{
+			m_attackComboQueued = true;
+		}
+
 		return;
 	}
 
@@ -947,22 +996,11 @@ void Player::StartAttack()
 		m_DashLocked = true;
 	}
 
-	m_State = CharacterState::Attack;
+	//1段目から開始
+	m_attackComboStep = 1;
+	m_attackComboQueued = false;
 
-	//移動硬直開始
-	m_MoveLockTimer = m_AttackMoveLockDuraction;
-
-	m_AttackHitBox.SetActive(false);
-
-	m_HitTargets.clear();
-
-	SetAnimation(60, 1.0f / 60.0f, false);
-
-	AddAnimationEvent(
-		15, AnimationEventType::AttackOn);
-
-	AddAnimationEvent(
-		30, AnimationEventType::AttackOff);
+	BeginAttackComboStep();
 }
 
 // -------------------------
@@ -1078,9 +1116,28 @@ void Player::ProcessAnimationEvents(
 
 			m_Invincible = false;
 
-			if (m_State != CharacterState::Dead)
+			//次の攻撃が予約されていて、3段目未満なら続行
+			if (m_State == CharacterState::Attack &&
+				m_attackComboQueued &&
+				m_attackComboStep < 3)
 			{
-				m_State = CharacterState::Idle;
+				m_attackComboStep++;
+
+				m_attackComboQueued = false;
+
+				BeginAttackComboStep();
+			}
+			else
+			{
+				//コンボ終了
+				if (m_State != CharacterState::Dead)
+				{
+					m_State = CharacterState::Idle;
+				}
+
+				m_attackComboStep = 0;
+				m_attackComboQueued = false;
+				m_attackComboInputOpen = false;
 			}
 
 			break;
@@ -1238,6 +1295,20 @@ void Player::UpdateCommon(float deltaTime)
 
 	// イベント処理
 	ProcessAnimationEvents(events);
+
+	//コンボ入力受付時間
+	if (m_State == CharacterState::Attack)
+	{
+		int frame = m_Animation.GetCurrentFrame();
+
+		//20～45フレームの間だけ次の攻撃を受け付ける
+		m_attackComboInputOpen =
+			(frame >= 20 && frame <= 45);
+	}
+	else
+	{
+		m_attackComboInputOpen = false;
+	}
 
 	// 移動
 	if (m_State != CharacterState::Damage &&
@@ -1481,10 +1552,40 @@ void Player::Draw(const Math::Vector2& cameraPos)
 		&m_texture,
 		(int)(m_pos.x - cameraPos.x),
 		(int)(m_pos.y - cameraPos.y),
-		100,
-		100,
+		static_cast<int>(m_DrawWidth),
+		static_cast<int>(m_DrawHeight),
 		&srcRect);
+	//パリィ演出
+	if (m_isParrying)
+	{
+		//プレイヤーの画面座標
+		int px = (int)(m_pos.x - cameraPos.x);
+		int py = (int)(m_pos.y - cameraPos.y);
 
+		//プレイヤーの向いている方向に表示位置をずらす
+		int effectX = px;
+		int effectY = py;
+
+		switch (m_direction)
+		{
+		case Direction::Up:
+			effectY += 65;
+			break;
+
+		case Direction::Down:
+			effectY -= 65;
+			break;
+
+		case Direction::Left:
+			effectX -= 55;
+			break;
+
+		case Direction::Right:
+			effectX += 55;
+			break;
+		}
+
+	}
 	
 	//プレイヤーの状態判定
 	const char* stateText = "";
@@ -1527,29 +1628,18 @@ void Player::Draw(const Math::Vector2& cameraPos)
 		}
 	}
 	SHADER.m_spriteShader.DrawString(-600, 300, stateText, Math::Vector4(1, 1, 1, 1));
-	
-	//攻撃判定のデバッグ表示
-	if (m_AttackHitBox.IsActive())
+
+}
+
+void Player::SetDrawSize(float width, float height)
+{
+	if (!std::isfinite(width) || !std::isfinite(height) || width <= 0.0f || height <= 0.0f)
 	{
-		Math::Color testcolor(1, 0, 0, 1);
-
-		SHADER.m_spriteShader.DrawBox(
-			0, 0, 50, 50,
-			&testcolor,
-			true
-		);
-		/*
-		Math::Color hitBoxColor(1, 0, 0, 1);
-
-		int boxX = (int)(m_AttackHitBox.GetX() + m_AttackHitBox.GetWidth() / 2 - cameraPos.x);
-		int boxY = (int)(m_AttackHitBox.GetY() + m_AttackHitBox.GetHeight() / 2 - cameraPos.y);
-
-		SHADER.m_spriteShader.DrawBox((int)(m_AttackHitBox.GetX() - cameraPos.x), (int)(m_AttackHitBox.GetY() - cameraPos.y), (int)(m_AttackHitBox.GetWidth() / 2), (int)(m_AttackHitBox.GetHeight() / 2), &hitBoxColor, false);
-		*/
+		throw std::invalid_argument("Player: Invalid draw size");
 	}
 
-
-
+	m_DrawWidth = width;
+	m_DrawHeight = height;
 }
 
 // -------------------------
@@ -1640,26 +1730,38 @@ CharacterID Player::GetCharacterID()const
 	return m_characterID;
 }
 
-bool Player::ConsumeProjectileRequest(Math::Vector2& direction, int& damage, SkillElement& element, float& size, float& lifeTime, bool& piercing)
+bool Player::ConsumeProjectileRequest(
+    Math::Vector2& direction,
+    int& damage,
+    SkillElement& element,
+    SkillID& skillID,
+    float& size,
+    float& lifeTime,
+    bool& piercing)
 {
-	if (!m_ProjectileRequested)
-	{
-		return false;
-	}
+    if (!m_ProjectileRequested)
+    {
+        return false;
+    }
 
-	m_ProjectileRequested = false;
+    m_ProjectileRequested = false;
 
-	direction = m_ProjectileDirection;
-	damage    = m_ProjectileDamage;
-	element   = m_ProjectileElement;
-	size      = m_ProjectileSize;
-	lifeTime  = m_ProjectileLifeTime;
-	piercing  = m_ProjectilePiercing;
+    direction = m_ProjectileDirection;
+    damage = m_ProjectileDamage;
+    element = m_ProjectileElement;
+    skillID = m_ProjectileSkillID;
+    size = m_ProjectileSize;
+    lifeTime = m_ProjectileLifeTime;
+    piercing = m_ProjectilePiercing;
 
-	return true;
+    return true;
 }
 
-bool Player::ConsumeAllEnemyAttackRequest(int& damage, SkillElement& element)
+bool Player::ConsumeAllEnemyAttackRequest(
+	int& damage,
+	SkillElement& element,
+	SkillID& skillID,
+	float& range)
 {
 	if (!m_AllEnemyAttackRequested)
 	{
@@ -1670,9 +1772,10 @@ bool Player::ConsumeAllEnemyAttackRequest(int& damage, SkillElement& element)
 
 	damage = m_ProjectileDamage;
 	element = m_ProjectileElement;
+	skillID = m_AllEnemyAttackSkillID;
+	range = m_AllEnemyAttackRange;
 
 	return true;
-
 }
 
 bool Player::ConsumeAreaHealRequest()

@@ -38,6 +38,7 @@ private:
     // マウスがメニュー項目上にあるか
     bool m_isMouseOnMenu = false;
 
+    bool m_ignoreInput = false;
 
 public:
     void Init();

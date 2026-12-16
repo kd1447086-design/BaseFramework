@@ -42,7 +42,6 @@
     <ClCompile Include="Src\Application\Party.cpp" />
     <ClCompile Include="Src\Application\Player.cpp" />
     <ClCompile Include="Src\Application\DefenseField.cpp" />
-    <ClCompile Include="Src\Application\Projectile.cpp" />
     <ClCompile Include="Src\Application\Lv.cpp" />
     <ClCompile Include="Src\Application\GameClearUI.cpp" />
     <ClCompile Include="Src\Application\gamemenu.cpp" />
@@ -54,6 +53,9 @@
     <ClCompile Include="Src\Application\QuestUI.cpp" />
     <ClCompile Include="Src\Application\BGM.cpp" />
     <ClCompile Include="Src\Application\SkillChangeUI.cpp" />
+    <ClCompile Include="Src\Application\ParticleEffect.cpp" />
+    <ClCompile Include="Src\Application\Projectile.cpp" />
+    <ClCompile Include="Src\Application\Particle.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Library\imgui\imconfig.h" />
@@ -104,7 +106,6 @@
     <ClInclude Include="Src\Application\Party.h" />
     <ClInclude Include="Src\Application\Skill.h" />
     <ClInclude Include="Src\Application\DefenseField.h" />
-    <ClInclude Include="Src\Application\Projectile.h" />
     <ClInclude Include="Src\Application\Lv.h" />
     <ClInclude Include="Src\Application\GameClearUI.h" />
     <ClInclude Include="Src\Application\GameMenu.h" />
@@ -118,6 +119,9 @@
     <ClInclude Include="Src\Application\BGM.h" />
     <ClInclude Include="Src\Application\SkillChangeUI.h" />
     <ClInclude Include="Src\Application\SkillUI.h" />
+    <ClInclude Include="Src\Application\ParticleEffect.h" />
+    <ClInclude Include="Src\Application\Particle.h" />
+    <ClInclude Include="Src\Application\Projectile.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Src\System\Shader\EffectShader\inc_KdEffectShader.hlsli" />

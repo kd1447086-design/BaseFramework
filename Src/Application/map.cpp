@@ -163,7 +163,8 @@ void Map::Init()
 	m_floortile_14.Load("texture/‚P–Ê/°ƒ^ƒCƒ‹‚P‚S.png");
 	m_floortile_15.Load("texture/‚P–Ê/°ƒ^ƒCƒ‹‚P‚T.png");
 	m_floortile_16.Load("texture/‚P–Ê/°ƒ^ƒCƒ‹‚P‚U.png");
-
+	//’n‰º{İ”wŒi
+	m_BackgroundTex.Load("texture/’n‰º{İ”wŒi‰æ.png");
 
 	m_roadTex.Load("texture/‚²‚İ‚ÌR.png");
 
@@ -277,6 +278,21 @@ void Map::Update()
 //===================================================================
 void Map::Draw(int mapID, const Math::Vector2& cameraPos)
 {
+	//”wŒi‚ğƒ^ƒCƒ‹ó‚É•~‚«‹l‚ß‚é
+	for (int y = -360; y <= 360; y += 100)
+	{
+		for (int x = -740; x <= 740; x += 100)
+		{
+			SHADER.m_spriteShader.DrawTex(
+				&m_BackgroundTex,
+				x,
+				y,
+				100,
+				100
+			);
+		}
+	}
+
 	//°‚ğ•`‰æ
 	DrawFloors(mapID, cameraPos);
 
@@ -301,21 +317,6 @@ void Map::Draw(int mapID, const Math::Vector2& cameraPos)
 	//ƒIƒuƒWƒFƒNƒg‚ğ•`‰æ
 	DrawObjects(mapID, cameraPos);
 
-	//Ú‘±”à‚Ì•`‰æ
-	/*
-	if (mapID == 0)
-	{
-		SHADER.m_spriteShader.DrawTex(&m_doorTex, 450 - (int)cameraPos.x, -50 - (int)cameraPos.y, 100, 100);
-	}
-	if (mapID == 1)
-	{
-		SHADER.m_spriteShader.DrawTex(&m_doorTex, 875 - (int)cameraPos.x, 0 - (int)cameraPos.y, 100, 100);
-	}
-	if (mapID == 2)
-	{
-		SHADER.m_spriteShader.DrawTex(&m_doorTex, -875 - (int)cameraPos.x, 0 - (int)cameraPos.y, 100, 100);
-	}
-	*/
 }
 
 void Map::DrawRoads(int mapID, const Math::Vector2& cameraPos)
@@ -479,6 +480,25 @@ void Map::DrawFloors(int mapID, const Math::Vector2& cameraPos)
 		floortiles[8],  //9
 		floortiles[13], //14
 	};
+
+	//”wŒiƒ^ƒCƒ‹i‰¼j
+	KdTexture* backgroundTile = &m_floortile_1;
+
+	//°‚ª‚È‚¢ƒ}ƒX‚É‚à”wŒi‚ğ•`‰æ
+	for (int y = 0; y < m_mapData[mapID].size(); y++)
+	{
+		for (int x = 0; x < m_mapData[mapID][y].size(); x++)
+		{
+			if (m_mapData[mapID][y][x] == 0)
+			{
+				int startX = -(int)m_mapData[mapID][y].size() * 50 + 50;
+				int startY = -(int)m_mapData[mapID].size() * 50 + 50;
+
+				DrawFloor(backgroundTile, startX + x * 100, startY + y * 100);
+			}
+		}
+	}
+
 	//°ƒ^ƒCƒ‹‚ğ•~‚«‹l‚ß‚é
 	for (int y = 0; y < m_mapData[mapID].size(); y++)
 	{
@@ -1672,7 +1692,7 @@ void Map::DrawObjects(int MapID, const Math::Vector2& cameraPos)
 //===================================================
 void Map::Release()
 {
-
+	m_BackgroundTex.Release();
 }
 
 //===================================

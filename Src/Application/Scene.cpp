@@ -12,10 +12,43 @@
 
 void Scene::Draw2D()
 {
-	m_TitleUI.Draw();
+	//水属性スキルのエフェクト
+	if (m_isWaterEffectPlaying)
+	{
+		for (const auto& effectPos : m_waterEffectPositions)
+		{
+			int x = static_cast<int>(effectPos.x - m_cameraPos.x);
+			int y = static_cast<int>(effectPos.y - m_cameraPos.y);
 
-	m_effectmanager.Draw();
+			//流撃
+			if (m_waterEffectSkillID == SkillID::Water)
+			{
+				SHADER.m_spriteShader.DrawTex(
+					&m_waterEffectTex,
+					x, y,
+					154, 295
+				);
+			}
+			//ウォーターブラスト
+			else if (m_waterEffectSkillID == SkillID::WaterBlast)
+			{
+				SHADER.m_spriteShader.DrawTex(
+					&m_waterBlastEffectTex,
+					x, y,
+					244, 176
+				);
+			}
+		}
+	}
+	//タイトル画面
+	if (m_isTitle)
+	{
+		m_TitleUI.Draw();
+		return;
+	}
+
 	m_map.Draw(m_currentMapID, m_cameraPos);
+	m_effectmanager.Draw();
 
 	//デバッグ用の接続扉を描画
 	m_map.DrawTransition(m_currentMapID, m_cameraPos);
@@ -31,6 +64,61 @@ void Scene::Draw2D()
 		projectile->Draw(m_cameraPos);
 	}
 	m_controlledPlayer->Draw(m_cameraPos);
+	//水属性スキルのエフェクト
+	if (m_isWaterEffectPlaying)
+	{
+		for (const auto& effectPos : m_waterEffectPositions)
+		{
+			int x = static_cast<int>(effectPos.x - m_cameraPos.x);
+			int y = static_cast<int>(effectPos.y - m_cameraPos.y);
+
+			//流撃
+			if (m_waterEffectSkillID == SkillID::Water)
+			{
+				SHADER.m_spriteShader.DrawTex(
+					&m_waterEffectTex,
+					x, y,
+					154, 295
+				);
+			}
+			//ウォーターブラスト
+			else if (m_waterEffectSkillID == SkillID::WaterBlast)
+			{
+				SHADER.m_spriteShader.DrawTex(
+					&m_waterBlastEffectTex,
+					x, y,
+					244, 176
+				);
+			}
+		}
+	}
+	//パリィ成功エフェクト
+	if (m_isParryEffectPlaying)
+	{
+		//現在のコマ番号（0～7）
+		int frame = static_cast<int>(m_parryEffectTimer / 0.05f);
+
+		if (frame > 7) frame = 7;
+
+		//4列×2行の画像から表示範囲を計算
+		int col = frame % 4;
+		int row = frame / 4;
+
+		Math::Rectangle srcRect;
+		srcRect.x = col * 384;
+		srcRect.y = row * 512;
+		srcRect.width = 384;
+		srcRect.height = 512;
+
+		//プレイヤーの位置に表示
+		SHADER.m_spriteShader.DrawTex(
+			&m_parryEffectTex,
+			(int)(m_parryEffectPos.x - m_cameraPos.x),
+			(int)(m_parryEffectPos.y - m_cameraPos.y),
+			240, 320,
+			&srcRect
+		);
+	}
 
 	//現在のマップにいる敵だけ描画
 	for (auto& enemy : m_enemy)
@@ -79,7 +167,43 @@ void Scene::Draw2D()
 
 void Scene::Update()
 {
-	m_TitleUI.Update();
+	//タイトル画面中
+	if (m_isTitle)
+	{
+		m_TitleUI.Update();
+
+		//決定されたらタイトル画面を終了
+		if (m_TitleUI.IsDecisionRequested())
+		{
+			int selectIndex = m_TitleUI.GetSelectIndex();
+
+			//NEW GAME
+			if (selectIndex == 0)
+			{
+				//タイトルの決定状態をリセット
+				m_TitleUI.ResetDecisionRequest();
+
+				//ゲーム全体を初期化
+				Init();
+
+				//タイトル画面を終了
+				m_isTitle = false;
+
+				return;
+			}
+
+			//QUIT
+			else if (selectIndex == 2)
+			{
+				APP.End();
+				m_TitleUI.ResetDecisionRequest();
+				return;
+			}
+		}
+
+		//タイトル画面中は本編の処理を停止
+		return;
+	}
 
 	// プレイヤーのHPが0になったらゲームオーバー
 	if (!m_isGameOver && m_controlledPlayer->GetHP() <= 0)
@@ -98,6 +222,18 @@ void Scene::Update()
 
 			// 0：リトライ
 			// 1：タイトルへ
+			if (selectIndex == 1)
+			{
+				m_isTitle = true;
+				m_isGameOver = false;
+
+				m_TitleUI.Init();
+
+				m_gameOverUI.ResetDecisionRequest();
+				m_gameOverUI.Init();
+
+				return;
+			}
 			// 選択処理は後で実装
 		}
 
@@ -108,6 +244,25 @@ void Scene::Update()
 	if (m_isGameClear)
 	{
 		m_gameClearUI.Update();
+
+		if (m_gameClearUI.IsDecisionRequested())
+		{
+			int selectIndex = m_gameClearUI.GetSelectIndex();
+
+			//RETURN TO TITLE ゲームクリアからタイトルへ
+			if (selectIndex == 0)
+			{
+				m_gameClearUI.ResetDecisionRequest();
+
+				m_isGameClear = false;
+				m_isTitle = true;
+
+				m_TitleUI.Init();
+
+				return;
+			}
+		}
+
 		return;
 	}
 	//===================================
@@ -136,9 +291,45 @@ void Scene::Update()
 		return;
 	}
 
+	//ゲームメニューの更新
+	m_gameMenu.Update();
+
+	//メニューを開いている間はゲーム内の時間を停止
+	if (m_gameMenu.IsOpen())
+	{
+		return;
+	}
+
 	m_effectmanager.Update();
 	m_map.Update();
 
+	m_effectmanager.Update();
+	m_map.Update();
+
+	//パリィ成功エフェクトのアニメーション更新
+	if (m_isParryEffectPlaying)
+	{
+		m_parryEffectTimer += 1.0f / 60.0f;
+
+		//８コマ再生終了（２．０秒）
+		if (m_parryEffectTimer >= 2.0f)
+		{
+			m_isParryEffectPlaying = false;
+			m_parryEffectTimer = 0.0f;
+		}
+	}
+	//水属性スキルのエフェクト更新
+	if (m_isWaterEffectPlaying)
+	{
+		m_waterEffectTimer += 1.0f / 60.0f;
+
+		if (m_waterEffectTimer >= m_waterEffectDuration)
+		{
+			m_isWaterEffectPlaying = false;
+			m_waterEffectTimer = 0.0f;
+			m_waterEffectSkillID = SkillID::None;
+		}
+	}
 	//マップごとの移動範囲を取得
 	float left, right, bottom, top;
 	m_map.GetMoveBounds(m_currentMapID, left, right, bottom, top);
@@ -146,12 +337,30 @@ void Scene::Update()
 	//プレイヤーに移動範囲を設定
 	m_controlledPlayer->SetMoveBounds(left, right, bottom, top);
 
-	m_controlledPlayer->Update();
+	//メニューが閉じているときだけプレイヤーを操作
+	if (!m_gameMenu.IsOpen())
+	{
+		m_controlledPlayer->Update();
+	}
+
+	//マップ１１の扉前に到達したらゲームクリア
+	if (m_currentMapID == 11)
+	{
+		Math::Vector2 playerPos = m_controlledPlayer->GetPos();
+
+		//扉前尾クリア判定エリア
+		if (playerPos.x >= -40.0f && playerPos.x <= 40.0f && playerPos.y >= -40.0f && playerPos.y <= 40.0f)
+		{
+			m_isGameClear = true;
+			return;
+		}
+	}
 
 	//飛び道具の生成要求
 	Math::Vector2 projectileDirection;
 	int projectileDamage = 0;
 	SkillElement projectileElement = SkillElement::None;
+	SkillID projectileSkillID = SkillID::None;
 
 	//エリアヒール要求
 	if (m_controlledPlayer->ConsumeAreaHealRequest())
@@ -175,14 +384,30 @@ void Scene::Update()
 	float projectileLifeTime = 3.0f;
 	bool projectilePiercing =  false;
 
-	if (m_controlledPlayer->ConsumeProjectileRequest(projectileDirection, projectileDamage, projectileElement, projectileSize, projectileLifeTime, projectilePiercing))
+	if (m_controlledPlayer->ConsumeProjectileRequest(
+		projectileDirection,
+		projectileDamage,
+		projectileElement,
+		projectileSkillID,
+		projectileSize,
+		projectileLifeTime,
+		projectilePiercing)) 
 	{
 		OutputDebugStringA("Projectile Created!\n");
 
 		//弾を要求
 		auto projectile = std::make_unique<Projectile>();
 
-		projectile->Init(m_controlledPlayer->GetPos(), projectileDirection, projectileDamage, projectileElement, projectileSize, projectileLifeTime, projectilePiercing);
+		projectile->Init(
+			m_controlledPlayer->GetPos(),
+			projectileDirection,
+			projectileDamage,
+			projectileElement,
+			projectileSkillID,
+			projectileSize,
+			projectileLifeTime,
+			projectilePiercing
+		);
 
 		m_projectile.push_back(std::move(projectile));
 	}
@@ -334,23 +559,51 @@ void Scene::Update()
 
 		enemy->Update(1.0f / 60.0f);
 	}
-	//水属性の全体攻撃要求
+	//水属性の範囲攻撃要求
 	int allEnemyDamage = 0;
 	SkillElement allEnemyElement = SkillElement::None;
+	SkillID allEnemySkillID = SkillID::None;
+	float allEnemyRange = 0.0f;
 
-	if (m_controlledPlayer->ConsumeAllEnemyAttackRequest(allEnemyDamage, allEnemyElement))
+	if (m_controlledPlayer->ConsumeAllEnemyAttackRequest(
+		allEnemyDamage,
+		allEnemyElement,
+		allEnemySkillID,
+		allEnemyRange))
 	{
-		//生存している敵全員に攻撃
+		//エフェクトの再生開始
+		m_isWaterEffectPlaying = true;
+		m_waterEffectTimer = 0.0f;
+		m_waterEffectPositions.clear();
+		m_waterEffectSkillID = allEnemySkillID;
+
+		//プレイヤーの位置を取得
+		Math::Vector2 playerPos = m_controlledPlayer->GetPos();
+
+		//範囲内の敵に攻撃
 		for (auto& enemy : m_enemy)
 		{
 			if (enemy->GetMapID() != m_currentMapID)continue;
 			if (enemy->GetHP() <= 0)continue;
-				
+
+			//敵とプレイヤーの距離を計算
+			Math::Vector2 enemyPos = enemy->GetPos();
+
+			float dx = enemyPos.x - playerPos.x;
+			float dy = enemyPos.y - playerPos.y;
+
+			float distanceSquared = dx * dx + dy * dy;
+
+			//攻撃範囲外ならスキップ
+			if (distanceSquared > allEnemyRange * allEnemyRange)
+				continue;
+			m_waterEffectPositions.push_back(enemyPos);
+
 			//防御力を考慮したダメージ計算
 			int damage = allEnemyDamage - enemy->GetDefensePower();
 
 			if (damage < 1)damage = 1;
-			
+
 			//感電反応
 			bool shocked = enemy->CheckShockReaction(allEnemyElement, 2.0f);
 
@@ -378,10 +631,8 @@ void Scene::Update()
 			int totalDamage = damage + reactionDamage;
 
 			enemy->TakeDamage(totalDamage);
-				
 		}
 	}
-
 	//飛び道具と敵の当たり判定
 	for (auto& projectile : m_projectile)
 	{
@@ -493,6 +744,54 @@ void Scene::Update()
 
 	const HitBox& playerAttack = m_controlledPlayer->GetAttackHitBox();
 
+	// 攻撃判定がONになった瞬間を検出
+	if (playerAttack.IsActive() && !m_wasPlayerAttackActive)
+	{
+		// プレイヤーの位置を取得
+		Math::Vector2 effectPos = m_controlledPlayer->GetPos();
+
+		// 回転角度
+		float angle = 0.0f;
+
+		// 左右反転
+		bool flip = false;
+
+		// プレイヤーの向きに合わせて位置と角度を調整
+		switch (m_controlledPlayer->GetDirection())
+		{
+		case 0: // 上
+			effectPos.y += 45.0f;
+			angle = 90.0f;
+			break;
+
+		case 1: // 下
+			effectPos.y -= 45.0f;
+			angle = -90.0f;
+			break;
+
+		case 2: // 左
+			effectPos.x -= 45.0f;
+			flip = true;
+			angle = 0.0f;
+			break;
+
+		case 3: // 右
+			effectPos.x += 45.0f;
+			angle = 0.0f;
+			break;
+		}
+		m_effectmanager.PlayNomalAttack(
+			effectPos.x - m_cameraPos.x,
+			effectPos.y - m_cameraPos.y,
+			flip,
+			angle,
+			m_controlledPlayer->GetAttackComboStep()
+		);
+	}
+
+	// 現在の攻撃状態を保存
+	m_wasPlayerAttackActive = playerAttack.IsActive();
+
 	if (playerAttack.IsActive())
 	{
 		for (size_t i = 0; i < m_enemy.size(); i++)
@@ -514,8 +813,32 @@ void Scene::Update()
 			//敵の本体と攻撃判定が重なっているか確認
 			if (playerAttack.Intersects(m_enemy[i]->GetBodyHitBox()))
 			{
-				//敵の防御力を考慮したダメージ計算
-				int damage = 10 - m_enemy[i]->GetDefensePower();
+
+				//コンボ段階に応じた攻撃倍率
+				float comboRate = 1.0f;
+
+				switch (m_controlledPlayer->GetAttackComboStep())
+				{
+				case 1:
+					comboRate = 1.0f;
+					break;
+
+				case 2:
+					comboRate = 1.3f;
+					break;
+
+				case 3:
+					comboRate = 1.8f;
+					break;
+				}
+
+				//攻撃力と倍率からダメージ計算
+				int baseDamage = static_cast<int>(
+					m_controlledPlayer->GetAttack() * comboRate
+					);
+
+				//敵の防御力を考慮
+				int damage = baseDamage - m_enemy[i]->GetDefensePower();
 
 				if (damage < 1)
 				{
@@ -551,6 +874,13 @@ void Scene::Update()
 		//パリィ判定
 		if (m_controlledPlayer->GetParryHitBox().Intersects(enemyAttack))
 		{
+			//演出の再生位置を記録
+			m_parryEffectPos = m_controlledPlayer->GetPos();
+
+			//演出開始
+			m_isParryEffectPlaying = true;
+			m_parryEffectTimer = 0.0f;
+
 			//ダメージ無効
 			enemy->SetHasDamagedPlayer(true);
 				continue;
@@ -615,9 +945,6 @@ void Scene::Update()
 	//MPゲージ
 	mpGauge.SetValue(m_controlledPlayer->GetMP());
 	mpGauge.Update();
-
-	//ゲームメニュー
-	m_gameMenu.Update();
 
 	//マップ接続判定
 	Math::Vector2 playerPos = m_controlledPlayer->GetPos();
@@ -695,6 +1022,19 @@ void Scene::SpawnEnemies(int mapID)
 			m_enemy.push_back(std::move(enemy));
 		};
 
+	auto addBoss = [&](float x, float y)
+		{
+			auto boss = std::make_unique<Enemy>();
+
+			boss->Init(x, y);
+			boss->SetBoss(true);
+			boss->SetMapID(mapID);
+
+			CreateEnemyGauge(boss.get());
+
+			m_enemy.push_back(std::move(boss));
+		};
+
 	switch (mapID)
 	{
 	case 1:
@@ -760,6 +1100,8 @@ void Scene::SpawnEnemies(int mapID)
 		addEnemy(-300.0f, -400.0f);
 		addEnemy(300.0f, 400.0f);
 		addEnemy(700.0f, -400.0f);
+
+		addBoss(500.0f, 0.0f);
 		break;
 
 	default:
@@ -769,6 +1111,9 @@ void Scene::SpawnEnemies(int mapID)
 
 void Scene::Init()
 {
+	//初期マップに戻し、敵なども全初期化する
+	m_currentMapID = 0;
+
 	m_TitleUI.Init();
 
 	m_party.Init();
@@ -784,16 +1129,18 @@ void Scene::Init()
 	m_effectmanager.Init();
 	OutputDebugStringA("Effect Manager Initialized\n");
 
+	//パリィ成功エフェクト
+	m_parryEffectTex.Load("texture/パリィ.png");
+
+	//水属性スキルのエフェクト
+	m_waterEffectTex.Load("texture/プレイヤー攻撃画像/流撃.png");
+	m_waterBlastEffectTex.Load("texture/プレイヤー攻撃画像/ウォーターブラスト.png");
+
 	m_map.Init();
 	OutputDebugStringA("Map Initialized\n");
 
 	OutputDebugStringA("Player Initialized\n");
 
-	// 画像の読み込み処理
-	charaTex.Load("player.png");
-
-	m_effectmanager.Init();
-	m_map.Init();
 	//初期マップの移動範囲を設定
 	float left, right, bottom, top;
 
@@ -804,6 +1151,9 @@ void Scene::Init()
 	//敵の初期化
 	m_enemy.clear();
 	m_enemyGauges.clear();
+
+	//敵の出現状態をリセット ※敵を倒しても新しく始めると復活する
+	m_mapEnemiesSpawned.assign(12, false);
 
 	//初期マップの敵を生成
 	SpawnEnemies(m_currentMapID);
@@ -833,6 +1183,15 @@ void Scene::Init()
 	// 状態を初期化
 	m_isGameOver = false;
 	m_isGameClear = false;
+	m_isSkillChange = false;
+	m_wasPlayerAttackActive = false;
+	m_isParryEffectPlaying = false;
+	m_parryEffectTimer = 0.0f;
+	m_parryEffectPos = { 0, 0 };
+	m_isWaterEffectPlaying = false;
+	m_waterEffectTimer = 0.0f;
+	m_waterEffectPositions.clear();
+	m_waterEffectSkillID = SkillID::None;
 
 }
 
@@ -848,6 +1207,9 @@ void Scene::Release()
 	m_gameMenu.Release();
 	m_gameOverUI.Release();
 	m_gameClearUI.Release();
+	m_parryEffectTex.Release();
+	m_waterEffectTex.Release();
+	m_waterBlastEffectTex.Release();
 
 }
 

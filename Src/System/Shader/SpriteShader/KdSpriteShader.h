@@ -77,7 +77,16 @@ public:
 		if (tex == nullptr)return;
 		DrawTex(tex, x, y, srcRect->width, srcRect->height, srcRect, color, pivot);
 	}
-
+	// ‰ñ“]‘Î‰‰æ‘œ•`‰æ
+	void DrawTexRot(
+		const KdTexture* tex,
+		int x, int y,
+		int w, int h,
+		float angle,
+		const Math::Rectangle* srcRect = nullptr,
+		const Math::Color* color = &Math::Color(1, 1, 1, 1),
+		const Math::Vector2& pivot = { 0.5f, 0.5f }
+	);
 	//‚SE‚TŒ‚Ìö‹Æ—pƒVƒ“ƒvƒ‹”Å
 	void DrawTex(const KdTexture* tex, const Math::Rectangle& srcRect = { 0,0,0,0 }, const float alpha = 1.0f, const Math::Vector2& pivot = { 0.5, 0.5f })
 	{

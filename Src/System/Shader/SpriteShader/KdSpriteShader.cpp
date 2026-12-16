@@ -2,6 +2,8 @@
 
 #include "KdSpriteShader.h"
 
+#include <cmath>
+
 bool KdSpriteShader::Init()
 {
 	Release();
@@ -251,6 +253,108 @@ void KdSpriteShader::DrawTex(const KdTexture* tex, int x, int y, int w, int h, c
 	D3D.GetDevContext()->PSSetShaderResources(0, 1, &srv);
 
 	// この関数でBeginした場合は、Endしておく
+	if (!bBgn)End();
+}
+
+// 回転対応画像描画
+void KdSpriteShader::DrawTexRot(
+	const KdTexture* tex,
+	int x, int y,
+	int w, int h,
+	float angle,
+	const Math::Rectangle* srcRect,
+	const Math::Color* color,
+	const Math::Vector2& pivot)
+{
+	if (tex == nullptr)return;
+
+	bool bBgn = m_isBegin;
+	if (!bBgn)Begin();
+
+	// テクスチャセット
+	D3D.GetDevContext()->PSSetShaderResources(
+		0, 1, tex->GetSRViewAddress());
+
+	// 色
+	if (color)
+	{
+		m_cb0.Work().Color = *color;
+	}
+	m_cb0.Write();
+
+	// UV
+	Math::Vector2 uvMin = { 0, 0 };
+	Math::Vector2 uvMax = { 1, 1 };
+
+	if (srcRect)
+	{
+		uvMin.x = srcRect->x / (float)tex->GetInfo().Width;
+		uvMin.y = srcRect->y / (float)tex->GetInfo().Height;
+
+		uvMax.x = (srcRect->x + srcRect->width) / (float)tex->GetInfo().Width;
+		uvMax.y = (srcRect->y + srcRect->height) / (float)tex->GetInfo().Height;
+	}
+
+	// 頂点座標
+	float x1 = (float)x - pivot.x * w;
+	float y1 = (float)y - pivot.y * h;
+	float x2 = (float)x + w - pivot.x * w;
+	float y2 = (float)y + h - pivot.y * h;
+
+	// 回転角度
+	float rad = angle * 3.14159265f / 180.0f;
+
+	float c = std::cos(rad);
+	float s = std::sin(rad);
+
+	// 4頂点をそれぞれ独立して回転させる
+	auto RotatePoint = [&](float& px, float& py)
+		{
+			float dx = px - x;
+			float dy = py - y;
+
+			float rx = dx * c - dy * s;
+			float ry = dx * s + dy * c;
+
+			px = x + rx;
+			py = y + ry;
+		};
+
+	// 回転後の4頂点を別々に保持
+	float x1y1 = x1;
+	float y1y1 = y1;
+
+	float x1y2 = x1;
+	float y1y2 = y2;
+
+	float x2y1 = x2;
+	float y2y1 = y1;
+
+	float x2y2 = x2;
+	float y2y2 = y2;
+
+	RotatePoint(x1y1, y1y1);
+	RotatePoint(x1y2, y1y2);
+	RotatePoint(x2y1, y2y1);
+	RotatePoint(x2y2, y2y2);
+
+	Vertex vertex[] =
+	{
+		{ { x1y1, y1y1, 0 },{ uvMin.x, uvMax.y } },
+		{ { x1y2, y1y2, 0 },{ uvMin.x, uvMin.y } },
+		{ { x2y1, y2y1, 0 },{ uvMax.x, uvMax.y } },
+		{ { x2y2, y2y2, 0 },{ uvMax.x, uvMin.y } }
+	};
+
+	// 描画
+	D3D.DrawVertices(
+		D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP,
+		4, vertex, sizeof(Vertex));
+
+	// テクスチャ解除
+	ID3D11ShaderResourceView* srv = nullptr;
+	D3D.GetDevContext()->PSSetShaderResources(0, 1, &srv);
+
 	if (!bBgn)End();
 }
 

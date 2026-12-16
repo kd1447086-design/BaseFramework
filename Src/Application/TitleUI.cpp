@@ -22,10 +22,23 @@ void TitleUI::Init()
     // タイトル背景画像を読み込む
     m_backgroundTex.Load("Texture/Title.png");
 
+    m_ignoreInput = true;
+
 }
 // 更新
 void TitleUI::Update()
 {
+    //タイトルに戻った直後の入力を無視
+    if (m_ignoreInput)
+    {
+        if (!(GetAsyncKeyState('F') & 0x8000) && !(GetAsyncKeyState('W') & 0x8000) && !(GetAsyncKeyState('S') & 0x8000) && !(GetAsyncKeyState(VK_LBUTTON) & 0x8000))
+        {
+            m_ignoreInput = false;
+        }
+
+        return;
+    }
+
     // キーの状態を取得
     bool upNow = (GetAsyncKeyState('W') & 0x8000) != 0;
     bool downNow = (GetAsyncKeyState('S') & 0x8000) != 0;
@@ -186,7 +199,7 @@ void TitleUI::Draw()
 
     // 操作説明
     SHADER.m_spriteShader.DrawString(
-        -180, -250,
+        -450, -250,
         "W / S : Select    F / Mouse Click : Confirm",
         Math::Color(1, 1, 1, 1)
     );

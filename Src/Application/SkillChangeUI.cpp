@@ -220,7 +220,7 @@ void SkillChangeUI::Draw(const Player& player)
 	//‘€ìà–¾
 	KdShaderManager::GetInstance().m_spriteShader.DrawString(
 		-300, -230,
-		"UP / DOWN : SELECT    ENTER : DECIDE\nBACKSPACE : CANCEL",
+		"UP / DOWN : ‘I‘ğ    ENTER : Œˆ’è\nBACKSPACE : ƒLƒƒƒ“ƒZƒ‹",
 		Math::Color(0.8f, 0.8f, 0.8f, 1)
 	);
 
