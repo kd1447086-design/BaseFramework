@@ -221,6 +221,32 @@ void Scene::Update()
 			int selectIndex = m_gameOverUI.GetSelectIndex();
 
 			// 0：リトライ
+			if (selectIndex == 0)
+			{
+				// 決定状態をリセット
+				m_gameOverUI.ResetDecisionRequest();
+
+				// ゲーム全体を初期化
+				Init();
+
+				// タイトル画面・ゲームオーバーを解除
+				m_isTitle = false;
+				m_isGameOver = false;
+
+				return;
+			}
+			
+			// 0：リトライ
+			if (selectIndex == 0)
+			{
+				Init();
+
+				m_isTitle = false;
+				m_isGameOver = false;
+
+				return;
+			}
+
 			// 1：タイトルへ
 			if (selectIndex == 1)
 			{
@@ -265,11 +291,24 @@ void Scene::Update()
 
 		return;
 	}
-	//===================================
-//スキル変更画面
-//===================================
 
-// Kキーでスキル変更画面を開く
+	//ダッシュ中の砂埃
+	if (m_controlledPlayer->IsDashingAndMoving())
+	{
+		Math::Vector2 pos = m_controlledPlayer->GetPos();
+
+		m_effectmanager.PlayDashDust(pos.x - m_cameraPos.x, pos.y - m_cameraPos.y - 35.0f);
+	}
+	else
+	{
+		m_effectmanager.StopDashDust();
+	}
+
+	//===================================
+	//スキル変更画面
+	//===================================
+
+	// Kキーでスキル変更画面を開く
 	if (!m_isSkillChange && (GetAsyncKeyState('K') & 0x0001))
 	{
 		m_isSkillChange = true;
@@ -299,9 +338,6 @@ void Scene::Update()
 	{
 		return;
 	}
-
-	m_effectmanager.Update();
-	m_map.Update();
 
 	m_effectmanager.Update();
 	m_map.Update();
@@ -342,7 +378,15 @@ void Scene::Update()
 	{
 		m_controlledPlayer->Update();
 	}
-
+	// プレイヤーのダッシュ中は足元に砂埃を表示
+	if (!m_gameMenu.IsOpen() && m_controlledPlayer->IsDashingAndMoving())
+	{
+		Math::Vector2 pos = m_controlledPlayer->GetPos();
+	}
+	else
+	{
+		m_effectmanager.StopDashDust();
+	}
 	//マップ１１の扉前に到達したらゲームクリア
 	if (m_currentMapID == 11)
 	{
@@ -1073,6 +1117,8 @@ void Scene::SpawnEnemies(int mapID)
 		addEnemy(0.0f, -300.0f);
 		addEnemy(600.0f, 300.0f);
 		addEnemy(1200.0f, -500.0f);
+
+		addBoss(500.0f, 0.0f);
 		break;
 
 	case 7:
@@ -1085,6 +1131,8 @@ void Scene::SpawnEnemies(int mapID)
 	case 8:
 		addEnemy(-250.0f, 0.0f);
 		addEnemy(250.0f, 0.0f);
+
+		addBoss(500.0f, 0.0f);
 		break;
 
 	case 9:
@@ -1102,6 +1150,8 @@ void Scene::SpawnEnemies(int mapID)
 		addEnemy(700.0f, -400.0f);
 
 		addBoss(500.0f, 0.0f);
+		addBoss(700.0f, 0.0f);
+
 		break;
 
 	default:
@@ -1157,6 +1207,11 @@ void Scene::Init()
 
 	//初期マップの敵を生成
 	SpawnEnemies(m_currentMapID);
+
+	//敵・敵ゲージ・飛び道具初期化
+	m_enemy.clear();
+	m_enemyGauges.clear();
+	m_projectile.clear();
 
 	// HPゲージ
 	hpGauge.Init();

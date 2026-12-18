@@ -33,7 +33,6 @@ public:
 	{
 		return m_pos;
 	}
-
 	void SetPos(const Math::Vector2& pos);
 
 	Math::Rectangle GetHitBox() const;
@@ -121,6 +120,11 @@ public:
 	float m_DashSpeed = 600.0f;
 	bool m_isDashing = false;
 	bool m_DashLocked = false;
+
+	bool IsDashingAndMoving()const
+	{
+		return m_isDashing && m_MoveLockTimer <= 0.0f && m_State != CharacterState::Dead && m_State != CharacterState::Damage;
+	}
 
 	//ˆÚ“®d’¼
 	float m_MoveLockTimer = 0.0f;

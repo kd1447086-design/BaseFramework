@@ -38,7 +38,7 @@ void Projectile::Init(
 	switch (m_SkillID)
 	{
 	case SkillID::Fire:
-		m_texture.Load("Texture/プレイヤー攻撃画像/フレイム.png");
+		m_texture.Load("Texture/プレイヤー攻撃画像/フレイム_4コマ.png");
 		break;
 
 	case SkillID::FireBlast:

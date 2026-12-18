@@ -7,6 +7,8 @@ void EffectManager::Init()
     m_dashWind.Init("Texture/ダッシュ.png", 0.3f, 128.0f);
     m_dashEnergy.Init("Texture/ダッシュ2.png", 0.3f, 128.0f);
     m_dashDust.Init("Texture/ダッシュ3.png", 0.3f, 128.0f);
+    m_dashDust.InitAnimation(4, 128, 128, 0.08f);
+    
     // 回復エフェクト
     m_recovery.Init("Texture/回復.png", 1.0f, 128.0f);
     //通常攻撃パーティクル初期化
@@ -46,6 +48,7 @@ void EffectManager::Draw()
     m_dashEnergy.Draw();
     m_dashDust.Draw();
     m_recovery.Draw();
+
     m_normaAttackEffect.Draw();
     m_normaAttackEffect2.Draw();
     m_normaAttackEffect3.Draw();
@@ -64,7 +67,6 @@ void EffectManager::PlayDashStart(float x, float y)
 void EffectManager::PlayDashEnd(float x, float y)
 {
     m_dashEnergy.Play(x, y);
-    m_dashDust.Play(x, y);
 }
 
 // 回復エフェクト再生
@@ -128,4 +130,22 @@ void EffectManager::PlayNomalAttack(
     effect->SetPos(Math::Vector2(x, y));
     effect->Play();
     effect->SetAngle(angle);
+}
+
+void EffectManager::PlayDashDust(float x, float y)
+{
+    //初回だけ再生開始
+    if (!m_dashDust.IsActive())
+    {
+        m_dashDust.Play(x, y, true);
+    }
+    else
+    {
+        //再生中は位置だけ更新
+        m_dashDust.SetPos(x, y);
+    }
+}
+void EffectManager::StopDashDust()
+{
+    m_dashDust.Stop();
 }

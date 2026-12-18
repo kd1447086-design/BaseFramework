@@ -1,5 +1,6 @@
 #include "Enemy.h"
 #include "Player.h"
+#include "Animation.h"
 
 #include <cmath>
 #include <stdexcept>
@@ -25,6 +26,11 @@ void Enemy::Init(float x, float y)
     //プレイヤーの共通機能を初期化
     Player::Init();
 
+    m_EnemyTexture.Load("texture/敵画像/敵２.png");
+
+    //敵専用アニメーション
+    m_EnemyAnimation.SetAnimation(8, 0.1f, true);
+
     //敵専用の設定
     SetPosition(x, y);
     SetSize(32.0f, 48.0f);
@@ -35,6 +41,70 @@ void Enemy::Init(float x, float y)
     m_HasTarget = false;
 
     m_hasDamagePlayer = false;
+
+    m_EnemyAnimation.SetAnimation(8, 0.1f, true);
+}
+
+void Enemy::Draw(const Math::Vector2& cameraPos)
+{
+    //向きごとの画像の行番号
+    int directionRow = 0;
+
+    switch (GetDirection())
+    {
+    case 0: //上
+        directionRow = 2;
+        break;
+
+    case 1: //下
+        directionRow = 0;
+        break;
+
+    case 2: //左
+        directionRow = 1;
+        break;
+
+    case 3: //右
+        directionRow = 3;
+        break;
+    }
+
+    //現在のアニメーションコマ
+    int frame = m_EnemyAnimation.GetCurrentFrame();
+
+    //画像の切り抜き範囲
+    Math::Rectangle srcRect =
+    {
+        frame * m_EnemySpriteWidth,
+        directionRow * m_EnemySpriteHeight,
+        m_EnemySpriteWidth,
+        m_EnemySpriteHeight
+    };
+
+    //画面座標
+    int screenX = (int)(GetX() - cameraPos.x);
+    int screenY = (int)(GetY() - cameraPos.y);
+
+    //描画サイズ
+    int drawWidth = 75;
+    int drawHeight = 100;
+
+    //ボスなら大きくする
+    if (m_isBoss)
+    {
+        drawWidth = 150;
+        drawHeight = 200;
+    }
+
+    //敵画像の描画
+    SHADER.m_spriteShader.DrawTex(
+        &m_EnemyTexture,
+        screenX,
+        screenY,
+        drawWidth,
+        drawHeight,
+        &srcRect
+    );
 }
 
 void Enemy::SetTarget(float x, float y)
@@ -97,6 +167,8 @@ void Enemy::Update(float deltaTime)
 {
     if (GetState() == CharacterState::Dead)
         return;
+
+    m_EnemyAnimation.Update(deltaTime);
 
     //感電中の処理
     UpdateSlow(deltaTime);

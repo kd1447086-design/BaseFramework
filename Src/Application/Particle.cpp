@@ -187,7 +187,7 @@ void Particle::Draw()
 	}
 
 	//透明度
-	Math::Color color(1.0f, 1.0f, 1.0f, 1.0f);
+	Math::Color color(1.0f, 1.0f, 1.0f, m_alpha);
 
 	//アニメーション画像
 	if (m_isAnimation)

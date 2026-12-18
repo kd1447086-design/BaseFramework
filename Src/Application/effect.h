@@ -12,12 +12,46 @@ private:
 
     bool m_active = false;
 
+    bool m_loop = false;
+
+    //スプライトシート用
+    int m_frameCount = 1;
+    int m_currentframe = 0;
+    float m_frameTimer = 0.0f;
+    float m_frameInterval = 0.0f;
+
+    int m_spriteWidth = 0;
+    int m_spriteHeight = 0;
+
+    bool m_isAnimsted = false;
+    bool m_flipX = false;
+
 public:
     void Init(const char* fileName, float lifetime, float size);
     void Release();
     void Update();
     void Draw();
-    void Play(float x, float y);
+
+    void Play(float x, float y, bool loop = false);
+    void Stop()
+    {
+        m_active = false;
+        m_loop = false;
+    }
+
+    void SetPos(float x, float y)
+    {
+        m_pos.x = x;
+        m_pos.y = y;
+    }
 
     bool IsActive() const { return m_active; }
+
+    //スプライトシート設定
+    void InitAnimation(int frameCount, int spriteWidth, int spriteHeight, float frameInterval);
+
+    void SetFlip(bool flip)
+    {
+        m_flipX = flip;
+    }
 };
