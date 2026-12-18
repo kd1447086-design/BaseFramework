@@ -2,6 +2,7 @@
 #include "Player.h"
 #include "CharacterData.h"
 #include "SkillData.h"
+#include "Enemy.h"
 
 #include <stdexcept>
 #include <cmath>
@@ -1349,6 +1350,7 @@ void Player::UpdateCommon(float deltaTime)
 			m_parryCooldownTimer = 0.0f;
 		}
 	}
+
 }
 
 // -------------------------
@@ -1511,6 +1513,7 @@ void Player::Update(float deltaTime)
 
 	// ã§í çXêV
 	UpdateCommon(deltaTime);
+	
 }
 
 // -------------------------
@@ -1627,7 +1630,7 @@ void Player::Draw(const Math::Vector2& cameraPos)
 			break;
 		}
 	}
-	SHADER.m_spriteShader.DrawString(-600, 300, stateText, Math::Vector4(1, 1, 1, 1));
+	//SHADER.m_spriteShader.DrawString(-600, 300, stateText, Math::Vector4(1, 1, 1, 1));
 
 }
 

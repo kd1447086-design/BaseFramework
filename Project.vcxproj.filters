@@ -82,7 +82,6 @@
     <ClInclude Include="Src\Application\GaugeUI.h" />
     <ClInclude Include="Src\Application\HitBox.h" />
     <ClInclude Include="Src\Application\map.h" />
-    <ClInclude Include="Src\Application\Player.h" />
     <ClInclude Include="Src\Application\Scene.h" />
     <ClInclude Include="Src\Application\main.h" />
     <ClInclude Include="Src\System\Audio\KdAudio.h" />
@@ -122,6 +121,7 @@
     <ClInclude Include="Src\Application\ParticleEffect.h" />
     <ClInclude Include="Src\Application\Particle.h" />
     <ClInclude Include="Src\Application\Projectile.h" />
+    <ClInclude Include="Src\Application\Player.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Src\System\Shader\EffectShader\inc_KdEffectShader.hlsli" />

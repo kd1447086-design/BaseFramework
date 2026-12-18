@@ -65,9 +65,8 @@ private:
     int m_EnemySpriteWidth = 192;
     int m_EnemySpriteHeight = 256;
 
-    //敵のアニメーション
-    int m_EnemyAnimFrame = 0;
-    float m_EnemyAnimTimer = 0.0f;
+    //敵専用アニメーション
+    Animation m_EnemyAnimation;
 
 public:
 
