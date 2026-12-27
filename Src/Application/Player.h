@@ -116,6 +116,8 @@ public:
 	void StartSkill2();    //スキル2
 	void StartParry();     //パリィ
 
+	void StartHeal();
+
 	//ダッシュ
 	float m_DashSpeed = 600.0f;
 	bool m_isDashing = false;
@@ -165,31 +167,8 @@ public:
 	// スキル管理
 	// ---------------
 
-	// 習得済みスキルの数
-	int GetLearnedSkillCount() const;
-
-	// 習得済みスキルを取得
-	SkillID GetLearnedSkill(int index) const;
-
-	// MP40を消費してスキルを変更
-	bool ChangeEquippedSkill(int slot, SkillID skill);
-
-	//スキル習得
-	void LearnSkill(SkillID skill);
-
-	//スキル装備
-	bool EquipSkill(int slot, SkillID skill);
-
-	//装備スキル取得
-	SkillID GetEquippedSkill(int slot)const;
-
-	//取得済みか確認
-	bool HasSkill(SkillID skill)const;
-
-	//スキル発動
-	bool UseSkill(int slot);
-		//UesSkill(1)　→　１枠目のスキル
-		//UesSkill(2)　→　２枠目のスキル
+	//SkillIDを指定してスキル発動
+	bool UseSkill(SkillID skill);
 
 	//スキル関連　--------------------------------------------
 	
@@ -224,6 +203,35 @@ public:
 	bool ConsumeEarthAttackRequest(int& damage, SkillElement& element, float& range);
 
 	void SetDrawSize(float width, float height);
+
+	void StartKnockback(float directionX, float directionY);
+
+	//現在の属性
+	SkillElement GetCurrentElement() const
+	{
+		return m_CurrentElement;
+	}
+
+	//属性変更を試みる
+	bool TryChangeElement(SkillElement element);
+
+	//属性変更画面を開けるか
+	bool CanOpenAttributeChange()const
+	{
+		return m_AttributeChangeCooldownTimer <= 0.0f;
+	}
+
+	//属性変更クールタイム残り時間
+	float GetAttributeChangeCooldownTimer() const
+	{
+		return m_AttributeChangeCooldownTimer;
+	}
+	//属性変更クールタイム最大時間
+	float GetAttributeChangeCooldownDuration()const
+	{
+		return m_AttributeChangeCooldownDuration;
+	}
+
 
 	//↑　public
 protected:
@@ -381,17 +389,6 @@ private:
 	std::unordered_set<int> m_HitTargets;
 
 	// -------------------------
-	// スキル管理
-	// -------------------------
-
-	//習得済みスキル
-	std::vector<SkillID> m_LearnedSkill;
-
-	//装備中スキル
-	SkillID m_EquippedSkill1 = SkillID::None;
-	SkillID m_EquippedSkill2 = SkillID::None;
-
-	// -------------------------
 	// 内部処理
 	// -------------------------
 
@@ -462,6 +459,16 @@ private:
 
 	//土属性攻撃の範囲
 	float m_EarthAttackRange = 0.0f;
+
+	Math::Vector2 m_KnockbackVelocity = { 0.0f, 0.0f };
+	float m_KnockbackTimer = 0.0f;
+
+	//現在の属性
+	SkillElement m_CurrentElement = SkillElement::Fire;
+
+	//属性変更クールタイム
+	float m_AttributeChangeCooldownDuration = 8.0f;
+	float m_AttributeChangeCooldownTimer = 0.0f;
 
 	//↑　private
 };

@@ -68,6 +68,12 @@ private:
     //“Gê—pƒAƒjƒ[ƒVƒ‡ƒ“
     Animation m_EnemyAnimation;
 
+    //“G“¯m‚Ìd‚È‚è–h~
+    float m_SeparationX = 0.0f;
+    float m_SeparationY = 0.0f;
+
+
+    //@privateª
 public:
 
     Enemy();
@@ -175,4 +181,12 @@ public:
     //“G‚Ì•`‰æ
     void Draw(const Math::Vector2& cameraPos);
 
+    //“G‚Ì•`‰æ
+    void SetSeparationDirection(float x, float y)
+    {
+        m_SeparationX = x;
+        m_SeparationY = y;
+    }
+
+    //@publicª
 };

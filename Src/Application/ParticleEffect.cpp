@@ -82,6 +82,9 @@ void ParticleEffect::Init(Math::Vector2 pos, EffectType type, Math::Vector2 targ
 		m_particles[2].Init(m_pos, Math::Vector2(0.0f, 0.0f), "texture/‰Š‚ÌaŒ‚‚O‚R.png", 450, 169, 20.0f, 75.0f, 4.0f, 12.0f);
 		m_particles[3].Init(m_pos, Math::Vector2(-3.5f, 0.0f), "texture/‰Š‚ÌaŒ‚‚O‚S.png", 420, 175, 55.0f, 35.0f, 0.7f, 15.0f);
 		m_particles[4].Init(m_pos, Math::Vector2(30.0f, 0.0f), "texture/‰Š‚ÌaŒ‚‚O‚U.png", 330, 250, 35.0f, 100.0f, 0.0f, 10.0f);
+		
+		m_particleCount = 6;
+
 		break;
 	}
 	case ICE:
@@ -136,7 +139,7 @@ void ParticleEffect::Init(Math::Vector2 pos, EffectType type, Math::Vector2 targ
 	case DASH:
 	{
 		//ƒ_ƒbƒVƒ…‚Ì»šº
-		m_particles[0].Init(m_pos, Math::Vector2(-0.3f, 0.0f), "texture/»šº.png", 108, 15, 0.0f, 20.0f, 0.0f, 10.0f);
+		m_particles[0].Init(m_pos, Math::Vector2(-0.3f, 0.0f), "texture/ƒ_ƒbƒVƒ….png", 108, 15, 0.0f, 20.0f, 0.0f, 10.0f);
 		//‚RƒRƒ}ƒAƒjƒ[ƒVƒ‡ƒ“
 		m_particles[0].SetAnimation(3, 36, 15, 4);
 		break;

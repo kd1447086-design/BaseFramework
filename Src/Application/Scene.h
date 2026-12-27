@@ -13,7 +13,7 @@
 #include "Projectile.h"
 #include "GameClearUI.h"
 #include "GameOverUI.h"
-#include "SkillChangeUI.h"
+#include "AttributeChangeUI.h"
 #include "TitleUI.h"
 
 class Scene
@@ -64,8 +64,6 @@ private:
 
 	//敵HPゲージ生成
 	void CreateEnemyGauge(Enemy* enemy);
-
-	SkillChangeUI m_skillChangeUI;
 
 	TitleUI m_TitleUI;
 
@@ -134,11 +132,11 @@ private:
 	// ゲームクリア中か
 	bool m_isGameClear = false;
 	
-	//スキル変更画面
-	SkillChangeUI m_SkillChangeUI;
+	//属性変更画面
+	AttributeChangeUI m_AttributeChangeUI;
 
-	//スキル変更画面を開いているか
-	bool m_isSkillChange = false;
+	//属性変更画面を開いているか
+	bool m_isAttributeChange = false;
 
 public:
 	static Scene& GetInstance()

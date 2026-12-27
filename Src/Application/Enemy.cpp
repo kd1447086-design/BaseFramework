@@ -230,6 +230,18 @@ void Enemy::Update(float deltaTime)
                 }
                 SetMovement(moveX, moveY);
 
+                //“G‚Ìd‚È‚è‚ð”ð‚¯‚é
+                moveX += m_SeparationX * 1.5f;
+                moveY += m_SeparationY * 1.5f;
+
+                if (length > 0.0f)
+                {
+                    moveX /= length;
+                    moveY /= length;
+                }
+
+                SetMovement(moveX, moveY);
+
                 SetFacingRight(dx >= 0.0f);
 
                 if (GetState() == CharacterState::Idle)

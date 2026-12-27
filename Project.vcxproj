@@ -160,6 +160,7 @@
     <ClInclude Include="..\Library\tinygltf\stb_image_write.h" />
     <ClInclude Include="..\Library\tinygltf\tiny_gltf.h" />
     <ClInclude Include="Src\Application\Animation.h" />
+    <ClInclude Include="Src\Application\AttributeChangeUI.h" />
     <ClInclude Include="Src\Application\BGM.h" />
     <ClInclude Include="Src\Application\CharacterData.h" />
     <ClInclude Include="Src\Application\CharacterID.h" />
@@ -188,7 +189,6 @@
     <ClInclude Include="Src\Application\Scene.h" />
     <ClInclude Include="Src\Application\main.h" />
     <ClInclude Include="Src\Application\Skill.h" />
-    <ClInclude Include="Src\Application\SkillChangeUI.h" />
     <ClInclude Include="Src\Application\SkillData.h" />
     <ClInclude Include="Src\Application\SkillID.h" />
     <ClInclude Include="Src\Application\SkillUI.h" />
@@ -218,6 +218,7 @@
     <ClCompile Include="..\Library\imgui\imgui_impl_win32.cpp" />
     <ClCompile Include="..\Library\imgui\imgui_widgets.cpp" />
     <ClCompile Include="Src\Application\Animation.cpp" />
+    <ClCompile Include="Src\Application\AttributeChangeUI.cpp" />
     <ClCompile Include="Src\Application\BGM.cpp" />
     <ClCompile Include="Src\Application\DamageNumber.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
@@ -247,7 +248,6 @@
     <ClCompile Include="Src\Application\QuestUI.cpp" />
     <ClCompile Include="Src\Application\Scene.cpp" />
     <ClCompile Include="Src\Application\main.cpp" />
-    <ClCompile Include="Src\Application\SkillChangeUI.cpp" />
     <ClCompile Include="Src\Application\StatusUI.cpp" />
     <ClCompile Include="Src\Application\TitleUI.cpp" />
     <ClCompile Include="Src\System\Audio\KdAudio.cpp" />

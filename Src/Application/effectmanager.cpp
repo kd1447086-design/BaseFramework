@@ -3,10 +3,10 @@
 
 void EffectManager::Init()
 {
-    m_slashEffect.Init("Texture/プレイヤー攻撃画像/通常攻撃１段階.png", 0.3f, 128.0f);
-    m_dashWind.Init("Texture/ダッシュ.png", 0.3f, 128.0f);
-    m_dashEnergy.Init("Texture/ダッシュ2.png", 0.3f, 128.0f);
-    m_dashDust.Init("Texture/ダッシュ3.png", 0.3f, 128.0f);
+    m_slashEffect.Init("texture/プレイヤー攻撃画像/通常攻撃１段階.png", 0.3f, 128.0f);
+    m_dashWind.Init("texture/ダッシュ.png", 0.3f, 128.0f);
+    m_dashEnergy.Init("texture/ダッシュ2.png", 0.3f, 128.0f);
+    m_dashDust.Init("texture/ダッシュ.png", 0.3f, 128.0f);
     m_dashDust.InitAnimation(4, 128, 128, 0.08f);
     
     // 回復エフェクト

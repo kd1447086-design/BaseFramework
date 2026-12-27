@@ -88,47 +88,8 @@ void Player::Init(CharacterID id)
 	m_DefenseHitBox.SetActive(false);
 	m_ParryHitBox.SetActive(false);
 
-	//スキル初期化
-	m_LearnedSkill.clear();
-
-	m_EquippedSkill1 = SkillID::None;
-	m_EquippedSkill2 = SkillID::None;
-
-	//std::vector<SkillID>initialSkills = GetInitialSkills(id);
-
-	std::vector<SkillID> initialSkills =
-	{
-		SkillID::Heal,
-		SkillID::AreaHeal,
-		SkillID::Fire,
-		SkillID::FireBlast,
-		SkillID::Water,
-		SkillID::WaterBlast,
-		SkillID::Ice,
-		SkillID::IceBlast,
-		SkillID::Earth,
-		SkillID::EarthBlast,
-		SkillID::Thunder,
-		SkillID::ThunderBlast,
-		SkillID::AttackUp,
-		SkillID::DefenseDown
-	};
-
-	for (int i = 0; i < initialSkills.size(); i++)
-	{
-		LearnSkill(initialSkills[i]);
-
-		//最初の2種類のスキルをを自動装備
-		if (i == 0)
-		{
-			EquipSkill(1, initialSkills[i]);
-		}
-		else if (i == 1)
-		{
-			EquipSkill(2, initialSkills[i]);
-		}
-
-	}
+	//属性初期化
+	m_CurrentElement = SkillElement::Fire;
 
 }
 
@@ -329,170 +290,16 @@ int Player::GetDefense() const
 }
 
 // -------------------------
-// スキル習得
-// -------------------------
-
-void Player::LearnSkill(SkillID skill)
-{
-	if (skill == SkillID::None)
-	{
-		return;
-	}
-	//既に習得済みなら追加しない
-	if (HasSkill(skill))
-	{
-		return;
-	}
-
-	m_LearnedSkill.push_back(skill);
-
-}
-
-//スキルを習得済みか確認
-bool Player::HasSkill(SkillID skill)const
-{
-	for (const auto& learnedSkill : m_LearnedSkill)
-	{
-		if (learnedSkill == skill)
-		{
-			return true;
-		}
-	}
-
-	return false;
-}
-
-// 習得済みスキルの数を取得
-int Player::GetLearnedSkillCount() const
-{
-	return static_cast<int>(m_LearnedSkill.size());
-}
-
-// 習得済みスキルを取得
-SkillID Player::GetLearnedSkill(int index) const
-{
-	if (index < 0 || index >= m_LearnedSkill.size())
-	{
-		return SkillID::None;
-	}
-
-	return m_LearnedSkill[index];
-}
-
-bool Player::ChangeEquippedSkill(int slot, SkillID skill)
-{
-	// スロット番号チェック
-	if (slot != 1 && slot != 2)return false;
-
-	// 習得していないスキルは変更できない
-	if (!HasSkill(skill))return false;
-
-	// 選択した枠に既に装備されている場合
-	if (GetEquippedSkill(slot) == skill)
-	{
-		return false;
-	}
-
-	// MPが40未満なら変更できない
-	if (m_MP < 40)return false;
-
-	// 反対側の枠に同じスキルがある場合は交換
-	if (slot == 1 && m_EquippedSkill2 == skill)
-	{
-		ConsumeMP(40);
-
-		SkillID temp = m_EquippedSkill1;
-		m_EquippedSkill1 = m_EquippedSkill2;
-		m_EquippedSkill2 = temp;
-
-		return true;
-	}
-
-	if (slot == 2 && m_EquippedSkill1 == skill)
-	{
-		ConsumeMP(40);
-
-		SkillID temp = m_EquippedSkill1;
-		m_EquippedSkill1 = m_EquippedSkill2;
-		m_EquippedSkill2 = temp;
-
-		return true;
-	}
-
-	// 通常のスキル変更
-	ConsumeMP(40);
-
-	if (slot == 1)
-	{
-		m_EquippedSkill1 = skill;
-	}
-	else
-	{
-		m_EquippedSkill2 = skill;
-	}
-
-	return true;
-}
-//スキル装備
-bool Player::EquipSkill(int slot, SkillID skill)
-{
-	if (slot != 1 && slot != 2)
-	{
-		return false;
-	}
-	//未収得スキルは装備できない
-	if (skill != SkillID::None && !HasSkill(skill))
-	{
-		return false;
-	}
-
-	//同じスキルを2枠に装備させない
-	if (skill != SkillID::None && GetEquippedSkill(slot == 1 ? 2 : 1) == skill)
-	{
-		return false;
-	}
-
-	if (slot == 1)
-	{
-		m_EquippedSkill1 = skill;
-	}
-	else
-	{
-		m_EquippedSkill2 = skill;
-	}
-
-	return true;
-}
-
-//装備スキル取得
-SkillID Player::GetEquippedSkill(int slot)const
-{
-	switch (slot)
-	{
-	case 1:
-		return m_EquippedSkill1;
-
-	case 2:
-		return m_EquippedSkill2;
-		
-	default:
-		return SkillID::None;
-	}
-}
-
-// -------------------------
 // スキル発動
 // -------------------------
 
-bool Player::UseSkill(int slot)
+bool Player::UseSkill(SkillID skill)
 {
 	//戦闘不能なら使用できない
 	if (m_State == CharacterState::Dead)
 	{
 		return false;
 	}
-	//装備スキルを取得
-	SkillID skill = GetEquippedSkill(slot);
 
 	if (skill == SkillID::None)
 	{
@@ -578,34 +385,34 @@ bool Player::UseSkill(int slot)
 
 		switch (m_direction)
 		{
-			case Player::Direction::Up:
-			{
-				m_ProjectileDirection = { 0.0f,1.0f };
+		case Player::Direction::Up:
+		{
+			m_ProjectileDirection = { 0.0f,1.0f };
 
-				break;
-			}
-			case Player::Direction::Down:
-			{
-				m_ProjectileDirection = { 0.0f,-1.0f };
+			break;
+		}
+		case Player::Direction::Down:
+		{
+			m_ProjectileDirection = { 0.0f,-1.0f };
 
-				break;
-			}
-			case Player::Direction::Left:
-			{
-				m_ProjectileDirection = { -1.0f,0.0f };
+			break;
+		}
+		case Player::Direction::Left:
+		{
+			m_ProjectileDirection = { -1.0f,0.0f };
 
-				break;
-			}
-			case Player::Direction::Right:
-			{
-				m_ProjectileDirection = { 1.0f,0.0f };
+			break;
+		}
+		case Player::Direction::Right:
+		{
+			m_ProjectileDirection = { 1.0f,0.0f };
 
-				break;
-			}
-				break;
+			break;
+		}
+		break;
 		}
 
-		m_ProjectileDamage = static_cast<int>(m_Attack* data.powerRate);
+		m_ProjectileDamage = static_cast<int>(m_Attack * data.powerRate);
 		m_ProjectileElement = data.element;
 
 		m_ProjectileSize = 40.0f;
@@ -656,32 +463,32 @@ bool Player::UseSkill(int slot)
 
 		switch (m_direction)
 		{
-			case Player::Direction::Up:
-			{
-				m_ProjectileDirection = { 0.0f,1.0f };
+		case Player::Direction::Up:
+		{
+			m_ProjectileDirection = { 0.0f,1.0f };
 
-				break;
-			}
-			case Player::Direction::Down:
-			{
-				m_ProjectileDirection = { 0.0f,-1.0f };
+			break;
+		}
+		case Player::Direction::Down:
+		{
+			m_ProjectileDirection = { 0.0f,-1.0f };
 
-				break;
-			}
-			case Player::Direction::Left:
-			{
-				m_ProjectileDirection = { -1.0f,0.0f };
+			break;
+		}
+		case Player::Direction::Left:
+		{
+			m_ProjectileDirection = { -1.0f,0.0f };
 
-				break;
-			}
-			case Player::Direction::Right:
-			{
-				m_ProjectileDirection = { 1.0f,0.0f };
+			break;
+		}
+		case Player::Direction::Right:
+		{
+			m_ProjectileDirection = { 1.0f,0.0f };
 
-				break;
-			}
-			default:
-				break;
+			break;
+		}
+		default:
+			break;
 		}
 
 		m_ProjectileDamage = static_cast<int>(m_Attack * data.powerRate);
@@ -692,7 +499,7 @@ bool Player::UseSkill(int slot)
 		m_ProjectilePiercing = true;
 
 		break;
-	
+
 	}
 	case SkillID::Thunder:
 	case SkillID::ThunderBlast:
@@ -706,21 +513,21 @@ bool Player::UseSkill(int slot)
 		case Player::Direction::Up:
 			m_ProjectileDirection = { 0.0f,1.0f };
 			break;
-		
+
 		case Player::Direction::Down:
 			m_ProjectileDirection = { 0.0f,-1.0f };
 			break;
-		
+
 		case Player::Direction::Left:
 			m_ProjectileDirection = { -1.0f,0.0f };
 
 			break;
-		
+
 		case Player::Direction::Right:
 			m_ProjectileDirection = { 1.0f,0.0f };
 
 			break;
-		
+
 		}
 		//攻撃力と属性
 		m_ProjectileDamage = static_cast<int>(m_Attack * data.powerRate);
@@ -798,12 +605,11 @@ bool Player::UseSkill(int slot)
 	}
 	default:
 		break;
-	
+
 	}
 
-
-
 	return true;
+
 
 }
 
@@ -853,7 +659,7 @@ void Player::TakeDamage(int damage)
 	}
 
 	if (m_Invincible ||
-		m_State == CharacterState::Dead)
+		m_State == CharacterState::Damage || m_State == CharacterState::Dead)
 	{
 		return;
 	}
@@ -893,6 +699,12 @@ void Player::TakeDamage(int damage)
 
 	AddAnimationEvent(
 		20, AnimationEventType::InvincibleOff);
+}
+
+//ヒール
+void Player::StartHeal()
+{
+	UseSkill(SkillID::Heal);
 }
 
 // -------------------------
@@ -954,13 +766,13 @@ void Player::BeginAttackComboStep()
 	m_attackComboInputOpen = false;
 
 	//攻撃アニメーション
-	SetAnimation(60, 1.0f / 60.0f, false);
+	SetAnimation(10, 2.0f / 60.0f, false);
 
 	AddAnimationEvent(
-		15, AnimationEventType::AttackOn);
+		7, AnimationEventType::AttackOn);
 
 	AddAnimationEvent(
-		30, AnimationEventType::AttackOff);
+		9, AnimationEventType::AttackOff);
 }
 
 // -------------------------
@@ -1050,18 +862,13 @@ void Player::RegisterHitTarget(int targetID)
 // アニメーション
 // -------------------------
 
-void Player::SetAnimation(
-	int totalFrame,
-	float interval,
-	bool loop)
+void Player::SetAnimation( int totalFrame, float interval, bool loop)
 {
 	m_Animation.SetAnimation(
 		totalFrame, interval, loop);
 }
 
-void Player::AddAnimationEvent(
-	int frame,
-	AnimationEventType type)
+void Player::AddAnimationEvent( int frame, AnimationEventType type)
 {
 	m_Animation.AddEvent(frame, type);
 }
@@ -1080,8 +887,7 @@ bool Player::IsAnimationFinished() const
 // アニメーションイベント
 // -------------------------
 
-void Player::ProcessAnimationEvents(
-	const std::vector<AnimationEvent>& events)
+void Player::ProcessAnimationEvents(const std::vector<AnimationEvent>& events)
 {
 	for (const auto& event : events)
 	{
@@ -1304,16 +1110,30 @@ void Player::UpdateCommon(float deltaTime)
 
 		//20～45フレームの間だけ次の攻撃を受け付ける
 		m_attackComboInputOpen =
-			(frame >= 20 && frame <= 45);
+			(frame >= 5 && frame <= 10);
 	}
 	else
 	{
 		m_attackComboInputOpen = false;
 	}
 
-	// 移動
-	if (m_State != CharacterState::Damage &&
-		m_State != CharacterState::Dead)
+	//ノックバック
+	if (m_KnockbackTimer > 0.0f)
+	{
+		m_pos.x += m_KnockbackVelocity.x * deltaTime;
+		m_pos.y += m_KnockbackVelocity.y * deltaTime;
+
+		m_KnockbackTimer -= deltaTime;
+
+		if (m_KnockbackTimer <= 0.0f)
+		{
+			m_KnockbackTimer = 0.0f;
+			m_KnockbackVelocity = { 0.0f,0.0f };
+		}
+
+	}
+	//移動
+	else if (m_State != CharacterState::Damage && m_State != CharacterState::Dead)
 	{
 		m_pos.x += m_MoveX * m_MoveSpeed * deltaTime;
 		m_pos.y += m_MoveY * m_MoveSpeed * deltaTime;
@@ -1364,6 +1184,17 @@ void Player::Update()
 
 void Player::Update(float deltaTime)
 {
+	//属性変更クールタイム開始
+	if (m_AttributeChangeCooldownTimer > 0.0f)
+	{
+		m_AttributeChangeCooldownTimer -= deltaTime;
+
+		if (m_AttributeChangeCooldownTimer < 0.0f)
+		{
+			m_AttributeChangeCooldownTimer = 0.0f;
+		}
+	}
+
 	//移動硬直タイマー
 	if (m_MoveLockTimer > 0.0f)
 	{
@@ -1454,11 +1285,12 @@ void Player::Update(float deltaTime)
 	{
 		StartAttack();
 	}
-	//回避　　　　右クリック
-	//if (GetAsyncKeyState(VK_RBUTTON) & 0x0001)
-	//{
-	//	StartDodge();
-	//}
+	//ヒール　　　Zキー
+	if (GetAsyncKeyState('Z') & 0x0001)
+	{
+		StartHeal();
+	}
+
 
 	//硬直中は移動を停止
 	if (m_MoveLockTimer > 0.0f)
@@ -1678,15 +1510,83 @@ void Player::StartUltimate()
 {
 
 }
-//スキル１
+//スキル１：現在の属性の弱スキル
 void Player::StartSkill1()
 {
-	UseSkill(1);
+	SkillID skill = SkillID::None;
+
+	switch (m_CurrentElement)
+	{
+	case SkillElement::Fire:
+	{
+		skill = SkillID::Fire;
+		break;
+	}
+	case SkillElement::Water:
+	{
+		skill = SkillID::Water;
+		break;
+	}
+	case SkillElement::Ice:
+	{
+		skill = SkillID::Ice;
+		break;
+	}
+	case SkillElement::Lightning:
+	{
+		skill = SkillID::Thunder;
+		break;
+	}
+	case SkillElement::Earth:
+	{
+		skill = SkillID::Earth;
+		break;
+	}
+	default:
+		break;
+	}
+	
+	UseSkill(skill);
+
 }
-//スキル２
+//スキル２：現在の属性の強スキル
 void Player::StartSkill2()
 {
-	UseSkill(2);
+	SkillID skill = SkillID::None;
+
+	switch (m_CurrentElement)
+	{
+	case SkillElement::Fire:
+	{
+		skill = SkillID::FireBlast;
+		break;
+	}
+	case SkillElement::Ice:
+	{
+		skill = SkillID::IceBlast;
+		break;
+	}
+	case SkillElement::Water:
+	{
+		skill = SkillID::WaterBlast;
+		break;
+	}
+	case SkillElement::Earth:
+	{
+		skill = SkillID::EarthBlast;
+		break;
+	}
+	case SkillElement::Lightning:
+	{
+		skill = SkillID::ThunderBlast;
+		break;
+	}
+		break;
+	default:
+		break;
+	}
+
+	UseSkill(skill);
 }
 //パリィ
 void Player::StartParry()
@@ -1733,14 +1633,7 @@ CharacterID Player::GetCharacterID()const
 	return m_characterID;
 }
 
-bool Player::ConsumeProjectileRequest(
-    Math::Vector2& direction,
-    int& damage,
-    SkillElement& element,
-    SkillID& skillID,
-    float& size,
-    float& lifeTime,
-    bool& piercing)
+bool Player::ConsumeProjectileRequest(Math::Vector2& direction, int& damage, SkillElement& element, SkillID& skillID, float& size, float& lifeTime, bool& piercing)
 {
     if (!m_ProjectileRequested)
     {
@@ -1760,11 +1653,7 @@ bool Player::ConsumeProjectileRequest(
     return true;
 }
 
-bool Player::ConsumeAllEnemyAttackRequest(
-	int& damage,
-	SkillElement& element,
-	SkillID& skillID,
-	float& range)
+bool Player::ConsumeAllEnemyAttackRequest(int& damage, SkillElement& element, SkillID& skillID, float& range)
 {
 	if (!m_AllEnemyAttackRequested)
 	{
@@ -1808,4 +1697,48 @@ bool Player::ConsumeEarthAttackRequest(int& damage, SkillElement& element, float
 	range = m_EarthAttackRange;
 
 	return true;
+}
+
+//ノックバック
+void Player::StartKnockback(float directionX, float directionY)
+{
+	float length = std::sqrt(directionX * directionX + directionY * directionY);
+
+	if (length <= 0.0f)
+	{
+		return;
+	}
+
+	directionX /= length;
+	directionY /= length;
+
+	m_KnockbackVelocity.x = directionX * 600.0f;
+	m_KnockbackVelocity.y = directionY * 600.0f;
+
+	m_KnockbackTimer = 0.15f;
+}
+
+//属性変更
+bool Player::TryChangeElement(SkillElement element)
+{
+	//クールタイム中なら変更できない
+	if (m_AttributeChangeCooldownTimer > 0.0f)
+	{
+		return false;
+	}
+
+	//同じ属性なら変更しない
+	if (m_CurrentElement == element)
+	{
+		return true;
+	}
+
+	//属性変更
+	m_CurrentElement = element;
+
+	//クールタイム開始
+	m_AttributeChangeCooldownTimer = m_AttributeChangeCooldownDuration;
+
+	return true;
+
 }

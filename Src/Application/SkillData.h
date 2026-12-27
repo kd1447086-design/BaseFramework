@@ -41,52 +41,6 @@ struct SkillData
 	float duration;
 };
 
-inline std::vector<SkillID>GetInitialSkills(CharacterID id)
-{
-	switch (id)
-	{
-	case CharacterID::Player:
-		return{
-			SkillID::FireBlast,
-			SkillID::IceBlast
-
-		};
-
-		break;
-	case CharacterID::Character1:
-		return{
-			SkillID::Ice,
-			SkillID::AttackUp
-
-		};
-		break;
-	case CharacterID::Character2:
-		return{
-			SkillID::AreaHeal,
-			SkillID::DefenseDown
-
-		};
-		break;
-	case CharacterID::Character3:
-		return{
-			SkillID::FireBlast,
-			SkillID::Ice
-
-		};
-		break;
-	case CharacterID::Character4:
-		return{
-			SkillID::Heal,
-			SkillID::AttackUp
-
-		};
-		break;
-	default:
-		return{};
-		break;
-	}
-}
-
 inline SkillData GetSkillData(SkillID id)
 {
 	switch (id)

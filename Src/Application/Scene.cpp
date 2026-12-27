@@ -151,9 +151,9 @@ void Scene::Draw2D()
 	}
 
 	// スキル変更画面
-	else if (m_isSkillChange)
+	else if (m_isAttributeChange)
 	{
-		m_SkillChangeUI.Draw(*m_controlledPlayer);
+		m_AttributeChangeUI.Draw(*m_controlledPlayer);
 	}
 
 	// 通常プレイ中
@@ -162,6 +162,47 @@ void Scene::Draw2D()
 		hpGauge.Draw();
 		mpGauge.Draw();
 		m_gameMenu.Draw();
+
+		//属性変更クールタイム表示
+		float remaining = m_controlledPlayer->GetAttributeChangeCooldownTimer();
+	
+		float duration = m_controlledPlayer->GetAttributeChangeCooldownDuration();
+	
+		if (remaining > 0.0f)
+		{
+			//残り時間
+			char cooldownText[64];
+			sprintf_s(cooldownText, "ATTRIBUTE CHANGE : %.1fs", remaining);
+			SHADER.m_spriteShader.DrawString(-100, 330, cooldownText, Math::Color(1, 0.7f, 0.2f, 1));
+
+			//ゲージの割合
+			float rate = 0;
+			if (duration > 0.0f)
+			{
+				rate = remaining / duration;
+			}
+
+			if (rate < 0.0f)rate = 0.0f;
+			if (rate > 1.0f)rate = 1.0f;
+
+			//ゲージ背景色
+			Math::Color bgColor(0.15f, 0.15f, 0.15f, 0.0f);
+
+			//ゲージ本体色
+			Math::Color gaugeColor(1.0f, 0.6f, 0.1f, 0.5f);
+
+			//ゲージ背景
+			SHADER.m_spriteShader.DrawBox(0, 305, 200, 12, &bgColor);
+
+			//ゲージ本体
+			SHADER.m_spriteShader.DrawBox(0, 305, 200.0f * rate, 8, &gaugeColor);
+
+		}
+		else
+		{
+			SHADER.m_spriteShader.DrawString(-100, 330, "ATTRIBUTE : READY", Math::Color(0.3f, 1, 0.5f, 1));
+		}
+
 	}
 }
 
@@ -305,25 +346,27 @@ void Scene::Update()
 	}
 
 	//===================================
-	//スキル変更画面
+	//属性変更画面
 	//===================================
 
-	// Kキーでスキル変更画面を開く
-	if (!m_isSkillChange && (GetAsyncKeyState('K') & 0x0001))
+	// Xキーでスキル変更画面を開く
+	if (!m_isAttributeChange && m_controlledPlayer->CanOpenAttributeChange() && (GetAsyncKeyState('X') & 0x0001))
 	{
-		m_isSkillChange = true;
-		m_SkillChangeUI.Open();
+		m_isAttributeChange = true;
+		m_AttributeChangeUI.Open();
 	}
 
+
+
 	//スキル変更画面を開いている間
-	if (m_isSkillChange)
+	if (m_isAttributeChange)
 	{
-		m_SkillChangeUI.Update(*m_controlledPlayer);
+		m_AttributeChangeUI.Update(*m_controlledPlayer);
 
 		//画面が閉じられたら通常プレイに戻る
-		if (!m_SkillChangeUI.IsOpen())
+		if (!m_AttributeChangeUI.IsOpen())
 		{
-			m_isSkillChange = false;
+			m_isAttributeChange = false;
 		}
 
 		//通常のゲーム処理を停止
@@ -589,20 +632,64 @@ void Scene::Update()
 	//フィールドの時間更新
 	m_defenseField.Update(1.0f / 60.0f);
 
-	for (auto& enemy : m_enemy)
+	for (size_t i = 0; i < m_enemy.size(); i++)
 	{
+		auto& enemy = m_enemy[i];
+
 		if (enemy->GetMapID() != m_currentMapID)continue;
 		if (enemy->GetHP() <= 0)continue;
+		
+		float separationX = 0.0f;
+		float separationY = 0.0f;
 
+		Math::Vector2 enemyPos = enemy->GetPos();
+
+		//他の敵との距離を調べる
+		for (size_t j = 0; j < m_enemy.size(); j++)
+		{
+			if (i == j)continue;
+			
+			auto& other = m_enemy[j];
+
+			if (other->GetMapID() != m_currentMapID)continue;
+			if (other->GetHP() <= 0)continue;
+			
+			Math::Vector2 otherPos = other->GetPos();
+
+			float dx = enemyPos.x - otherPos.x;
+			float dy = enemyPos.y - otherPos.y;
+
+			float distance = std::sqrt(dx * dx + dy * dy);
+
+			//敵同士の最低距離
+			float minDistance = 60.0f;
+
+			//ボスが含まれる場合は間隔を広げる
+			if (enemy->IsBoss() || other->IsBoss())
+			{
+				minDistance = 100.0f;
+			}
+
+			if (distance > 0.001f && distance < minDistance)
+			{
+				separationX += dx / distance;
+				separationY += dy / distance;
+			}
+		}
+
+		//分離方向を設定
+		enemy->SetSeparationDirection(separationX, separationY);
+
+		//敵にもマップの移動範囲を設定
 		enemy->SetMoveBounds(left, right, bottom, top);
 
-		enemy->SetTarget(
-			m_controlledPlayer->GetX(),
-			m_controlledPlayer->GetY()
-		);
+		enemy->SetTarget(m_controlledPlayer->GetX(), m_controlledPlayer->GetY());
 
 		enemy->Update(1.0f / 60.0f);
+
 	}
+
+
 	//水属性の範囲攻撃要求
 	int allEnemyDamage = 0;
 	SkillElement allEnemyElement = SkillElement::None;
@@ -940,7 +1027,17 @@ void Scene::Update()
 		//通常の本体判定
 		if (m_controlledPlayer->GetBodyHitBox().Intersects(enemyAttack))
 		{
+			//ダメージ処理
 			m_controlledPlayer->TakeDamage(enemy->GetAttackPower());
+
+			//ノックバック方向を計算
+			Math::Vector2 playerPos = m_controlledPlayer->GetPos();
+			Math::Vector2 enemyPos = enemy->GetPos();
+
+			float directionX = playerPos.x - enemyPos.x;
+			float directionY = playerPos.y - enemyPos.y;
+
+			m_controlledPlayer->StartKnockback(directionX, directionY);
 
 			enemy->SetHasDamagedPlayer(true);
 		}
@@ -1173,14 +1270,14 @@ void Scene::Init()
 
 	OutputDebugStringA("Scene Init Start\n");
 
-	charaTex.Load("player.png");
+	charaTex.Load("プレイヤー画像.png");
 	OutputDebugStringA("Player Texture Loaded\n");
 
 	m_effectmanager.Init();
 	OutputDebugStringA("Effect Manager Initialized\n");
 
 	//パリィ成功エフェクト
-	m_parryEffectTex.Load("texture/パリィ.png");
+	m_parryEffectTex.Load("texture/パリィ１.png");
 
 	//水属性スキルのエフェクト
 	m_waterEffectTex.Load("texture/プレイヤー攻撃画像/流撃.png");
@@ -1238,7 +1335,7 @@ void Scene::Init()
 	// 状態を初期化
 	m_isGameOver = false;
 	m_isGameClear = false;
-	m_isSkillChange = false;
+	m_isAttributeChange = false;
 	m_wasPlayerAttackActive = false;
 	m_isParryEffectPlaying = false;
 	m_parryEffectTimer = 0.0f;
@@ -1275,7 +1372,7 @@ void Scene::ImGuiUpdate()
 	ImGui::SetNextWindowPos(ImVec2(20, 20), ImGuiSetCond_Once);
 	ImGui::SetNextWindowSize(ImVec2(200, 100), ImGuiSetCond_Once);
 
-	// デバッグウィンドウ
+	//SetAnimation(15, 1.0f / 60.0f, false);
 	if (ImGui::Begin("Debug Window"))
 	{
 		ImGui::Text("FPS : %d", APP.m_fps);
